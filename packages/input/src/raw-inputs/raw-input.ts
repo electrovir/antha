@@ -56,7 +56,10 @@ export type RawInput = Omit<InputValueWrapper<InputDeviceKey, any>, 'details'> &
 
     /** The raw input's direction. */
     direction: InputDirection;
-    /** How long this input has been held down in the current direction. */
+    /**
+     * How long this input has been held down in the current direction. For mouse position axes, how
+     * long the mouse has stayed at its current position.
+     */
     duration: Duration<DurationUnit.Milliseconds>;
 };
 

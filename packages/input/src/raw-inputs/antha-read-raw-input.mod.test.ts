@@ -59,6 +59,7 @@ function createMockKeyboardDevices(): AllDevices {
 }
 
 const mockKeyboardEvent = {} as KeyboardEvent;
+const mockMouseEvent = {} as MouseEvent;
 const mockSerializedGamepad = {} as SerializedGamepad;
 
 describe(createAnthaReadRawInputMod.name, () => {
@@ -483,6 +484,69 @@ describe(readRawInputs.name, () => {
         assert.isDefined(keyboard);
         assert.strictEquals(keyboard['button-keyW']?.duration.milliseconds, 0);
         assert.isUndefined(keyboard['button-keyW'].consumedBy);
+    });
+
+    it('resets mouse axe duration only when the mouse moves', () => {
+        function readMouseX({
+            clientX,
+            rawInputs,
+        }: Readonly<{
+            clientX: number;
+            rawInputs: RawInputs;
+        }>) {
+            return readRawInputs(
+                {
+                    deviceHandler: createMockDeviceHandler({
+                        mouse: {
+                            deviceKey: InputDeviceKey.Mouse,
+                            deviceName: 'mouse',
+                            deviceType: InputDeviceType.Mouse,
+                            deviceDetails: undefined,
+                            currentInputs: {
+                                'axe-x': {
+                                    inputName: 'axe-x',
+                                    inputValue: clientX,
+                                    details: {
+                                        mouseEvent: mockMouseEvent,
+                                    },
+                                    deviceKey: InputDeviceKey.Mouse,
+                                    deviceName: 'mouse',
+                                    deviceType: InputDeviceType.Mouse,
+                                },
+                            },
+                        },
+                    }),
+                    rawInputs,
+                },
+                {
+                    msSinceLastExecute: 16,
+                },
+            ).rawInputs;
+        }
+
+        const first = readMouseX({
+            clientX: 100,
+            rawInputs: {},
+        });
+        const stayed = readMouseX({
+            clientX: 100,
+            rawInputs: first,
+        });
+        const moved = readMouseX({
+            clientX: 101,
+            rawInputs: stayed,
+        });
+
+        assert.deepEquals(
+            [
+                stayed,
+                moved,
+            ].map((rawInputs) => rawInputs.mouse?.['axe-x']?.duration.milliseconds),
+            [
+                16,
+                0,
+            ],
+        );
     });
 
     it('handles gamepad devices with layout mappings', () => {

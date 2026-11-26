@@ -19,10 +19,11 @@ import {
 } from '@augment-vir/common';
 import {html} from 'element-vir';
 import {
+    createAxeName,
     InputDeviceHandler,
+    InputDeviceKey,
     isGamepadDeviceKey,
     type InputDeviceHandlerOptions,
-    type InputDeviceKey,
 } from 'input-device-handler';
 import {AnthaRawInputDebug} from './antha-raw-input-debug.element.js';
 import {
@@ -145,6 +146,11 @@ export function createAnthaReadRawInputMod(options: Readonly<AnthaReadRawInputMo
  */
 export type AnthaReadRawInputMod = ReturnType<typeof createAnthaReadRawInputMod>;
 
+const mouseAxeNames = [
+    createAxeName('x'),
+    createAxeName('y'),
+];
+
 /**
  * Reads raw inputs from a `InputDeviceHandler`. This is the core internals of
  * {@link createAnthaReadRawInputMod}.
@@ -182,8 +188,16 @@ export function readRawInputs(
 
             const potentialPreviousRawInput =
                 state.rawInputs?.[deviceKey]?.[currentInput.inputName];
+            /**
+             * Mouse axes are never removed by `input-device-handler`, and their screen coordinates
+             * rarely change direction, so any movement starts a new input.
+             */
+            const isMovedMouseAxe =
+                deviceKey === InputDeviceKey.Mouse &&
+                check.hasValue(mouseAxeNames, currentInput.inputName) &&
+                potentialPreviousRawInput?.inputValue !== currentInput.inputValue;
             const previousRawInput =
-                potentialPreviousRawInput?.direction === direction
+                potentialPreviousRawInput?.direction === direction && !isMovedMouseAxe
                     ? potentialPreviousRawInput
                     : undefined;
             const consumedBy = previousRawInput
