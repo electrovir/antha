@@ -15,6 +15,7 @@ import {eventTriggeredModsDemo} from './demos/20-event-triggered-mods.demo.js';
 import {inputIconsDemo} from './demos/21-input-icons.demo.js';
 import {authoritativeClientDemo} from './demos/22-authoritative-client.demo.js';
 import {physics3dDemo} from './demos/23-physics-3d.demo.js';
+import {playerDeviceMapDemo} from './demos/24-player-device-map.demo.js';
 import {audioEngineDemo} from './demos/3-audio-engine.demo.js';
 import {entitiesDemo} from './demos/4-entities.demo.js';
 import {spriteMovementDemo} from './demos/5-sprite-movement.demo.js';
@@ -46,6 +47,7 @@ export const allDemos: AnthaDemo[] = [
     inputIconsDemo,
     authoritativeClientDemo,
     physics3dDemo,
+    playerDeviceMapDemo,
 ];
 
 export const allDemosByPathKey = arrayToObject(allDemos, (demo) => {

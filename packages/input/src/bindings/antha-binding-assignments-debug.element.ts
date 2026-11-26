@@ -1,6 +1,5 @@
-import {getObjectTypedEntries} from '@augment-vir/common';
+import {getObjectTypedEntries, getObjectTypedKeys, removeDuplicates} from '@augment-vir/common';
 import {css, defineElement, html} from 'element-vir';
-import {isGamepadDeviceKey} from 'input-device-handler';
 import {type PlayersBindingAssignments} from './player-bindings.js';
 
 /**
@@ -29,33 +28,41 @@ export const AnthaBindingAssignmentsDebug = defineElement<{
         return getObjectTypedEntries(inputs.bindingAssignments || {}).map(
             ([
                 playerPosition,
-                bindingsMap,
+                deviceTypeBindingAssignments,
             ]) => {
-                const playerBindings = getObjectTypedEntries(bindingsMap).map(
-                    ([
-                        bindingName,
-                        bindings,
-                    ]) => {
-                        const bindingsRows = bindings.map((binding) => {
-                            const deviceKeyName = isGamepadDeviceKey(binding.deviceKey)
-                                ? `gamepad ${binding.deviceKey}`
-                                : binding.deviceKey;
-                            return html`
-                                <tr>
-                                    <td>${deviceKeyName}:</td>
-                                    <td>${binding.inputName}</td>
-                                </tr>
-                            `;
-                        });
-
-                        return html`
-                            <section class="binding">
-                                <h4>${bindingName}</h4>
-                                <table><tbody>${bindingsRows}</tbody></table>
-                            </section>
-                        `;
-                    },
+                const deviceTypeEntries = getObjectTypedEntries(deviceTypeBindingAssignments);
+                const bindingNames = removeDuplicates(
+                    deviceTypeEntries.flatMap(
+                        ([
+                            ,
+                            bindingAssignments,
+                        ]) => getObjectTypedKeys(bindingAssignments),
+                    ),
                 );
+                const playerBindings = bindingNames.map((bindingName) => {
+                    const bindingsRows = deviceTypeEntries.flatMap(
+                        ([
+                            deviceType,
+                            bindingAssignments,
+                        ]) => {
+                            return (bindingAssignments[bindingName] || []).map((binding) => {
+                                return html`
+                                    <tr>
+                                        <td>${deviceType}:</td>
+                                        <td>${binding.inputName}</td>
+                                    </tr>
+                                `;
+                            });
+                        },
+                    );
+
+                    return html`
+                        <section class="binding">
+                            <h4>${bindingName}</h4>
+                            <table><tbody>${bindingsRows}</tbody></table>
+                        </section>
+                    `;
+                });
 
                 return html`
                     <h3>Player ${playerPosition}</h3>

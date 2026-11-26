@@ -1,7 +1,13 @@
 import {LocalPlayerPosition} from '@antha/util';
-import {getObjectTypedEntries, pickObjectKeys} from '@augment-vir/common';
+import {
+    arrayToObject,
+    getEnumValues,
+    getObjectTypedEntries,
+    mapObjectValues,
+    pickObjectKeys,
+} from '@augment-vir/common';
 import {type AnyDuration, convertDuration} from 'date-vir';
-import {GamepadInputDeviceKey, InputDeviceKey} from 'input-device-handler';
+import {InputDeviceKey, InputDeviceType} from 'input-device-handler';
 import {
     defineShape,
     enumShape,
@@ -12,63 +18,43 @@ import {
 import {InputDirection, type RawInput} from '../raw-inputs/raw-input.js';
 
 /**
- * A mapping of gamepad keys that simply allows them to be interpreted as different keys. This is
- * useful for mapping a controller in any port to any other port. For example, mapping the
- * controller in port 4 to port 1.
+ * Which local player each device controls. Several devices can control the same player, like a
+ * keyboard and a mouse. Devices missing from the map control no one.
  *
  * @category Internal
  */
-export type GamepadKeyMap = Partial<Record<GamepadInputDeviceKey, GamepadInputDeviceKey>>;
+export type DevicePlayerMap = Partial<Record<InputDeviceKey, LocalPlayerPosition>>;
 
 /**
- * A binding assignment device key that maps the input to _any_ connected controller.
+ * Creates a {@link DevicePlayerMap} where every device, including gamepads that aren't connected
+ * yet, controls the given player. Use it for single player games.
  *
- * @category Internal
+ * @category Util
  */
-export const AnyGamepad = 'any-gamepad' as const;
-/**
- * A binding assignment device key that maps the input to _any_ connected controller.
- *
- * @category Internal
- */
-export type AnyGamepad = typeof AnyGamepad;
+export function mapAllDevicesToPlayer(playerPosition: LocalPlayerPosition) {
+    return arrayToObject(getEnumValues(InputDeviceKey), (deviceKey) => {
+        return {
+            key: deviceKey,
+            value: playerPosition,
+        };
+    });
+}
 
 /**
- * All supported device keys for input binding assignments.
- *
- * @category Internal
- */
-export type AnthaDeviceKey = InputDeviceKey | AnyGamepad;
-
-/**
- * An individual binding assignment. Used in `createAnthaReadBindingsMod` and
- * {@link BindingAssignments}.
+ * An individual binding assignment. It applies to every device of the `InputDeviceType` it's listed
+ * under in {@link DeviceTypeBindingAssignments}.
  *
  * @category Internal
  */
 export type BindingAssignment = {
-    deviceKey: AnthaDeviceKey;
     /**
      * The input key, button, or gamepad input name (like `'button-keyW'` for keyboard buttons or
      * `'button-12'` or `'X'` for gamepads).
      */
     inputName: string;
     /** Required gamepad brand. */
-    gamepadBrand?: string;
+    gamepadBrand?: string | undefined;
     direction: InputDirection;
-};
-
-/**
- * The gamepad each `LocalPlayerPosition` uses when none is specified, such as in
- * `createDefaultLocalPlayerBindings`.
- *
- * @category Util
- */
-export const defaultPlayerGamepads: Readonly<Record<LocalPlayerPosition, GamepadInputDeviceKey>> = {
-    [LocalPlayerPosition.One]: GamepadInputDeviceKey.Gamepad1,
-    [LocalPlayerPosition.Two]: GamepadInputDeviceKey.Gamepad2,
-    [LocalPlayerPosition.Three]: GamepadInputDeviceKey.Gamepad3,
-    [LocalPlayerPosition.Four]: GamepadInputDeviceKey.Gamepad4,
 };
 
 /**
@@ -77,10 +63,6 @@ export const defaultPlayerGamepads: Readonly<Record<LocalPlayerPosition, Gamepad
  * @category Internal
  */
 export const bindingAssignmentShape = defineShape({
-    deviceKey: enumShape({
-        ...InputDeviceKey,
-        AnyGamepad,
-    }),
     direction: enumShape(InputDirection),
     gamepadBrand: optionalShape(nonEmptyStringShape()),
     inputName: nonEmptyStringShape(),
@@ -95,15 +77,18 @@ export const playersBindingAssignmentsShape = recordShape({
     keys: enumShape(LocalPlayerPosition),
     partial: true,
     values: recordShape({
-        keys: '',
+        keys: enumShape(InputDeviceType),
         partial: true,
-        values: [bindingAssignmentShape],
+        values: recordShape({
+            keys: '',
+            partial: true,
+            values: [bindingAssignmentShape],
+        }),
     }),
 });
 
 /**
- * A collection of bindings for a single player. Used in `createAnthaReadBindingsMod` and
- * {@link PlayersBindingAssignments}.
+ * Each binding name's assignments for a single device type.
  *
  * @category Internal
  */
@@ -112,13 +97,21 @@ export type BindingAssignments<BindingNames extends string = string> = Partial<
 >;
 
 /**
- * A collection of bindings for all players. Used in `createAnthaReadBindingsMod` and
- * `AnthaInputBindingsState`.
+ * A single player's bindings on each device type.
+ *
+ * @category Internal
+ */
+export type DeviceTypeBindingAssignments<BindingNames extends string = string> = Partial<
+    Record<InputDeviceType, BindingAssignments<BindingNames>>
+>;
+
+/**
+ * Each player's bindings. Used in `AnthaInputBindingsModState`.
  *
  * @category Internal
  */
 export type PlayersBindingAssignments<BindingNames extends string = string> = Partial<
-    Record<LocalPlayerPosition, BindingAssignments<BindingNames>>
+    Record<LocalPlayerPosition, DeviceTypeBindingAssignments<BindingNames>>
 >;
 
 /**
@@ -131,9 +124,7 @@ export function filterToAllowedActions<BindingNames extends string>({
     bindingAssignments,
 }: Readonly<{
     allowedBindingNames: ReadonlyArray<BindingNames>;
-    bindingAssignments: Readonly<
-        Partial<Record<LocalPlayerPosition, Readonly<BindingAssignments>>>
-    >;
+    bindingAssignments: Readonly<PlayersBindingAssignments>;
 }>) {
     return getObjectTypedEntries(bindingAssignments).reduce<
         PlayersBindingAssignments<BindingNames>
@@ -142,12 +133,17 @@ export function filterToAllowedActions<BindingNames extends string>({
             filteredBindingAssignments,
             [
                 playerPosition,
-                playerBindingAssignments,
+                deviceTypeBindingAssignments,
             ],
         ) => {
             return {
                 ...filteredBindingAssignments,
-                [playerPosition]: pickObjectKeys(playerBindingAssignments, allowedBindingNames),
+                [playerPosition]: mapObjectValues(
+                    deviceTypeBindingAssignments,
+                    (_deviceType, playerBindingAssignments) => {
+                        return pickObjectKeys(playerBindingAssignments, allowedBindingNames);
+                    },
+                ),
             };
         },
         {},

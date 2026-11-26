@@ -1,9 +1,9 @@
 import {KnownInput} from '@antha/gamepad-type';
 import {LocalPlayerPosition} from '@antha/util';
-import {assert, assertWrap} from '@augment-vir/assert';
-import {getObjectTypedEntries, getObjectTypedValues} from '@augment-vir/common';
+import {assert} from '@augment-vir/assert';
+import {getObjectTypedKeys} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
-import {GamepadInputDeviceKey} from 'input-device-handler';
+import {InputDeviceType} from 'input-device-handler';
 import {InputDirection} from '../raw-inputs/raw-input.js';
 import {MenuNavBinding} from './antha-menu.mod.js';
 import {createDefaultLocalPlayerBindings} from './local-player-bindings.js';
@@ -23,64 +23,67 @@ const directionalBindingNames = {
     up: PlayerAction.Up,
 };
 
-const playerGamepads = [
-    {
-        gamepadDeviceKey: GamepadInputDeviceKey.Gamepad1,
-        playerPosition: LocalPlayerPosition.One,
-    },
-    {
-        gamepadDeviceKey: GamepadInputDeviceKey.Gamepad2,
-        playerPosition: LocalPlayerPosition.Two,
-    },
-] as const;
-
 describe(createDefaultLocalPlayerBindings.name, () => {
-    it('keeps gamepads independent and assigns keyboard to the configured slot', () => {
+    it('gives every player the same bindings', () => {
         const bindingAssignments = createDefaultLocalPlayerBindings({
             directionalBindingNames,
-            playerGamepads,
         });
-        const playerOneBindings = assertWrap.isDefined(bindingAssignments[LocalPlayerPosition.One]);
-        const playerTwoBindings = assertWrap.isDefined(bindingAssignments[LocalPlayerPosition.Two]);
-        const playerTwoMenuEnterBindings = assertWrap.isDefined(
-            playerTwoBindings[MenuNavBinding.MenuEnter],
-        );
 
         assert.deepEquals(
-            playerOneBindings[PlayerAction.Up]?.filter(({deviceKey}) => deviceKey !== 'keyboard'),
-            [
-                {
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
-                    direction: InputDirection.Positive,
-                    inputName: KnownInput.DPadUp,
-                },
-                {
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
-                    direction: InputDirection.Negative,
-                    inputName: KnownInput.LeftStickY,
-                },
-                {
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
-                    direction: InputDirection.Negative,
-                    inputName: KnownInput.RightStickY,
-                },
-            ],
+            {
+                playerPositions: getObjectTypedKeys(bindingAssignments),
+                playerFourBindings: bindingAssignments[LocalPlayerPosition.Four],
+            },
+            {
+                playerPositions: [
+                    LocalPlayerPosition.One,
+                    LocalPlayerPosition.Two,
+                    LocalPlayerPosition.Three,
+                    LocalPlayerPosition.Four,
+                ],
+                playerFourBindings: bindingAssignments[LocalPlayerPosition.One],
+            },
         );
-        assert.isTrue(
-            playerOneBindings[PlayerAction.Up]?.some(
-                ({deviceKey, inputName}) => deviceKey === 'keyboard' && inputName === 'button-KeyW',
-            ),
-        );
-        assert.isTrue(
-            playerTwoMenuEnterBindings.some(
-                ({deviceKey}) => deviceKey === GamepadInputDeviceKey.Gamepad2,
-            ),
-        );
-        assert.isFalse(playerTwoMenuEnterBindings.some(({deviceKey}) => deviceKey === 'keyboard'));
     });
 
-    it('assigns button bindings to each gamepad and only the keyboard slot', () => {
-        const bindingAssignments = createDefaultLocalPlayerBindings({
+    it('splits directional and menu bindings by device type', () => {
+        const playerBindings = createDefaultLocalPlayerBindings({
+            directionalBindingNames,
+        })[LocalPlayerPosition.One];
+
+        assert.deepEquals(
+            {
+                gamepadUp: playerBindings?.[InputDeviceType.Gamepad]?.[PlayerAction.Up],
+                keyboardMenuExit:
+                    playerBindings?.[InputDeviceType.Keyboard]?.[MenuNavBinding.MenuExit],
+            },
+            {
+                gamepadUp: [
+                    {
+                        direction: InputDirection.Positive,
+                        inputName: KnownInput.DPadUp,
+                    },
+                    {
+                        direction: InputDirection.Negative,
+                        inputName: KnownInput.LeftStickY,
+                    },
+                    {
+                        direction: InputDirection.Negative,
+                        inputName: KnownInput.RightStickY,
+                    },
+                ],
+                keyboardMenuExit: [
+                    {
+                        direction: InputDirection.Positive,
+                        inputName: 'button-Escape',
+                    },
+                ],
+            },
+        );
+    });
+
+    it('assigns button bindings to each device type', () => {
+        const playerBindings = createDefaultLocalPlayerBindings({
             buttonBindings: {
                 [PlayerAction.Jump]: {
                     gamepadInputNames: [
@@ -92,32 +95,24 @@ describe(createDefaultLocalPlayerBindings.name, () => {
                 },
             },
             directionalBindingNames,
-            playerGamepads,
-        });
+        })[LocalPlayerPosition.One];
 
         assert.deepEquals(
             {
-                playerOne: bindingAssignments[LocalPlayerPosition.One]?.[PlayerAction.Jump],
-                playerTwo: bindingAssignments[LocalPlayerPosition.Two]?.[PlayerAction.Jump],
+                gamepad: playerBindings?.[InputDeviceType.Gamepad]?.[PlayerAction.Jump],
+                keyboard: playerBindings?.[InputDeviceType.Keyboard]?.[PlayerAction.Jump],
             },
             {
-                playerOne: [
+                gamepad: [
                     {
-                        deviceKey: GamepadInputDeviceKey.Gamepad1,
                         direction: InputDirection.Positive,
                         inputName: KnownInput.FaceAccept,
-                    },
-                    {
-                        deviceKey: 'keyboard',
-                        direction: InputDirection.Positive,
-                        inputName: 'button-Space',
                     },
                 ],
-                playerTwo: [
+                keyboard: [
                     {
-                        deviceKey: GamepadInputDeviceKey.Gamepad2,
                         direction: InputDirection.Positive,
-                        inputName: KnownInput.FaceAccept,
+                        inputName: 'button-Space',
                     },
                 ],
             },
@@ -125,67 +120,22 @@ describe(createDefaultLocalPlayerBindings.name, () => {
     });
 
     it('assigns no inputs to an undefined button binding', () => {
-        const bindingAssignments = createDefaultLocalPlayerBindings({
+        const playerBindings = createDefaultLocalPlayerBindings({
             buttonBindings: {
                 [PlayerAction.Jump]: undefined,
             },
             directionalBindingNames,
-            playerGamepads,
-        });
-
-        assert.deepEquals(bindingAssignments[LocalPlayerPosition.One]?.[PlayerAction.Jump], []);
-    });
-
-    it('can disable keyboard assignments', () => {
-        const bindingAssignments = createDefaultLocalPlayerBindings({
-            directionalBindingNames,
-            keyboardPlayerPosition: undefined,
-            playerGamepads,
-        });
-        const allAssignments = getObjectTypedValues(bindingAssignments)
-            .flatMap((playerBindings) => getObjectTypedValues(playerBindings))
-            .flat();
-
-        assert.isFalse(allAssignments.some(({deviceKey}) => deviceKey === 'keyboard'));
-    });
-
-    it('defaults each player to their own gamepad', () => {
-        const bindingAssignments = createDefaultLocalPlayerBindings({
-            directionalBindingNames,
-        });
+        })[LocalPlayerPosition.One];
 
         assert.deepEquals(
-            getObjectTypedEntries(bindingAssignments).map(
-                ([
-                    playerPosition,
-                    playerBindings,
-                ]) => {
-                    return [
-                        playerPosition,
-                        playerBindings[PlayerAction.Up]?.find(
-                            ({deviceKey}) => deviceKey !== 'keyboard',
-                        )?.deviceKey,
-                    ];
-                },
-            ),
-            [
-                [
-                    LocalPlayerPosition.One,
-                    GamepadInputDeviceKey.Gamepad1,
-                ],
-                [
-                    LocalPlayerPosition.Two,
-                    GamepadInputDeviceKey.Gamepad2,
-                ],
-                [
-                    LocalPlayerPosition.Three,
-                    GamepadInputDeviceKey.Gamepad3,
-                ],
-                [
-                    LocalPlayerPosition.Four,
-                    GamepadInputDeviceKey.Gamepad4,
-                ],
-            ],
+            {
+                gamepad: playerBindings?.[InputDeviceType.Gamepad]?.[PlayerAction.Jump],
+                keyboard: playerBindings?.[InputDeviceType.Keyboard]?.[PlayerAction.Jump],
+            },
+            {
+                gamepad: [],
+                keyboard: [],
+            },
         );
     });
 });

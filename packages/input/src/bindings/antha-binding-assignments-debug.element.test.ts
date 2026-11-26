@@ -2,6 +2,7 @@ import {LocalPlayerPosition} from '@antha/util';
 import {assert} from '@augment-vir/assert';
 import {describe, it, testWeb} from '@augment-vir/test';
 import {html} from 'element-vir';
+import {InputDeviceType} from 'input-device-handler';
 import {InputDirection} from '../raw-inputs/raw-input.js';
 import {AnthaBindingAssignmentsDebug} from './antha-binding-assignments-debug.element.js';
 
@@ -23,13 +24,14 @@ describe(AnthaBindingAssignmentsDebug.tagName, () => {
             <${AnthaBindingAssignmentsDebug.assign({
                 bindingAssignments: {
                     [LocalPlayerPosition.One]: {
-                        moveUp: [
-                            {
-                                deviceKey: 'keyboard',
-                                inputName: 'button-keyW',
-                                direction: InputDirection.Positive,
-                            },
-                        ],
+                        [InputDeviceType.Keyboard]: {
+                            moveUp: [
+                                {
+                                    inputName: 'button-keyW',
+                                    direction: InputDirection.Positive,
+                                },
+                            ],
+                        },
                     },
                 },
             })}></${AnthaBindingAssignmentsDebug}>
@@ -45,13 +47,14 @@ describe(AnthaBindingAssignmentsDebug.tagName, () => {
             <${AnthaBindingAssignmentsDebug.assign({
                 bindingAssignments: {
                     [LocalPlayerPosition.One]: {
-                        moveUp: [
-                            {
-                                deviceKey: '0',
-                                inputName: 'button-12',
-                                direction: InputDirection.Positive,
-                            },
-                        ],
+                        [InputDeviceType.Gamepad]: {
+                            moveUp: [
+                                {
+                                    inputName: 'button-12',
+                                    direction: InputDirection.Positive,
+                                },
+                            ],
+                        },
                     },
                 },
             })}></${AnthaBindingAssignmentsDebug}>

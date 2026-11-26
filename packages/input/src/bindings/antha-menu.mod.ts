@@ -5,13 +5,13 @@ import {check} from '@augment-vir/assert';
 import {getObjectTypedEntries, type PartialWithUndefined} from '@augment-vir/common';
 import {type AnyDuration} from 'date-vir';
 import {NavController, type NavControllerOptions, NavDirection, NavValue} from 'device-navigation';
+import {InputDeviceType} from 'input-device-handler';
 import {type AnthaReadRawInputModState} from '../raw-inputs/antha-read-raw-input.mod.js';
 import {InputDirection} from '../raw-inputs/raw-input.js';
 import {type AnthaMenuState, getAnthaMenuStateForNavigation} from './antha-menu-state.js';
 import {
     actOnBinding,
-    AnyGamepad,
-    type BindingAssignments,
+    type DeviceTypeBindingAssignments,
     markBindingActed,
     type PlayersActiveBindings,
 } from './player-bindings.js';
@@ -76,162 +76,157 @@ const directionalMenuNavBindings: ReadonlyArray<MenuNavBinding> = [
  *
  * @category Internal
  */
-export const defaultMenuNavBindings: Readonly<BindingAssignments<MenuNavBinding>> = {
-    [MenuNavBinding.MenuLeft]: [
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.DPadLeft,
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-KeyA',
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-ArrowLeft',
-        },
-    ],
-    [MenuNavBinding.MenuRight]: [
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.DPadRight,
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-KeyD',
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-ArrowRight',
-        },
-    ],
-    [MenuNavBinding.MenuUp]: [
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.DPadUp,
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-KeyW',
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-ArrowUp',
-        },
-    ],
-    [MenuNavBinding.MenuDown]: [
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.DPadDown,
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-KeyS',
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-ArrowDown',
-        },
-    ],
-    [MenuNavBinding.MenuEnter]: [
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-Space',
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-Enter',
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-NumpadEnter',
-        },
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.FaceAccept,
-        },
-    ],
-    [MenuNavBinding.MenuExit]: [
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-Escape',
-        },
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.FaceCancel,
-        },
-    ],
-    [MenuNavBinding.MenuSectionNext]: [
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-KeyE',
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-KeyO',
-        },
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.R1,
-        },
-    ],
-    [MenuNavBinding.MenuSectionPrevious]: [
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-KeyQ',
-        },
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-KeyU',
-        },
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.L1,
-        },
-    ],
-    [MenuNavBinding.OpenPauseMenu]: [
-        {
-            deviceKey: 'keyboard',
-            direction: InputDirection.Positive,
-            inputName: 'button-Escape',
-        },
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.Start,
-        },
-    ],
-    [MenuNavBinding.CloseAllMenus]: [
-        {
-            deviceKey: AnyGamepad,
-            direction: InputDirection.Positive,
-            inputName: KnownInput.Start,
-        },
-    ],
+export const defaultMenuNavBindings: Readonly<DeviceTypeBindingAssignments<MenuNavBinding>> = {
+    [InputDeviceType.Gamepad]: {
+        [MenuNavBinding.MenuLeft]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.DPadLeft,
+            },
+        ],
+        [MenuNavBinding.MenuRight]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.DPadRight,
+            },
+        ],
+        [MenuNavBinding.MenuUp]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.DPadUp,
+            },
+        ],
+        [MenuNavBinding.MenuDown]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.DPadDown,
+            },
+        ],
+        [MenuNavBinding.MenuEnter]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.FaceAccept,
+            },
+        ],
+        [MenuNavBinding.MenuExit]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.FaceCancel,
+            },
+        ],
+        [MenuNavBinding.MenuSectionNext]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.R1,
+            },
+        ],
+        [MenuNavBinding.MenuSectionPrevious]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.L1,
+            },
+        ],
+        [MenuNavBinding.OpenPauseMenu]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.Start,
+            },
+        ],
+        [MenuNavBinding.CloseAllMenus]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.Start,
+            },
+        ],
+    },
+    [InputDeviceType.Keyboard]: {
+        [MenuNavBinding.MenuLeft]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyA',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-ArrowLeft',
+            },
+        ],
+        [MenuNavBinding.MenuRight]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyD',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-ArrowRight',
+            },
+        ],
+        [MenuNavBinding.MenuUp]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyW',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-ArrowUp',
+            },
+        ],
+        [MenuNavBinding.MenuDown]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyS',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-ArrowDown',
+            },
+        ],
+        [MenuNavBinding.MenuEnter]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-Space',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-Enter',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-NumpadEnter',
+            },
+        ],
+        [MenuNavBinding.MenuExit]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-Escape',
+            },
+        ],
+        [MenuNavBinding.MenuSectionNext]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyE',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyO',
+            },
+        ],
+        [MenuNavBinding.MenuSectionPrevious]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyQ',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyU',
+            },
+        ],
+        [MenuNavBinding.OpenPauseMenu]: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-Escape',
+            },
+        ],
+    },
 };
 
 /**

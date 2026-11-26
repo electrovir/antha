@@ -15,6 +15,7 @@ npm i @antha/input
 ```TypeScript
 import {AnthaEngine, defineAnthaMod} from '@antha/engine';
 import {LocalPlayerPosition} from '@antha/util';
+import {InputDeviceKey, InputDeviceType} from 'input-device-handler';
 import {
     type AnthaInputBindingsModState,
     createAnthaInputBindingsMod,
@@ -32,14 +33,18 @@ const engine = new AnthaEngine<GameState>({
     initState: {
         bindingAssignments: {
             [LocalPlayerPosition.One]: {
-                [GameAction.Jump]: [
-                    {
-                        deviceKey: 'keyboard',
-                        direction: InputDirection.Positive,
-                        inputName: 'button-Space',
-                    },
-                ],
+                [InputDeviceType.Keyboard]: {
+                    [GameAction.Jump]: [
+                        {
+                            direction: InputDirection.Positive,
+                            inputName: 'button-Space',
+                        },
+                    ],
+                },
             },
+        },
+        devicePlayerMap: {
+            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
         },
     },
     mods: [

@@ -5,11 +5,13 @@ import {
     createAnthaMenuMod,
     createAnthaReadRawInputMod,
     defaultMenuNavBindings,
+    mapAllDevicesToPlayer,
     type AnthaInputBindingsModState,
     type AnthaMenuModState,
     type MenuNavBinding,
     type NavController,
 } from '@antha/input';
+import {LocalPlayerPosition} from '@antha/util';
 import {createUtcFullDate} from 'date-vir';
 import {defineElement, html, listen} from 'element-vir';
 import {type AnthaDemo} from '../demo.js';
@@ -69,8 +71,9 @@ export const onScreenKeyboardDemo: AnthaDemo = {
                 createAnthaReadRawInputMod(),
                 createAnthaInputBindingsMod<MenuNavBinding>({
                     bindingAssignments: {
-                        1: defaultMenuNavBindings,
+                        [LocalPlayerPosition.One]: defaultMenuNavBindings,
                     },
+                    devicePlayerMap: mapAllDevicesToPlayer(LocalPlayerPosition.One),
                 }),
                 createAnthaMenuMod(),
                 onScreenKeyboardDemoMod,

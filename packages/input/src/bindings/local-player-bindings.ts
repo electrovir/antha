@@ -1,15 +1,14 @@
 import {KnownInput} from '@antha/gamepad-type';
 import {LocalPlayerPosition} from '@antha/util';
-import {arrayToObject, getObjectTypedEntries, mapObjectValues} from '@augment-vir/common';
-import {type GamepadInputDeviceKey} from 'input-device-handler';
+import {arrayToObject, getEnumValues, mapObjectValues} from '@augment-vir/common';
+import {InputDeviceType} from 'input-device-handler';
 import {InputDirection} from '../raw-inputs/raw-input.js';
 import {defaultMenuNavBindings, type MenuNavBinding} from './antha-menu.mod.js';
 import {type DirectionalBindingNames} from './directional-input.js';
 import {
-    AnyGamepad,
     type BindingAssignment,
     type BindingAssignments,
-    defaultPlayerGamepads,
+    type DeviceTypeBindingAssignments,
     type PlayersBindingAssignments,
 } from './player-bindings.js';
 
@@ -19,158 +18,142 @@ const keyboardDirectionalBindings: Record<
 > = {
     down: [
         {
-            deviceKey: 'keyboard',
             direction: InputDirection.Positive,
             inputName: 'button-KeyS',
         },
         {
-            deviceKey: 'keyboard',
             direction: InputDirection.Positive,
             inputName: 'button-ArrowDown',
         },
     ],
     left: [
         {
-            deviceKey: 'keyboard',
             direction: InputDirection.Positive,
             inputName: 'button-KeyA',
         },
         {
-            deviceKey: 'keyboard',
             direction: InputDirection.Positive,
             inputName: 'button-ArrowLeft',
         },
     ],
     right: [
         {
-            deviceKey: 'keyboard',
             direction: InputDirection.Positive,
             inputName: 'button-KeyD',
         },
         {
-            deviceKey: 'keyboard',
             direction: InputDirection.Positive,
             inputName: 'button-ArrowRight',
         },
     ],
     up: [
         {
-            deviceKey: 'keyboard',
             direction: InputDirection.Positive,
             inputName: 'button-KeyW',
         },
         {
-            deviceKey: 'keyboard',
             direction: InputDirection.Positive,
             inputName: 'button-ArrowUp',
         },
     ],
 };
 
-function createDirectionalBindings<BindingName extends string>({
-    directionalBindingNames,
-    gamepadDeviceKey,
-    includeKeyboard,
-}: Readonly<{
-    directionalBindingNames: Readonly<DirectionalBindingNames<BindingName>>;
-    gamepadDeviceKey: GamepadInputDeviceKey;
-    includeKeyboard: boolean;
-}>) {
-    return arrayToObject(
-        [
-            {
-                bindingName: directionalBindingNames.down,
-                gamepadBindings: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: KnownInput.DPadDown,
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: KnownInput.LeftStickY,
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: KnownInput.RightStickY,
-                    },
-                ],
-                keyboardBindings: keyboardDirectionalBindings.down,
-            },
-            {
-                bindingName: directionalBindingNames.left,
-                gamepadBindings: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: KnownInput.DPadLeft,
-                    },
-                    {
-                        direction: InputDirection.Negative,
-                        inputName: KnownInput.LeftStickX,
-                    },
-                    {
-                        direction: InputDirection.Negative,
-                        inputName: KnownInput.RightStickX,
-                    },
-                ],
-                keyboardBindings: keyboardDirectionalBindings.left,
-            },
-            {
-                bindingName: directionalBindingNames.right,
-                gamepadBindings: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: KnownInput.DPadRight,
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: KnownInput.LeftStickX,
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: KnownInput.RightStickX,
-                    },
-                ],
-                keyboardBindings: keyboardDirectionalBindings.right,
-            },
-            {
-                bindingName: directionalBindingNames.up,
-                gamepadBindings: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: KnownInput.DPadUp,
-                    },
-                    {
-                        direction: InputDirection.Negative,
-                        inputName: KnownInput.LeftStickY,
-                    },
-                    {
-                        direction: InputDirection.Negative,
-                        inputName: KnownInput.RightStickY,
-                    },
-                ],
-                keyboardBindings: keyboardDirectionalBindings.up,
-            },
-        ],
-        ({bindingName, gamepadBindings, keyboardBindings}) => {
+function createDirectionalBindings<BindingName extends string>(
+    directionalBindingNames: Readonly<DirectionalBindingNames<BindingName>>,
+): Record<InputDeviceType.Gamepad | InputDeviceType.Keyboard, BindingAssignments> {
+    const directions = [
+        {
+            bindingName: directionalBindingNames.down,
+            gamepadBindings: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.DPadDown,
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.LeftStickY,
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.RightStickY,
+                },
+            ],
+            keyboardBindings: keyboardDirectionalBindings.down,
+        },
+        {
+            bindingName: directionalBindingNames.left,
+            gamepadBindings: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.DPadLeft,
+                },
+                {
+                    direction: InputDirection.Negative,
+                    inputName: KnownInput.LeftStickX,
+                },
+                {
+                    direction: InputDirection.Negative,
+                    inputName: KnownInput.RightStickX,
+                },
+            ],
+            keyboardBindings: keyboardDirectionalBindings.left,
+        },
+        {
+            bindingName: directionalBindingNames.right,
+            gamepadBindings: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.DPadRight,
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.LeftStickX,
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.RightStickX,
+                },
+            ],
+            keyboardBindings: keyboardDirectionalBindings.right,
+        },
+        {
+            bindingName: directionalBindingNames.up,
+            gamepadBindings: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.DPadUp,
+                },
+                {
+                    direction: InputDirection.Negative,
+                    inputName: KnownInput.LeftStickY,
+                },
+                {
+                    direction: InputDirection.Negative,
+                    inputName: KnownInput.RightStickY,
+                },
+            ],
+            keyboardBindings: keyboardDirectionalBindings.up,
+        },
+    ];
+
+    return {
+        [InputDeviceType.Gamepad]: arrayToObject(directions, ({bindingName, gamepadBindings}) => {
             return {
                 key: bindingName,
-                value: [
-                    ...gamepadBindings.map((gamepadBinding) => {
-                        return {
-                            ...gamepadBinding,
-                            deviceKey: gamepadDeviceKey,
-                        };
-                    }),
-                    ...(includeKeyboard ? keyboardBindings : []),
-                ],
+                value: gamepadBindings,
             };
-        },
-    );
+        }),
+        [InputDeviceType.Keyboard]: arrayToObject(directions, ({bindingName, keyboardBindings}) => {
+            return {
+                key: bindingName,
+                value: keyboardBindings,
+            };
+        }),
+    };
 }
 
 /**
- * Inputs for one button binding in {@link createDefaultLocalPlayerBindings}. Gamepad inputs are
- * assigned to each player's own gamepad.
+ * Inputs for one button binding in {@link createDefaultLocalPlayerBindings}.
  *
  * @category Internal
  */
@@ -180,129 +163,74 @@ export type DefaultButtonBindingInputs = {
     keyboardInputNames: ReadonlyArray<string>;
 };
 
-function createButtonBindings({
-    buttonBindings,
-    gamepadDeviceKey,
-    includeKeyboard,
-}: Readonly<{
+function createButtonBindings(
     buttonBindings:
         | Readonly<Record<string, Readonly<DefaultButtonBindingInputs> | undefined>>
-        | undefined;
-    gamepadDeviceKey: GamepadInputDeviceKey;
-    includeKeyboard: boolean;
-}>) {
-    return mapObjectValues(buttonBindings || {}, (_bindingName, buttonBindingInputs) => {
-        return [
-            ...(buttonBindingInputs?.gamepadInputNames || []).map((inputName) => {
-                return {
-                    deviceKey: gamepadDeviceKey,
-                    direction: InputDirection.Positive,
-                    inputName,
-                };
-            }),
-            ...(includeKeyboard ? buttonBindingInputs?.keyboardInputNames || [] : []).map(
-                (inputName) => {
+        | undefined,
+): Record<InputDeviceType.Gamepad | InputDeviceType.Keyboard, BindingAssignments> {
+    return {
+        [InputDeviceType.Gamepad]: mapObjectValues(
+            buttonBindings || {},
+            (_bindingName, buttonBindingInputs) => {
+                return (buttonBindingInputs?.gamepadInputNames || []).map((inputName) => {
                     return {
-                        deviceKey: 'keyboard',
                         direction: InputDirection.Positive,
                         inputName,
                     } satisfies BindingAssignment;
-                },
-            ),
-        ];
-    }) satisfies BindingAssignments;
-}
-
-function createMenuNavBindings({
-    gamepadDeviceKey,
-    includeKeyboard,
-}: Readonly<{
-    gamepadDeviceKey: GamepadInputDeviceKey;
-    includeKeyboard: boolean;
-}>) {
-    return mapObjectValues(defaultMenuNavBindings, (_bindingName, assignments) => {
-        return assignments.flatMap((assignment) => {
-            if (assignment.deviceKey === AnyGamepad) {
-                return [
-                    {
-                        ...assignment,
-                        deviceKey: gamepadDeviceKey,
-                    },
-                ];
-            }
-
-            return includeKeyboard ? [assignment] : [];
-        });
-    }) satisfies BindingAssignments<MenuNavBinding>;
+                });
+            },
+        ),
+        [InputDeviceType.Keyboard]: mapObjectValues(
+            buttonBindings || {},
+            (_bindingName, buttonBindingInputs) => {
+                return (buttonBindingInputs?.keyboardInputNames || []).map((inputName) => {
+                    return {
+                        direction: InputDirection.Positive,
+                        inputName,
+                    } satisfies BindingAssignment;
+                });
+            },
+        ),
+    };
 }
 
 /**
- * Builds per-slot gamepad movement, button, and menu bindings. `playerGamepads` defaults to
- * {@link defaultPlayerGamepads} for all four players. Keyboard controls default to
- * `LocalPlayerPosition.One`; set `keyboardPlayerPosition` to `undefined` to disable them.
+ * Builds the same gamepad and keyboard movement, button, and menu bindings for all four players.
+ * Which gamepad or keyboard each player actually reads comes from `devicePlayerMap`.
  *
  * @category Util
  */
 export function createDefaultLocalPlayerBindings<BindingName extends string>({
     buttonBindings,
     directionalBindingNames,
-    playerGamepads = getObjectTypedEntries(defaultPlayerGamepads).map(
-        ([
-            playerPosition,
-            gamepadDeviceKey,
-        ]) => {
-            return {
-                playerPosition,
-                gamepadDeviceKey,
-            };
-        },
-    ),
-    ...keyboardOptions
 }: Readonly<{
-    /** Extra button bindings, each assigned to every player's gamepad and the keyboard player. */
+    /** Extra button bindings, each assigned to every player's gamepad and keyboard. */
     buttonBindings?:
         | Readonly<Partial<Record<BindingName, Readonly<DefaultButtonBindingInputs> | undefined>>>
         | undefined;
     directionalBindingNames: Readonly<DirectionalBindingNames<BindingName>>;
-    keyboardPlayerPosition?: LocalPlayerPosition | undefined;
-    playerGamepads?:
-        | ReadonlyArray<
-              Readonly<{
-                  playerPosition: LocalPlayerPosition;
-                  gamepadDeviceKey: GamepadInputDeviceKey;
-              }>
-          >
-        | undefined;
 }>) {
-    const keyboardPlayerPosition =
-        'keyboardPlayerPosition' in keyboardOptions
-            ? keyboardOptions.keyboardPlayerPosition
-            : LocalPlayerPosition.One;
-
-    return playerGamepads.reduce<PlayersBindingAssignments<BindingName | MenuNavBinding>>(
-        (playerBindingAssignments, {gamepadDeviceKey, playerPosition}) => {
-            const includeKeyboard = playerPosition === keyboardPlayerPosition;
-
-            return {
-                ...playerBindingAssignments,
-                [playerPosition]: {
-                    ...createDirectionalBindings({
-                        directionalBindingNames,
-                        gamepadDeviceKey,
-                        includeKeyboard,
-                    }),
-                    ...createButtonBindings({
-                        buttonBindings,
-                        gamepadDeviceKey,
-                        includeKeyboard,
-                    }),
-                    ...createMenuNavBindings({
-                        gamepadDeviceKey,
-                        includeKeyboard,
-                    }),
-                },
-            };
+    const directionalBindings = createDirectionalBindings(directionalBindingNames);
+    const buttonBindingAssignments = createButtonBindings(buttonBindings);
+    const playerBindings = {
+        [InputDeviceType.Gamepad]: {
+            ...directionalBindings[InputDeviceType.Gamepad],
+            ...buttonBindingAssignments[InputDeviceType.Gamepad],
+            ...defaultMenuNavBindings[InputDeviceType.Gamepad],
         },
-        {},
-    );
+        [InputDeviceType.Keyboard]: {
+            ...directionalBindings[InputDeviceType.Keyboard],
+            ...buttonBindingAssignments[InputDeviceType.Keyboard],
+            ...defaultMenuNavBindings[InputDeviceType.Keyboard],
+        },
+    } satisfies DeviceTypeBindingAssignments as DeviceTypeBindingAssignments<
+        BindingName | MenuNavBinding
+    >;
+
+    return arrayToObject(getEnumValues(LocalPlayerPosition), (playerPosition) => {
+        return {
+            key: playerPosition,
+            value: playerBindings,
+        };
+    }) satisfies PlayersBindingAssignments<BindingName | MenuNavBinding>;
 }

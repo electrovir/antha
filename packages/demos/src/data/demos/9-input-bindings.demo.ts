@@ -2,12 +2,14 @@ import {AnthaEngine} from '@antha/engine';
 import {createAnthaFpsMod} from '@antha/fps';
 import {KnownInput} from '@antha/gamepad-type';
 import {
-    AnyGamepad,
     createAnthaInputBindingsMod,
     createAnthaReadRawInputMod,
+    InputDeviceType,
     InputDirection,
+    mapAllDevicesToPlayer,
     type PlayersBindingAssignments,
 } from '@antha/input';
+import {LocalPlayerPosition} from '@antha/util';
 import {createUtcFullDate} from 'date-vir';
 import {type AnthaDemo} from '../demo.js';
 
@@ -24,6 +26,7 @@ export const inputBindingsDemo: AnthaDemo = {
                 createAnthaReadRawInputMod(),
                 createAnthaInputBindingsMod({
                     bindingAssignments: defaultBindings,
+                    devicePlayerMap: mapAllDevicesToPlayer(LocalPlayerPosition.One),
                     debugActiveBindings: true,
                     debugBindingAssignments: true,
                 }),
@@ -33,62 +36,62 @@ export const inputBindingsDemo: AnthaDemo = {
 };
 
 const defaultBindings: Readonly<PlayersBindingAssignments> = {
-    '1': {
-        jump: [
-            {
-                deviceKey: 'keyboard',
-                direction: InputDirection.Positive,
-                inputName: 'button-Space',
-            },
-            {
-                deviceKey: AnyGamepad,
-                direction: InputDirection.Positive,
-                inputName: KnownInput.FaceAccept,
-            },
-        ],
-        left: [
-            {
-                deviceKey: AnyGamepad,
-                direction: InputDirection.Positive,
-                inputName: KnownInput.DPadLeft,
-            },
-            {
-                deviceKey: 'keyboard',
-                direction: InputDirection.Positive,
-                inputName: 'button-KeyA',
-            },
-            {
-                deviceKey: 'keyboard',
-                direction: InputDirection.Positive,
-                inputName: 'button-KeyJ',
-            },
-            {
-                deviceKey: 'keyboard',
-                direction: InputDirection.Positive,
-                inputName: 'button-ArrowLeft',
-            },
-        ],
-        right: [
-            {
-                deviceKey: AnyGamepad,
-                direction: InputDirection.Positive,
-                inputName: KnownInput.DPadRight,
-            },
-            {
-                deviceKey: 'keyboard',
-                direction: InputDirection.Positive,
-                inputName: 'button-KeyD',
-            },
-            {
-                deviceKey: 'keyboard',
-                direction: InputDirection.Positive,
-                inputName: 'button-KeyL',
-            },
-            {
-                deviceKey: 'keyboard',
-                direction: InputDirection.Positive,
-                inputName: 'button-ArrowRight',
-            },
-        ],
+    [LocalPlayerPosition.One]: {
+        [InputDeviceType.Keyboard]: {
+            jump: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-Space',
+                },
+            ],
+            left: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyA',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyJ',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-ArrowLeft',
+                },
+            ],
+            right: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyD',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyL',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-ArrowRight',
+                },
+            ],
+        },
+        [InputDeviceType.Gamepad]: {
+            jump: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.FaceAccept,
+                },
+            ],
+            left: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.DPadLeft,
+                },
+            ],
+            right: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: KnownInput.DPadRight,
+                },
+            ],
+        },
     },
 };

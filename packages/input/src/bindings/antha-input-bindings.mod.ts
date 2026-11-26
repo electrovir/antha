@@ -1,36 +1,37 @@
 import {defineAnthaMod, type EngineTime} from '@antha/engine';
-import {check} from '@augment-vir/assert';
+import {LocalPlayerPosition} from '@antha/util';
 import {
-    filterMap,
     getEnumValues,
     getObjectTypedEntries,
     getObjectTypedValues,
     mapObjectValuesSync,
+    omitObjectKeys,
     type EmptyFunction,
     type SelectFrom,
 } from '@augment-vir/common';
 import {html} from 'element-vir';
 import {
     createButtonName,
-    GamepadInputDeviceKey,
     getKeyCode,
     InputDeviceKey,
+    inputDeviceKeyToInputDeviceType,
+    InputDeviceType,
 } from 'input-device-handler';
 import {
     AnthaReadRawInputMod,
     type AnthaReadRawInputModState,
 } from '../raw-inputs/antha-read-raw-input.mod.js';
-import {type RawInput, type RawInputs} from '../raw-inputs/raw-input.js';
+import {InputDirection, type RawInput, type RawInputs} from '../raw-inputs/raw-input.js';
 import {AnthaActiveBindingsDebug} from './antha-active-bindings-debug.element.js';
 import {AnthaBindingAssignmentsDebug} from './antha-binding-assignments-debug.element.js';
 import {
-    AnyGamepad,
     type ActiveBinding,
     type ActiveBindings,
-    type AnthaDeviceKey,
     type BindingAssignment,
     type BindingAssignments,
-    type GamepadKeyMap,
+    type DevicePlayerMap,
+    type DeviceTypeBindingAssignments,
+    type mapAllDevicesToPlayer,
     type PlayersActiveBindings,
     type PlayersBindingAssignments,
 } from './player-bindings.js';
@@ -47,7 +48,8 @@ export type AnthaInputBindingsModOptions<BindingNames extends string = string> =
             debugBindingAssignments: true;
             debugActiveBindings: true;
             bindingAssignments: true;
-            gamepadKeyMap: true;
+            devicePlayerMap: true;
+            claimPlayerOnPress: true;
         }
     >
 >;
@@ -59,14 +61,24 @@ export type AnthaInputBindingsModOptions<BindingNames extends string = string> =
  */
 export type AnthaInputBindingsModState<BindingNames extends string = string> = Pick<
     AnthaReadRawInputModState,
-    'rawInputs'
+    'rawInputs' | 'currentInputDevices'
 > & {
     /** The engine time when active bindings become available again. */
     inputDisableEndsAt: EngineTime | undefined;
-    /** Maps gamepads to different gamepad slots. See `GamepadKeyMap` for more information. */
-    gamepadKeyMap: GamepadKeyMap;
     /** Bindings for all players. */
     bindingAssignments: PlayersBindingAssignments<BindingNames>;
+    /**
+     * Which player each device controls. A player's bindings for a device type only read the
+     * devices mapped to that player. Single player games can use {@link mapAllDevicesToPlayer}.
+     */
+    devicePlayerMap: DevicePlayerMap;
+    /**
+     * When `true`, a device that isn't in `devicePlayerMap` joins as the lowest free player
+     * position the first time one of its inputs is pressed. A keyboard press brings the mouse along
+     * to the same player. The mouse never claims a player on its own. A device that disconnects is
+     * removed from `devicePlayerMap`. See {@link releasePlayerDevices} for players that leave.
+     */
+    claimPlayerOnPress: boolean;
     /** All active bindings for all players. */
     activeBindings: PlayersActiveBindings<BindingNames>;
     debugBindingAssignments: boolean;
@@ -108,20 +120,37 @@ export function createAnthaInputBindingsMod<const BindingNames extends string = 
                 state.inputDisableEndsAt = undefined;
             }
 
+            if (state.claimPlayerOnPress) {
+                state.devicePlayerMap = claimPressedDevices({
+                    currentInputDevices: state.currentInputDevices,
+                    devicePlayerMap: state.devicePlayerMap || {},
+                    rawInputs: state.rawInputs,
+                });
+            }
+
             if (
                 state.inputDisableEndsAt == undefined &&
                 state.bindingAssignments &&
+                state.devicePlayerMap &&
                 state.rawInputs
             ) {
+                const devicePlayerEntries = getObjectTypedEntries(state.devicePlayerMap);
                 const newPlayersActiveBindingsMap = mapObjectValuesSync(
                     state.bindingAssignments,
-                    (playerPosition, bindingsMap) => {
+                    (playerPosition, deviceTypeBindingAssignments) => {
                         return readPlayerBindings({
-                            bindingsMap,
+                            deviceTypeBindingAssignments,
+                            deviceKeys: devicePlayerEntries
+                                .filter(
+                                    ([
+                                        ,
+                                        devicePlayerPosition,
+                                    ]) => devicePlayerPosition === playerPosition,
+                                )
+                                .map(([deviceKey]) => deviceKey),
                             activeBindingsMap: state.activeBindings?.[playerPosition],
                             rawInputs: state.rawInputs,
                             msSinceLastExecute,
-                            gamepadKeyMap: state.gamepadKeyMap,
                         });
                     },
                 );
@@ -161,13 +190,100 @@ export function createAnthaInputBindingsMod<const BindingNames extends string = 
 }
 
 /**
+ * Removes the given players' devices from `devicePlayerMap`, so those players stop reading input
+ * and, with `claimPlayerOnPress`, each device's next press claims the lowest free player position
+ * again. Call it when a local player drops out.
+ *
+ * @category Main
+ */
+export function releasePlayerDevices({
+    playerPositions,
+    state,
+}: Readonly<{
+    playerPositions: ReadonlyArray<LocalPlayerPosition>;
+    state: Partial<Pick<AnthaInputBindingsModState, 'devicePlayerMap'>>;
+}>) {
+    state.devicePlayerMap = omitObjectKeys(
+        state.devicePlayerMap || {},
+        getObjectTypedEntries(state.devicePlayerMap || {})
+            .filter(
+                ([
+                    ,
+                    playerPosition,
+                ]) => playerPositions.includes(playerPosition),
+            )
+            .map(([deviceKey]) => deviceKey),
+    );
+}
+
+/** The mouse can't claim a player by itself. It follows the keyboard instead. */
+const claimingDeviceKeys = getEnumValues(InputDeviceKey).filter((deviceKey) => {
+    return deviceKey !== InputDeviceKey.Mouse;
+});
+
+/**
+ * Only a press that starts this frame counts, so the press that drops a player out doesn't claim a
+ * player again while it's still held.
+ */
+function claimPressedDevices({
+    currentInputDevices,
+    devicePlayerMap,
+    rawInputs,
+}: Readonly<{
+    currentInputDevices: Readonly<AnthaInputBindingsModState['currentInputDevices']> | undefined;
+    devicePlayerMap: Readonly<DevicePlayerMap>;
+    rawInputs: Readonly<RawInputs> | undefined;
+}>) {
+    const connectedDevicePlayerMap: DevicePlayerMap = currentInputDevices
+        ? omitObjectKeys(
+              devicePlayerMap,
+              getObjectTypedEntries(devicePlayerMap)
+                  .filter(([deviceKey]) => !currentInputDevices[deviceKey])
+                  .map(([deviceKey]) => deviceKey),
+          )
+        : devicePlayerMap;
+
+    return claimingDeviceKeys
+        .filter((deviceKey) => {
+            return (
+                !connectedDevicePlayerMap[deviceKey] &&
+                getObjectTypedValues(rawInputs?.[deviceKey] || {}).some((rawInput) => {
+                    return (
+                        rawInput.direction !== InputDirection.Flat &&
+                        !rawInput.duration.milliseconds
+                    );
+                })
+            );
+        })
+        .reduce<DevicePlayerMap>((claimedDevicePlayerMap, deviceKey) => {
+            const takenPositions = getObjectTypedValues(claimedDevicePlayerMap);
+            const freePosition = getEnumValues(LocalPlayerPosition).find((playerPosition) => {
+                return !takenPositions.includes(playerPosition);
+            });
+
+            if (!freePosition) {
+                return claimedDevicePlayerMap;
+            }
+
+            return {
+                ...claimedDevicePlayerMap,
+                [deviceKey]: freePosition,
+                ...(deviceKey === InputDeviceKey.Keyboard &&
+                !claimedDevicePlayerMap[InputDeviceKey.Mouse]
+                    ? {
+                          [InputDeviceKey.Mouse]: freePosition,
+                      }
+                    : {}),
+            };
+        }, connectedDevicePlayerMap);
+}
+
+/**
  * The mod created by {@link createAnthaInputBindingsMod}.
  *
  * @category Internal
  */
 export type AnthaInputBindingsMod = ReturnType<typeof createAnthaInputBindingsMod>;
-
-const gamepadInputDeviceKeys = getEnumValues(GamepadInputDeviceKey);
 
 /** Elements whose keys belong to the page: text fields, buttons, links, and anything in a dialog. */
 const pageUiTagNames = [
@@ -209,16 +325,15 @@ function preventBoundKeyDefaults(
         }
 
         const inputName = createButtonName(getKeyCode(event));
-        const isBound = getObjectTypedValues(state.bindingAssignments || {}).some((bindingsMap) => {
-            return getObjectTypedValues(bindingsMap).some((bindings) => {
-                return bindings.some((binding) => {
-                    return (
-                        binding.deviceKey === InputDeviceKey.Keyboard &&
-                        binding.inputName === inputName
-                    );
+        const isBound = getObjectTypedValues(state.bindingAssignments || {}).some(
+            (deviceTypeBindingAssignments) => {
+                return getObjectTypedValues(
+                    deviceTypeBindingAssignments[InputDeviceType.Keyboard] || {},
+                ).some((bindings) => {
+                    return bindings.some((binding) => binding.inputName === inputName);
                 });
-            });
-        });
+            },
+        );
 
         if (isBound) {
             event.preventDefault();
@@ -244,96 +359,76 @@ function filterRawInput(
 }
 
 function readPlayerBindings<BindingNames extends string>({
-    bindingsMap,
+    deviceTypeBindingAssignments,
+    deviceKeys,
     activeBindingsMap,
     rawInputs,
     msSinceLastExecute,
-    gamepadKeyMap,
-}: {
-    bindingsMap: Readonly<BindingAssignments<BindingNames>>;
+}: Readonly<{
+    deviceTypeBindingAssignments: Readonly<DeviceTypeBindingAssignments<BindingNames>>;
+    deviceKeys: ReadonlyArray<InputDeviceKey>;
     activeBindingsMap: Readonly<ActiveBindings<BindingNames>> | undefined;
     rawInputs: Readonly<RawInputs> | undefined;
     msSinceLastExecute: DOMHighResTimeStamp;
-    gamepadKeyMap: GamepadKeyMap | undefined;
-}): ActiveBindings<BindingNames> {
-    return getObjectTypedEntries(
-        bindingsMap satisfies BindingAssignments as BindingAssignments,
-    ).reduce(
-        (
-            accum,
-            [
-                bindingName,
-                bindings,
-            ],
-        ) => {
-            const matchingInputs = filterMap(
-                bindings,
-                (binding) => {
-                    const mappedDeviceKey: AnthaDeviceKey =
-                        (gamepadKeyMap &&
-                            check.isKeyOf(binding.deviceKey, gamepadKeyMap) &&
-                            gamepadKeyMap[binding.deviceKey]) ||
-                        binding.deviceKey;
+}>): ActiveBindings<BindingNames> {
+    const matchingInputsByBinding = deviceKeys.reduce<Record<string, RawInput[]>>(
+        (accum, deviceKey) => {
+            return getObjectTypedEntries(
+                (deviceTypeBindingAssignments[inputDeviceKeyToInputDeviceType[deviceKey]] ||
+                    {}) satisfies BindingAssignments<BindingNames> as BindingAssignments,
+            ).reduce(
+                (
+                    deviceAccum,
+                    [
+                        bindingName,
+                        bindings,
+                    ],
+                ) => {
+                    const matchingInputs = bindings
+                        .map((binding) => {
+                            const entry = rawInputs?.[deviceKey]?.[binding.inputName];
 
-                    const matchingInputs =
-                        mappedDeviceKey === AnyGamepad
-                            ? filterMap(
-                                  gamepadInputDeviceKeys,
-                                  (gamepadKey) => {
-                                      return rawInputs?.[gamepadKey]?.[binding.inputName];
-                                  },
-                                  (entry): entry is NonNullable<typeof entry> => {
-                                      return filterRawInput(entry, binding);
-                                  },
-                              )
-                            : [rawInputs?.[mappedDeviceKey]?.[binding.inputName]].filter(
-                                  (entry): entry is NonNullable<typeof entry> => {
-                                      return filterRawInput(entry, binding);
-                                  },
-                              );
+                            return filterRawInput(entry, binding) ? entry : undefined;
+                        })
+                        .filter((entry) => !!entry);
 
-                    if (matchingInputs.length) {
-                        return matchingInputs;
-                    } else {
-                        return undefined;
-                    }
+                    return matchingInputs.length
+                        ? {
+                              ...deviceAccum,
+                              [bindingName]: [
+                                  ...(deviceAccum[bindingName] || []),
+                                  ...matchingInputs,
+                              ],
+                          }
+                        : deviceAccum;
                 },
-                check.isTruthy,
-            ).flat();
-
-            if (matchingInputs.length) {
-                const value = matchingInputs.reduce((accum, matchingInput) => {
-                    return accum + Math.abs(matchingInput.inputValue);
-                }, 0);
-
-                const previousActiveBinding = (
-                    activeBindingsMap satisfies ActiveBindings | undefined as
-                        | ActiveBindings
-                        | undefined
-                )?.[bindingName];
-
-                const previousBindingDuration = previousActiveBinding?.holdDuration;
-                const durationMs = previousBindingDuration
-                    ? previousBindingDuration.milliseconds + msSinceLastExecute
-                    : 0;
-
-                const newActiveBinding: ActiveBinding = {
-                    holdDuration: {
-                        milliseconds: Math.round(durationMs),
-                    },
-                    rawInputs: matchingInputs,
-                    value,
-                    actCount: previousActiveBinding?.actCount || 0,
-                    lastActDuration: previousActiveBinding?.lastActDuration || {
-                        milliseconds: 0,
-                    },
-                };
-
-                accum[bindingName] = newActiveBinding;
-            }
-
-            return accum;
+                accum,
+            );
         },
-        {} satisfies ActiveBindings as ActiveBindings,
+        {},
     );
+
+    return mapObjectValuesSync(matchingInputsByBinding, (bindingName, matchingInputs) => {
+        const previousActiveBinding = (
+            activeBindingsMap satisfies ActiveBindings | undefined as ActiveBindings | undefined
+        )?.[bindingName];
+        const previousBindingDuration = previousActiveBinding?.holdDuration;
+        const durationMs = previousBindingDuration
+            ? previousBindingDuration.milliseconds + msSinceLastExecute
+            : 0;
+
+        return {
+            holdDuration: {
+                milliseconds: Math.round(durationMs),
+            },
+            rawInputs: matchingInputs,
+            value: matchingInputs.reduce((sum, matchingInput) => {
+                return sum + Math.abs(matchingInput.inputValue);
+            }, 0),
+            actCount: previousActiveBinding?.actCount || 0,
+            lastActDuration: previousActiveBinding?.lastActDuration || {
+                milliseconds: 0,
+            },
+        } satisfies ActiveBinding;
+    }) satisfies ActiveBindings as ActiveBindings<BindingNames>;
 }
