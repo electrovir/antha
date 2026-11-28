@@ -112,19 +112,36 @@ function createSteamEnvironment() {
     ]);
 }
 
-async function waitForSteamExit(steamProcessId: number) {
-    await waitUntil.isFalse(
-        () => isProcessRunning(steamProcessId),
-        {
-            interval: {
-                milliseconds: 500,
+/**
+ * Starts Steam again when it doesn't exit in time, because the caller never receives `restartSteam`
+ * when this throws.
+ */
+async function waitForSteamExit({
+    restartSteam,
+    steamProcessId,
+}: Readonly<{
+    restartSteam: () => MaybePromise<void>;
+    steamProcessId: number;
+}>) {
+    try {
+        await waitUntil.isFalse(
+            () => isProcessRunning(steamProcessId),
+            {
+                interval: {
+                    milliseconds: 500,
+                },
+                timeout: {
+                    minutes: 1,
+                },
             },
-            timeout: {
-                minutes: 1,
-            },
-        },
-        'Steam did not close. Close it yourself and try again.',
-    );
+            'Steam did not close. Close it yourself and try again.',
+        );
+    } catch (error) {
+        await restartSteam();
+        throw error;
+    }
+
+    return restartSteam;
 }
 
 /**
@@ -199,6 +216,31 @@ async function closeLinuxSteam({
             }),
     );
 
+    async function restartSteam() {
+        if (isGamingMode) {
+            await execFileAsync('systemctl', [
+                '--user',
+                'start',
+                gamingModeSteamService,
+            ]);
+        } else {
+            spawn(
+                isFlatpak ? 'flatpak' : join(steamDirPath, 'steam.sh'),
+                isFlatpak
+                    ? [
+                          'run',
+                          flatpakSteamAppId,
+                      ]
+                    : [],
+                {
+                    detached: true,
+                    env: steamEnvironment,
+                    stdio: 'ignore',
+                },
+            ).unref();
+        }
+    }
+
     if (isGamingMode) {
         await execFileAsync('systemctl', [
             '--user',
@@ -229,32 +271,10 @@ async function closeLinuxSteam({
             },
         );
     }
-    await waitForSteamExit(steamProcessId);
-
-    return async () => {
-        if (isGamingMode) {
-            await execFileAsync('systemctl', [
-                '--user',
-                'start',
-                gamingModeSteamService,
-            ]);
-        } else {
-            spawn(
-                isFlatpak ? 'flatpak' : join(steamDirPath, 'steam.sh'),
-                isFlatpak
-                    ? [
-                          'run',
-                          flatpakSteamAppId,
-                      ]
-                    : [],
-                {
-                    detached: true,
-                    env: steamEnvironment,
-                    stdio: 'ignore',
-                },
-            ).unref();
-        }
-    };
+    return await waitForSteamExit({
+        restartSteam,
+        steamProcessId,
+    });
 }
 
 async function findRunningMacSteamProcessId() {
@@ -283,20 +303,22 @@ async function closeMacSteam({steamProcessId}: Readonly<CloseSteamParams>) {
             fallbackValue: undefined,
         },
     );
-    await waitForSteamExit(steamProcessId);
 
-    return async () => {
-        await execFileAsync(
-            'open',
-            [
-                '-b',
-                macSteamBundleId,
-            ],
-            {
-                env: createSteamEnvironment(),
-            },
-        );
-    };
+    return await waitForSteamExit({
+        async restartSteam() {
+            await execFileAsync(
+                'open',
+                [
+                    '-b',
+                    macSteamBundleId,
+                ],
+                {
+                    env: createSteamEnvironment(),
+                },
+            );
+        },
+        steamProcessId,
+    });
 }
 
 async function readWindowsSteamRegistryValue({
@@ -360,15 +382,17 @@ async function closeWindowsSteam({steamDirPath, steamProcessId}: Readonly<CloseS
             stdio: 'ignore',
         },
     ).unref();
-    await waitForSteamExit(steamProcessId);
 
-    return () => {
-        spawn(steamExePath, [], {
-            detached: true,
-            env: createSteamEnvironment(),
-            stdio: 'ignore',
-        }).unref();
-    };
+    return await waitForSteamExit({
+        restartSteam() {
+            spawn(steamExePath, [], {
+                detached: true,
+                env: createSteamEnvironment(),
+                stdio: 'ignore',
+            }).unref();
+        },
+        steamProcessId,
+    });
 }
 /* node:coverage enable */
 
