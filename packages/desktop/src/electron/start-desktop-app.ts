@@ -2,12 +2,13 @@
 import {check} from '@augment-vir/assert';
 import {mapObjectValues} from '@augment-vir/common';
 import {currentOperatingSystem, OperatingSystem} from '@augment-vir/node';
-import {app, BrowserWindow, dialog, ipcMain, net, protocol} from 'electron';
+import {app, BrowserWindow, dialog, ipcMain, net, protocol, shell} from 'electron';
 import {spawn} from 'node:child_process';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {assertWrapValidShape} from 'object-shape-tester';
+import {parseUrl} from 'url-vir';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {AppCliCommand} from '../app-cli/app-cli.js';
 import {launcherPathEnvKey} from '../cli/launcher-path-env-key.js';
@@ -256,6 +257,26 @@ export function startDesktopApp(
     });
 }
 
+function openInBrowser({appLog, url}: Readonly<{appLog: AppLog; url: string}>) {
+    if (
+        ![
+            'http',
+            'https',
+        ].includes(parseUrl(url).protocol)
+    ) {
+        return;
+    }
+
+    shell.openExternal(url).catch((error: unknown) => {
+        appLog.write({
+            level: AppLogLevel.Warning,
+            source: AppLogSource.Desktop,
+            message: `Failed to open '${url}'`,
+            error,
+        });
+    });
+}
+
 async function openGameWindow({
     appLog,
     devServerUrl,
@@ -330,7 +351,28 @@ async function openGameWindow({
         });
     }
 
-    await window.loadURL(devServerUrl || `${bundledAppScheme}://game/`);
+    const gameUrl = devServerUrl || `${bundledAppScheme}://game/`;
+    /** Other sites open in the system browser, so no remote page gets the preload or gamepad IPC. */
+    window.webContents.setWindowOpenHandler(({url}) => {
+        openInBrowser({
+            appLog,
+            url,
+        });
+        return {
+            action: 'deny',
+        };
+    });
+    window.webContents.on('will-navigate', (event) => {
+        if (parseUrl(event.url).origin !== parseUrl(gameUrl).origin) {
+            event.preventDefault();
+            openInBrowser({
+                appLog,
+                url: event.url,
+            });
+        }
+    });
+
+    await window.loadURL(gameUrl);
     appLog.write({
         level: AppLogLevel.Info,
         source: AppLogSource.Desktop,
