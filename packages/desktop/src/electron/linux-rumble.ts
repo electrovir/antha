@@ -1,5 +1,6 @@
 /* node:coverage disable: this calls libc on Linux through koffi. */
 // cspell:words ioctl eviocsff koffi libc
+import {type AnyDuration, convertDuration} from 'date-vir';
 import {writeSync} from 'node:fs';
 
 /**
@@ -15,7 +16,9 @@ const forceFeedbackEventType = 0x15;
 /** A 64-bit `struct input_event`. */
 const inputEventByteSize = 24;
 const maxMagnitude = 0xff_ff;
-const maxReplayMilliseconds = 0xff_ff;
+const maxReplayDuration = {
+    milliseconds: 0xff_ff,
+} as const satisfies AnyDuration;
 
 function writeEffectEvent({
     effectId,
@@ -61,13 +64,13 @@ export async function createLinuxRumble() {
          * @returns The slot's effect id, for later calls.
          */
         playRumble({
-            durationMilliseconds,
+            duration,
             effectId,
             fileDescriptor,
             strongMagnitude,
             weakMagnitude,
         }: Readonly<{
-            durationMilliseconds: number;
+            duration: Readonly<AnyDuration>;
             effectId: number | undefined;
             fileDescriptor: number;
             strongMagnitude: number;
@@ -82,7 +85,14 @@ export async function createLinuxRumble() {
             effect.writeUInt16LE(rumbleEffectType, 0);
             effect.writeInt16LE(effectId ?? -1, 2);
             effect.writeUInt16LE(
-                Math.min(Math.round(durationMilliseconds), maxReplayMilliseconds),
+                Math.min(
+                    Math.round(
+                        convertDuration(duration, {
+                            milliseconds: true,
+                        }).milliseconds,
+                    ),
+                    maxReplayDuration.milliseconds,
+                ),
                 10,
             );
             effect.writeUInt16LE(toMagnitude(strongMagnitude), 16);

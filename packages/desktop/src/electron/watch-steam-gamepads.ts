@@ -330,7 +330,9 @@ export function watchSteamGamepads({
                  */
                 const effectId = linuxRumble.playRumble({
                     ...forceFeedback,
-                    durationMilliseconds: isStopping ? 1 : remainingMilliseconds,
+                    duration: {
+                        milliseconds: isStopping ? 1 : remainingMilliseconds,
+                    },
                     strongMagnitude: toSentMagnitude(strongMagnitude),
                     weakMagnitude: toSentMagnitude(weakMagnitude),
                 });

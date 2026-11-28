@@ -33,7 +33,7 @@ export function formatBuildResults({
     buildResults,
     hostOperatingSystem,
 }: Readonly<{
-    buildResults: ReadonlyArray<Awaited<ReturnType<typeof buildDesktopApp>>[number]>;
+    buildResults: Readonly<Awaited<ReturnType<typeof buildDesktopApp>>>;
     hostOperatingSystem: OperatingSystem;
 }>) {
     return buildResults
@@ -58,7 +58,7 @@ export function formatBuildResults({
  * @category Internal
  */
 export function reportBuildResults(
-    buildResults: ReadonlyArray<Awaited<ReturnType<typeof buildDesktopApp>>[number]>,
+    buildResults: Readonly<Awaited<ReturnType<typeof buildDesktopApp>>>,
 ) {
     log.plain(
         formatBuildResults({
@@ -81,6 +81,10 @@ function buildAndListDesktopApps({
     platform: OperatingSystem | undefined;
     projectDirPath: string;
 }>) {
+    /**
+     * Not `await`: tests can't run a real build, and coverage counts the code after an `await` that
+     * always throws as an untested branch.
+     */
     return buildDesktopApp({
         config,
         platforms: platform && [

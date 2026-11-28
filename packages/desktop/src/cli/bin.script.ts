@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import {assertWrap} from '@augment-vir/assert';
+import {getObjectTypedKeys} from '@augment-vir/common';
 import {OperatingSystem, readPackageJson} from '@augment-vir/node';
 import {parseArgs} from 'cli-vir';
 import {join, resolve} from 'node:path';
@@ -8,7 +9,7 @@ import {DesktopCliCommand, runDesktopCli} from './desktop-cli.js';
 
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
 const binName = assertWrap.isTruthy(
-    Object.keys(
+    getObjectTypedKeys(
         assertWrap.isObject(
             (await readPackageJson(packageDirPath)).bin,
             'Bin definition is not an object.',
