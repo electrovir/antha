@@ -45,4 +45,12 @@ describe(findBundledFilePath.name, () => {
             }),
         );
     });
+    it('rejects malformed percent escapes', async () => {
+        assert.isUndefined(
+            await findBundledFilePath({
+                requestUrl: 'app://game/%E0%A4%A',
+                webDirPath,
+            }),
+        );
+    });
 });

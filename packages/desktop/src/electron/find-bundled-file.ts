@@ -1,3 +1,4 @@
+import {wrapInTry} from '@augment-vir/common';
 import {stat} from 'node:fs/promises';
 import {isAbsolute, join, relative, resolve} from 'node:path';
 import {parseUrl} from 'url-vir';
@@ -7,7 +8,7 @@ import {parseUrl} from 'url-vir';
  * that isn't a file falls back to `index.html` so single-page-app routes load the game.
  *
  * @category Internal
- * @returns `undefined` when the request escapes `webDirPath`.
+ * @returns `undefined` when the request escapes `webDirPath` or has a malformed percent escape.
  */
 export async function findBundledFilePath({
     requestUrl,
@@ -16,10 +17,15 @@ export async function findBundledFilePath({
     requestUrl: string;
     webDirPath: string;
 }>) {
-    const requestedFilePath = resolve(
-        webDirPath,
-        `.${decodeURIComponent(parseUrl(requestUrl).pathname)}`,
-    );
+    const decodedPath = wrapInTry(() => decodeURIComponent(parseUrl(requestUrl).pathname), {
+        fallbackValue: undefined,
+    });
+
+    if (decodedPath == undefined) {
+        return undefined;
+    }
+
+    const requestedFilePath = resolve(webDirPath, `.${decodedPath}`);
     const relativeFilePath = relative(webDirPath, requestedFilePath);
 
     if (relativeFilePath.startsWith('..') || isAbsolute(relativeFilePath)) {
