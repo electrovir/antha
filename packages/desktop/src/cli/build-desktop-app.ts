@@ -11,7 +11,12 @@ import {join, resolve} from 'node:path';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {type DesktopConfig} from '../desktop-config.js';
 import {buildLauncherScript} from './build-launcher-script.js';
-import {StagedDirName, stageDesktopApp, toExecutableName} from './stage-desktop-app.js';
+import {
+    StagedDirName,
+    stageDesktopApp,
+    stageKoffiNativeModules,
+    toExecutableName,
+} from './stage-desktop-app.js';
 
 const platformBuilds: Record<
     OperatingSystem,
@@ -23,6 +28,7 @@ const platformBuilds: Record<
                 config: Readonly<DesktopConfig>;
                 executableName: string;
                 projectDirPath: string;
+                stagingDirPath: string;
             }>,
         ) => {
             targets: Map<Platform, Map<Arch, string[]>>;
@@ -36,7 +42,7 @@ const platformBuilds: Record<
             OperatingSystem.Linux,
             OperatingSystem.Mac,
         ],
-        createBuild({executableName}) {
+        createBuild({executableName, stagingDirPath}) {
             const electronBinaryName = `${executableName}-electron`;
 
             return {
@@ -55,6 +61,12 @@ const platformBuilds: Record<
                         artifactName: `${executableName}-linux-\${arch}.\${ext}`,
                         category: 'Game',
                         executableName,
+                        extraResources: [
+                            {
+                                from: join(stagingDirPath, StagedDirName.LinuxResources),
+                                to: '.',
+                            },
+                        ],
                     },
                     async afterPack({appOutDir}) {
                         await rename(
@@ -159,8 +171,16 @@ export async function buildDesktopApp({
             stagingDirPath,
         });
 
+        const buildablePlatforms = platforms.filter((platform) => {
+            return platformBuilds[platform].buildHosts.includes(currentOperatingSystem);
+        });
+
+        if (buildablePlatforms.includes(OperatingSystem.Linux)) {
+            await stageKoffiNativeModules(join(stagingDirPath, StagedDirName.LinuxResources));
+        }
+
         return await awaitedBlockingMap(platforms, async (platform) => {
-            if (!platformBuilds[platform].buildHosts.includes(currentOperatingSystem)) {
+            if (!buildablePlatforms.includes(platform)) {
                 return {
                     platform,
                     outputPaths: undefined,
@@ -171,6 +191,7 @@ export async function buildDesktopApp({
                 config,
                 executableName: toExecutableName(config.productName),
                 projectDirPath,
+                stagingDirPath,
             });
 
             return {

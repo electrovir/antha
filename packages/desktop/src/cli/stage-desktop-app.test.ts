@@ -8,7 +8,7 @@ import {electronPreloadFileName} from '../electron/electron-preload-file-name.js
 import {SteamImage} from '../steam/steam-image.js';
 import {withScratchDir} from '../test-util/with-scratch-dir.js';
 import {electronMainFileName} from './electron-main-file-name.js';
-import {StagedDirName, stageDesktopApp} from './stage-desktop-app.js';
+import {StagedDirName, stageDesktopApp, stageKoffiNativeModules} from './stage-desktop-app.js';
 
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
 function importsOnly(script: string, allowedSources: ReadonlyArray<string>) {
@@ -77,7 +77,6 @@ describe(stageDesktopApp.name, () => {
                     ],
                     stagedResources: [
                         appCliFileName,
-                        'koffi',
                         'steam',
                     ],
                     stagedWebFiles: [
@@ -182,7 +181,6 @@ describe(stageDesktopApp.name, () => {
                 {
                     stagedResources: [
                         appCliFileName,
-                        'koffi',
                         'steam',
                         'window-icon.png',
                     ],
@@ -227,6 +225,33 @@ describe(stageDesktopApp.name, () => {
                 {
                     matchMessage: 'Build the game before packaging it.',
                 },
+            );
+        });
+    });
+});
+
+describe(stageKoffiNativeModules.name, () => {
+    it('stages a native module for each Linux architecture', async () => {
+        await withScratchDir('desktop-koffi-', async (resourcesDirPath) => {
+            await stageKoffiNativeModules(resourcesDirPath);
+
+            assert.deepEquals(
+                await Promise.all(
+                    [
+                        'linux_arm64',
+                        'linux_x64',
+                    ].map(async (archDirName) => {
+                        return await readdir(join(resourcesDirPath, 'koffi', archDirName));
+                    }),
+                ),
+                [
+                    [
+                        'koffi.node',
+                    ],
+                    [
+                        'koffi.node',
+                    ],
+                ],
             );
         });
     });

@@ -1,11 +1,6 @@
 // cspell:words asar koffi koromix
 import {assertWrap} from '@augment-vir/assert';
-import {
-    awaitedForEach,
-    extractExtension,
-    getObjectTypedEntries,
-    typedObjectFromEntries,
-} from '@augment-vir/common';
+import {awaitedForEach, extractExtension, filterObject, mapObjectValues} from '@augment-vir/common';
 import {OperatingSystem, readPackageJson, runShellCommand} from '@augment-vir/node';
 import {existsSync} from 'node:fs';
 import {cp, mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
@@ -26,6 +21,8 @@ import {electronMainFileName} from './electron-main-file-name.js';
  */
 export enum StagedDirName {
     App = 'app',
+    /** Resources only the Linux build ships. */
+    LinuxResources = 'linux-resources',
     Resources = 'resources',
 }
 
@@ -50,8 +47,10 @@ export function toExecutableName(productName: string) {
  * Copies koffi's Linux native modules to where koffi looks for them in a packaged app. Its npm
  * packages only install on Linux, so they are downloaded with `npm pack` instead, matching the
  * koffi version that gets bundled.
+ *
+ * @category Internal
  */
-async function stageKoffiNativeModules(resourcesDirPath: string) {
+export async function stageKoffiNativeModules(resourcesDirPath: string) {
     const koffiVersion = assertWrap.isTruthy(
         (await readPackageJson(dirname(createRequire(import.meta.url).resolve('koffi')))).version,
         'Failed to read the installed koffi version.',
@@ -135,43 +134,26 @@ export async function stageDesktopApp({
     await mkdir(join(resourcesDirPath, stagedSteamDirName), {
         recursive: true,
     });
-    const steamImagePaths = typedObjectFromEntries(
-        await Promise.all(
-            getObjectTypedEntries(config.steam?.images ?? {})
-                .filter(
-                    (
-                        entry,
-                    ): entry is [
-                        (typeof entry)[0],
-                        string,
-                    ] => !!entry[1],
-                )
-                .map(
-                    async ([
-                        image,
-                        imagePath,
-                    ]) => {
-                        const extension = extractExtension(imagePath).extension.toLowerCase();
+    const steamImagePaths = await mapObjectValues(
+        filterObject(config.steam?.images ?? {}, (image, imagePath) => !!imagePath),
+        async (image, imagePath) => {
+            const definedImagePath = assertWrap.isTruthy(imagePath);
+            const extension = extractExtension(definedImagePath).extension.toLowerCase();
 
-                        if (!steamImageExtensions.includes(extension)) {
-                            throw new Error(
-                                `Steam image '${imagePath}' must be a .png or .jpg file. Steam ignores other formats.`,
-                            );
-                        }
+            if (!steamImageExtensions.includes(extension)) {
+                throw new Error(
+                    `Steam image '${definedImagePath}' must be a .png or .jpg file. Steam ignores other formats.`,
+                );
+            }
 
-                        const stagedImagePath = join(stagedSteamDirName, `${image}${extension}`);
-                        await cp(
-                            resolve(projectDirPath, imagePath),
-                            join(resourcesDirPath, stagedImagePath),
-                        );
+            const stagedImagePath = join(stagedSteamDirName, `${image}${extension}`);
+            await cp(
+                resolve(projectDirPath, definedImagePath),
+                join(resourcesDirPath, stagedImagePath),
+            );
 
-                        return [
-                            image,
-                            stagedImagePath,
-                        ] as const;
-                    },
-                ),
-        ),
+            return stagedImagePath;
+        },
     );
 
     /** MacOS ignores window icons and shows the `.app` bundle's icon, so only Linux needs one. */
@@ -193,7 +175,6 @@ export async function stageDesktopApp({
         webDirPath: stagedWebDirName,
         windowIconPath: linuxIconPath ? stagedWindowIconFileName : undefined,
     });
-    await stageKoffiNativeModules(resourcesDirPath);
     await bundleAppCli({
         outputFilePath: join(resourcesDirPath, appCliFileName),
         productName: config.productName,
