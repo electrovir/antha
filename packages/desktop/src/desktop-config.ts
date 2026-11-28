@@ -2,7 +2,11 @@ import {OperatingSystem} from '@augment-vir/node';
 import {defineShape, nullableShape} from 'object-shape-tester';
 import {SteamImage} from './steam/steam-image.js';
 
-/** Re-exported so a game's desktop config needs no `@augment-vir/node` dependency of its own. */
+/**
+ * Re-exported so a game's desktop config needs no `@augment-vir/node` dependency of its own.
+ *
+ * @category Main
+ */
 export {OperatingSystem} from '@augment-vir/node';
 
 /**

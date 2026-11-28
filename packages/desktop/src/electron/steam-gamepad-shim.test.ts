@@ -163,6 +163,41 @@ describe(installSteamGamepadShim.name, () => {
             );
         });
     });
+    it('stops the playing effect on reset', async () => {
+        await withShim(async ({sendGamepads, sentRumbles}) => {
+            sendGamepads([
+                createSnapshot(1),
+            ]);
+            const actuator = assertWrap.isDefined(navigator.getGamepads()[0]?.vibrationActuator);
+            const playing = actuator.playEffect('dual-rumble', {
+                duration: 1000,
+                startDelay: 1000,
+                strongMagnitude: 1,
+            });
+
+            assert.deepEquals(
+                {
+                    resetResult: await actuator.reset(),
+                    playResult: await playing,
+                    sentRumbles,
+                },
+                {
+                    resetResult: 'complete',
+                    playResult: 'preempted',
+                    sentRumbles: [
+                        {
+                            slot: 1,
+                            strongMagnitude: 0,
+                            weakMagnitude: 0,
+                            duration: {
+                                milliseconds: 0,
+                            },
+                        },
+                    ],
+                },
+            );
+        });
+    });
     it('rejects trigger-rumble effects', async () => {
         await withShim(async ({sendGamepads}) => {
             sendGamepads([

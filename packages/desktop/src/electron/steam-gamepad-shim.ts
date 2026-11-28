@@ -127,20 +127,25 @@ export function installSteamGamepadShim({
         const freeIndexes = [...new Array<undefined>(slotCount).keys()].filter(
             (index) => !keptPads.some((pad) => pad.index === index),
         );
-        const steamPads = latest.pads
-            .toSorted((a, b) => a.slot - b.slot)
-            .map(({axes, buttons, id, slot}, order): Gamepad => {
-                return {
-                    axes,
-                    buttons,
-                    id,
-                    index: freeIndexes[order] ?? slotCount + order,
-                    connected: true,
-                    mapping: 'standard',
-                    timestamp: latest.timestamp,
-                    vibrationActuator: readActuator(slot),
-                };
-            });
+        const sortedSteamPads = latest.pads.toSorted((a, b) => a.slot - b.slot);
+        const steamPads = freeIndexes.flatMap((index, order): Gamepad[] => {
+            const steamPad = sortedSteamPads[order];
+
+            return steamPad
+                ? [
+                      {
+                          axes: steamPad.axes,
+                          buttons: steamPad.buttons,
+                          id: steamPad.id,
+                          index,
+                          connected: true,
+                          mapping: 'standard',
+                          timestamp: latest.timestamp,
+                          vibrationActuator: readActuator(steamPad.slot),
+                      },
+                  ]
+                : [];
+        });
         const allPads = [
             ...keptPads,
             ...steamPads,

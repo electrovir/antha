@@ -1,30 +1,13 @@
 import {assert} from '@augment-vir/assert';
 import {describe, it} from '@augment-vir/test';
-import {mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
-import {type AppLogEntry, AppLogLevel, AppLogSource, createAppLog} from './app-log.js';
-
-const notCommittedDirPath = resolve(import.meta.dirname, '..', '..', '..', '..', '.not-committed');
-
-async function withLogDir(callback: (logDirPath: string) => Promise<void>) {
-    await mkdir(notCommittedDirPath, {
-        recursive: true,
-    });
-    const tempDirPath = await mkdtemp(join(notCommittedDirPath, 'app-log-'));
-
-    try {
-        await callback(join(tempDirPath, 'logs'));
-    } finally {
-        await rm(tempDirPath, {
-            force: true,
-            recursive: true,
-        });
-    }
-}
+import {readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {withScratchDir} from '../test-util/with-scratch-dir.js';
+import {type AppLogEntry, AppLogLevel, AppLogSource, createAppLog, toErrorText} from './app-log.js';
 
 describe(createAppLog.name, () => {
     it('appends leveled, timestamped lines', async () => {
-        await withLogDir(async (logDirPath) => {
+        await withScratchDir('app-log-', async (logDirPath) => {
             const appLog = createAppLog({
                 logFilePath: join(logDirPath, 'game.log'),
                 maxSize: {
@@ -56,9 +39,8 @@ describe(createAppLog.name, () => {
         });
     });
     it('moves an oversized log aside before appending', async () => {
-        await withLogDir(async (logDirPath) => {
+        await withScratchDir('app-log-', async (logDirPath) => {
             const logFilePath = join(logDirPath, 'game.log');
-            await mkdir(logDirPath);
             await writeFile(logFilePath, 'previous run\n');
             createAppLog({
                 logFilePath,
@@ -87,7 +69,7 @@ describe(createAppLog.name, () => {
         });
     });
     it('passes entries to onLog and logs its failures instead of throwing', async () => {
-        await withLogDir(async (logDirPath) => {
+        await withScratchDir('app-log-', async (logDirPath) => {
             const receivedEntries: AppLogEntry[] = [];
             const appLog = createAppLog({
                 logFilePath: join(logDirPath, 'game.log'),
@@ -126,5 +108,43 @@ describe(createAppLog.name, () => {
                 },
             );
         });
+    });
+    it('still passes entries to onLog when the log file cannot be written', async () => {
+        await withScratchDir('app-log-', async (logDirPath) => {
+            const receivedEntries: AppLogEntry[] = [];
+            const appLog = createAppLog({
+                logFilePath: join(logDirPath, 'game.log'),
+                maxSize: {
+                    megabytes: 1,
+                },
+                onLog(entry) {
+                    receivedEntries.push(entry);
+                },
+            });
+            await rm(logDirPath, {
+                force: true,
+                recursive: true,
+            });
+            const entry: AppLogEntry = {
+                level: AppLogLevel.Error,
+                source: AppLogSource.MainProcess,
+                message: 'Crashed',
+                error: 'not an Error instance',
+            };
+            appLog.write(entry);
+
+            assert.deepEquals(receivedEntries, [
+                entry,
+            ]);
+        });
+    });
+});
+
+describe(toErrorText.name, () => {
+    it('falls back to the message of an error without a stack', () => {
+        const error = new Error('Broken.');
+        error.stack = '';
+
+        assert.strictEquals(toErrorText(error), 'Broken.');
     });
 });

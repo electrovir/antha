@@ -106,7 +106,6 @@ export async function bundleAppCli({
                         homeDirPath: homedir(),
                         importMeta: import.meta,
                         launcherPath: process.env[${JSON.stringify(launcherPathEnvKey)}],
-                        scriptDirPath: import.meta.dirname,
                         steamClient: steamClients[currentOperatingSystem],
                     }),
                 );

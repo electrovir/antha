@@ -23,6 +23,7 @@
         "url": "https://github.com/electrovir"
     },
     "sideEffects": [
+        "./dist/electron/preload.js",
         "./src/electron/preload.ts"
     ],
     "type": "module",

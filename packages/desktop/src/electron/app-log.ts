@@ -76,7 +76,12 @@ export type DesktopMainProcessModule = {
  */
 export type AppLog = ReturnType<typeof createAppLog>;
 
-function toErrorText(error: unknown) {
+/**
+ * Same as `extractErrorMessage` but prefers an `Error`'s stack trace.
+ *
+ * @category Internal
+ */
+export function toErrorText(error: unknown) {
     return error instanceof Error ? error.stack || error.message : extractErrorMessage(error);
 }
 
@@ -112,17 +117,24 @@ export function createAppLog({
 
     function appendLine({level, message, error}: Readonly<Omit<AppLogEntry, 'source'>>) {
         /** Synchronous so the line is on disk even if the process crashes right after. */
-        appendFileSync(
-            logFilePath,
-            `${getNowInIsoString()} [${level}] ${
-                error == undefined
-                    ? message
-                    : [
-                          message,
-                          toErrorText(error),
-                      ].join(': ')
-            }\n`,
-        );
+        try {
+            appendFileSync(
+                logFilePath,
+                `${getNowInIsoString()} [${level}] ${
+                    error == undefined
+                        ? message
+                        : [
+                              message,
+                              toErrorText(error),
+                          ].join(': ')
+                }\n`,
+            );
+        } catch {
+            /**
+             * There's nowhere left to report this, and throwing here would crash the app from
+             * inside its own `uncaughtException` handler.
+             */
+        }
     }
 
     function logHandlerFailure(error: unknown) {

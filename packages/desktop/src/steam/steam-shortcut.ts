@@ -271,10 +271,14 @@ export async function addGameToSteam({
     );
 
     const steamProcessId = isShortcutMissing
-        ? await steamClient.findRunningProcessId(homeDirPath)
+        ? await steamClient.findRunningProcessId({
+              homeDirPath,
+              steamDirPath,
+          })
         : undefined;
     const reopenSteam = steamProcessId
         ? await steamClient.close({
+              homeDirPath,
               steamDirPath,
               steamProcessId,
           })
@@ -285,7 +289,8 @@ export async function addGameToSteam({
             appName,
             exePath,
             imagePaths,
-            users,
+            /** Steam rewrites the shortcut files from memory as it exits. */
+            users: reopenSteam ? await readSteamUsers(steamDirPath) : users,
         });
     } finally {
         await reopenSteam?.();

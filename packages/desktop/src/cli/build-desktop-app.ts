@@ -101,7 +101,7 @@ const platformBuilds: Record<
                      * certificate. Other Macs still warn that the developer can't be verified.
                      */
                     async afterPack({appOutDir}) {
-                        const appPath = join(appOutDir, config.productName + '.app');
+                        const appPath = join(appOutDir, `${config.productName}.app`);
                         await runShellCommand(
                             `codesign --force --deep --sign - ${JSON.stringify(appPath)}`,
                             {

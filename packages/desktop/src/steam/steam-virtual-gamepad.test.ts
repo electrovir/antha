@@ -146,6 +146,20 @@ describe(toStandardGamepad.name, () => {
             },
         );
     });
+    it('centers axes the device does not report', () => {
+        assert.deepEquals(
+            toStandardGamepad({
+                buttons: [],
+                axes: [],
+            }).axes,
+            [
+                0,
+                0,
+                0,
+                0,
+            ],
+        );
+    });
 });
 
 describe(toSteamGamepadId.name, () => {

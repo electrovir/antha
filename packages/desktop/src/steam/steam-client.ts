@@ -1,6 +1,11 @@
 // cspell:words hkcu lsappinfo osascript valvesoftware
 import {check, waitUntil} from '@augment-vir/assert';
-import {omitObjectKeys, typedObjectFromEntries, wrapInTry} from '@augment-vir/common';
+import {
+    type MaybePromise,
+    omitObjectKeys,
+    typedObjectFromEntries,
+    wrapInTry,
+} from '@augment-vir/common';
 import {OperatingSystem} from '@augment-vir/node';
 import {execFile, spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -8,6 +13,9 @@ import {readFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {promisify} from 'node:util';
 import {launcherPathEnvKey} from '../cli/launcher-path-env-key.js';
+import {electronNodeModeEnvKey} from '../electron/electron-node-mode-env-key.js';
+
+const execFileAsync = promisify(execFile);
 
 /** The systemd user service SteamOS runs Steam under in Gaming Mode. */
 const gamingModeSteamService = 'steam-launcher.service';
@@ -15,6 +23,18 @@ const gamingModeSteamService = 'steam-launcher.service';
 const macSteamBundleId = 'com.valvesoftware.steam';
 /** Where Windows Steam records its install directory and its running process. */
 const windowsSteamRegistryKey = String.raw`HKCU\Software\Valve\Steam`;
+
+/** The Steam client's Flatpak app id. */
+const flatpakSteamAppId = 'com.valvesoftware.Steam';
+/** Where Flatpak Steam lives relative to the home directory: the home directory of its sandbox. */
+const flatpakSteamDirRelativePath = [
+    '.var',
+    'app',
+    flatpakSteamAppId,
+    '.local',
+    'share',
+    'Steam',
+];
 
 /** Where Steam lives relative to the home directory on SteamOS, desktop Linux, and Flatpak. */
 const linuxSteamDirRelativePaths = [
@@ -27,43 +47,27 @@ const linuxSteamDirRelativePaths = [
         'share',
         'Steam',
     ],
-    [
-        '.var',
-        'app',
-        'com.valvesoftware.Steam',
-        '.local',
-        'share',
-        'Steam',
-    ],
+    flatpakSteamDirRelativePath,
 ];
+
+function isFlatpakSteamDir({homeDirPath, steamDirPath}: Readonly<SteamDirParams>) {
+    return steamDirPath === join(homeDirPath, ...flatpakSteamDirRelativePath);
+}
 
 function hasSteamUsers(steamDirPath: string) {
     return existsSync(join(steamDirPath, 'userdata'));
 }
 
 function findLinuxSteamDirPath(homeDirPath: string) {
-    return Promise.resolve(
-        linuxSteamDirRelativePaths
-            .map((relativePath) => join(homeDirPath, ...relativePath))
-            .find(hasSteamUsers),
-    );
+    return linuxSteamDirRelativePaths
+        .map((relativePath) => join(homeDirPath, ...relativePath))
+        .find(hasSteamUsers);
 }
 
 function findMacSteamDirPath(homeDirPath: string) {
     const steamDirPath = join(homeDirPath, 'Library', 'Application Support', 'Steam');
 
-    return Promise.resolve(hasSteamUsers(steamDirPath) ? steamDirPath : undefined);
-}
-
-/**
- * Steam inherits the environment of whatever starts it and passes it on to every game it starts. A
- * game started in Electron's Node mode exits at once.
- */
-function createSteamEnvironment() {
-    return omitObjectKeys(process.env, [
-        'ELECTRON_RUN_AS_NODE',
-        launcherPathEnvKey,
-    ]);
+    return hasSteamUsers(steamDirPath) ? steamDirPath : undefined;
 }
 
 function isProcessRunning(processId: number) {
@@ -77,10 +81,18 @@ function isProcessRunning(processId: number) {
     }
 }
 
-/** Finds the running Steam client from the process id Steam writes to `~/.steam/steam.pid`. */
-async function findRunningLinuxSteamProcessId(homeDirPath: string) {
+/**
+ * Finds the running Steam client from the process id Steam writes to `~/.steam/steam.pid`. Flatpak
+ * Steam writes a process id from inside its sandbox, which has its own process ids, so `flatpak ps`
+ * finds it instead.
+ */
+async function findRunningLinuxSteamProcessId(params: Readonly<SteamDirParams>) {
+    if (isFlatpakSteamDir(params)) {
+        return await findRunningFlatpakSteamProcessId();
+    }
+
     const steamProcessId = Number(
-        await wrapInTry(() => readFile(join(homeDirPath, '.steam', 'steam.pid'), 'utf8'), {
+        await wrapInTry(() => readFile(join(params.homeDirPath, '.steam', 'steam.pid'), 'utf8'), {
             fallbackValue: '',
         }),
     );
@@ -89,6 +101,17 @@ async function findRunningLinuxSteamProcessId(homeDirPath: string) {
 }
 
 /* node:coverage disable: this drives the real Steam client, which tests cannot run. */
+/**
+ * Steam inherits the environment of whatever starts it and passes it on to every game it starts. A
+ * game started in Electron's Node mode exits at once.
+ */
+function createSteamEnvironment() {
+    return omitObjectKeys(process.env, [
+        electronNodeModeEnvKey,
+        launcherPathEnvKey,
+    ]);
+}
+
 async function waitForSteamExit(steamProcessId: number) {
     await waitUntil.isFalse(
         () => isProcessRunning(steamProcessId),
@@ -105,24 +128,60 @@ async function waitForSteamExit(steamProcessId: number) {
 }
 
 /**
+ * The process id `flatpak ps` reports is the host's id for the sandbox, which exits along with
+ * Steam.
+ */
+async function findRunningFlatpakSteamProcessId() {
+    const {stdout} = await wrapInTry(
+        () => {
+            return execFileAsync('flatpak', [
+                'ps',
+                '--columns=application,pid',
+            ]);
+        },
+        {
+            fallbackValue: {
+                stdout: '',
+            },
+        },
+    );
+    const processId = stdout
+        .split('\n')
+        .map((line) => line.trim().split(/\s+/))
+        .find(([appId]) => appId === flatpakSteamAppId)?.[1];
+
+    return processId ? Number(processId) : undefined;
+}
+
+/**
  * In SteamOS Gaming Mode this stops Steam's systemd service, which takes the Gaming Mode UI down
  * with it until Steam starts again.
  */
-async function closeLinuxSteam({steamDirPath, steamProcessId}: Readonly<CloseSteamParams>) {
-    const isGamingMode = await wrapInTry(
-        async () => {
-            await promisify(execFile)('systemctl', [
-                '--user',
-                'is-active',
-                '--quiet',
-                gamingModeSteamService,
-            ]);
-            return true;
-        },
-        {
-            fallbackValue: false,
-        },
-    );
+async function closeLinuxSteam({
+    homeDirPath,
+    steamDirPath,
+    steamProcessId,
+}: Readonly<CloseSteamParams>) {
+    const isFlatpak = isFlatpakSteamDir({
+        homeDirPath,
+        steamDirPath,
+    });
+    const isGamingMode =
+        !isFlatpak &&
+        (await wrapInTry(
+            async () => {
+                await execFileAsync('systemctl', [
+                    '--user',
+                    'is-active',
+                    '--quiet',
+                    gamingModeSteamService,
+                ]);
+                return true;
+            },
+            {
+                fallbackValue: false,
+            },
+        ));
     /**
      * Steam needs its original display and session variables to start again, which a terminal or
      * SSH session running this may not have.
@@ -140,42 +199,66 @@ async function closeLinuxSteam({steamDirPath, steamProcessId}: Readonly<CloseSte
             }),
     );
 
-    await (isGamingMode
-        ? promisify(execFile)('systemctl', [
-              '--user',
-              'stop',
-              gamingModeSteamService,
-          ])
-        : promisify(execFile)(
-              join(steamDirPath, 'steam.sh'),
-              [
-                  '-shutdown',
-              ],
-              {
-                  env: steamEnvironment,
-              },
-          ));
+    if (isGamingMode) {
+        await execFileAsync('systemctl', [
+            '--user',
+            'stop',
+            gamingModeSteamService,
+        ]);
+    } else if (isFlatpak) {
+        /** A second Steam passes `-shutdown` on to the running one. */
+        await execFileAsync(
+            'flatpak',
+            [
+                'run',
+                flatpakSteamAppId,
+                '-shutdown',
+            ],
+            {
+                env: steamEnvironment,
+            },
+        );
+    } else {
+        await execFileAsync(
+            join(steamDirPath, 'steam.sh'),
+            [
+                '-shutdown',
+            ],
+            {
+                env: steamEnvironment,
+            },
+        );
+    }
     await waitForSteamExit(steamProcessId);
 
     return async () => {
         if (isGamingMode) {
-            await promisify(execFile)('systemctl', [
+            await execFileAsync('systemctl', [
                 '--user',
                 'start',
                 gamingModeSteamService,
             ]);
         } else {
-            spawn(join(steamDirPath, 'steam.sh'), [], {
-                detached: true,
-                env: steamEnvironment,
-                stdio: 'ignore',
-            }).unref();
+            spawn(
+                isFlatpak ? 'flatpak' : join(steamDirPath, 'steam.sh'),
+                isFlatpak
+                    ? [
+                          'run',
+                          flatpakSteamAppId,
+                      ]
+                    : [],
+                {
+                    detached: true,
+                    env: steamEnvironment,
+                    stdio: 'ignore',
+                },
+            ).unref();
         }
     };
 }
 
 async function findRunningMacSteamProcessId() {
-    const {stdout} = await promisify(execFile)('lsappinfo', [
+    const {stdout} = await execFileAsync('lsappinfo', [
         'info',
         '-only',
         'pid',
@@ -191,7 +274,7 @@ async function closeMacSteam({steamProcessId}: Readonly<CloseSteamParams>) {
     /** Steam answers the quit request with a "User canceled" error, even though it does quit. */
     await wrapInTry(
         () => {
-            return promisify(execFile)('osascript', [
+            return execFileAsync('osascript', [
                 '-e',
                 `tell application id "${macSteamBundleId}" to quit`,
             ]);
@@ -203,7 +286,7 @@ async function closeMacSteam({steamProcessId}: Readonly<CloseSteamParams>) {
     await waitForSteamExit(steamProcessId);
 
     return async () => {
-        await promisify(execFile)(
+        await execFileAsync(
             'open',
             [
                 '-b',
@@ -226,7 +309,7 @@ async function readWindowsSteamRegistryValue({
     /** `reg query` fails when the key or value doesn't exist. */
     const {stdout} = await wrapInTry(
         () => {
-            return promisify(execFile)('reg', [
+            return execFileAsync('reg', [
                 'query',
                 keyPath,
                 '/v',
@@ -285,19 +368,27 @@ async function closeWindowsSteam({steamDirPath, steamProcessId}: Readonly<CloseS
             env: createSteamEnvironment(),
             stdio: 'ignore',
         }).unref();
-        return Promise.resolve();
     };
 }
 /* node:coverage enable */
+
+/**
+ * Params for {@link SteamClient.findRunningProcessId}.
+ *
+ * @category Internal
+ */
+export type SteamDirParams = {
+    homeDirPath: string;
+    /** The Steam installation's directory, the one containing every user's `userdata`. */
+    steamDirPath: string;
+};
 
 /**
  * Params for {@link SteamClient.close}.
  *
  * @category Internal
  */
-export type CloseSteamParams = {
-    /** The Steam installation's directory, the one containing every user's `userdata`. */
-    steamDirPath: string;
+export type CloseSteamParams = SteamDirParams & {
     steamProcessId: number;
 };
 
@@ -308,15 +399,15 @@ export type CloseSteamParams = {
  */
 export type SteamClient = {
     /** Finds the Steam installation's directory, the one containing every user's `userdata`. */
-    findDirPath: (homeDirPath: string) => Promise<string | undefined>;
+    findDirPath: (homeDirPath: string) => MaybePromise<string | undefined>;
     /** `undefined` while Steam isn't running. */
-    findRunningProcessId: (homeDirPath: string) => Promise<number | undefined>;
+    findRunningProcessId: (params: Readonly<SteamDirParams>) => Promise<number | undefined>;
     /**
      * Cleanly shuts down the running Steam client and waits for it to exit.
      *
      * @returns A function that starts Steam again the way it was running.
      */
-    close: (params: Readonly<CloseSteamParams>) => Promise<() => Promise<void>>;
+    close: (params: Readonly<CloseSteamParams>) => Promise<() => MaybePromise<void>>;
 };
 
 /**

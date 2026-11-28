@@ -8,7 +8,9 @@ import {writeSync} from 'node:fs';
  */
 const uploadEffectRequest = 0x40_30_45_80;
 const effectByteSize = 48;
+/** `FF_RUMBLE` from `linux/input.h`. */
 const rumbleEffectType = 0x50;
+/** `EV_FF` from `linux/input.h`. */
 const forceFeedbackEventType = 0x15;
 /** A 64-bit `struct input_event`. */
 const inputEventByteSize = 24;
@@ -25,6 +27,7 @@ function writeEffectEvent({
     /** Zero stops the effect. */
     playCount: number;
 }>) {
+    /** After the 16-byte timestamp come `type`, `code`, and `value`. */
     const event = Buffer.alloc(inputEventByteSize);
     event.writeUInt16LE(forceFeedbackEventType, 16);
     event.writeUInt16LE(effectId, 18);
@@ -52,7 +55,8 @@ export async function createLinuxRumble() {
     return {
         /**
          * Uploads a rumble effect into the device's `effectId` slot, or a new slot when `effectId`
-         * is `-1`, and starts it. Each upload to the same slot replaces the effect playing there.
+         * is `undefined`, and starts it. Each upload to the same slot replaces the effect playing
+         * there.
          *
          * @returns The slot's effect id, for later calls.
          */
@@ -64,14 +68,19 @@ export async function createLinuxRumble() {
             weakMagnitude,
         }: Readonly<{
             durationMilliseconds: number;
-            effectId: number;
+            effectId: number | undefined;
             fileDescriptor: number;
             strongMagnitude: number;
             weakMagnitude: number;
         }>) {
+            /**
+             * `struct ff_effect` fields: `type`, `id`, `replay.length`, then the rumble union's
+             * `strong_magnitude` and `weak_magnitude`. An `id` of -1 asks the kernel for a new
+             * slot.
+             */
             const effect = Buffer.alloc(effectByteSize);
             effect.writeUInt16LE(rumbleEffectType, 0);
-            effect.writeInt16LE(effectId, 2);
+            effect.writeInt16LE(effectId ?? -1, 2);
             effect.writeUInt16LE(
                 Math.min(Math.round(durationMilliseconds), maxReplayMilliseconds),
                 10,

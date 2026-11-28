@@ -15,13 +15,7 @@ import {dirname, join, resolve} from 'node:path';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {type DesktopConfig} from '../desktop-config.js';
 import {bundleAppCli, bundleElectronMain} from './bundle-app-scripts.js';
-
-/**
- * The bundled Electron main script's file name inside a staged app.
- *
- * @category Internal
- */
-export const electronMainFileName = 'main.mjs';
+import {electronMainFileName} from './electron-main-file-name.js';
 
 /**
  * Staging subdirectories. `app` is packed into the app's asar archive. `resources` is copied as
@@ -165,7 +159,7 @@ export async function stageDesktopApp({
                             );
                         }
 
-                        const stagedImagePath = join(stagedSteamDirName, image + extension);
+                        const stagedImagePath = join(stagedSteamDirName, `${image}${extension}`);
                         await cp(
                             resolve(projectDirPath, imagePath),
                             join(resourcesDirPath, stagedImagePath),

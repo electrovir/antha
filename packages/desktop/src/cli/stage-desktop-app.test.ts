@@ -1,45 +1,35 @@
 import {assert} from '@augment-vir/assert';
+import {OperatingSystem} from '@augment-vir/node';
 import {describe, it} from '@augment-vir/test';
-import {mkdir, mkdtemp, readdir, readFile, rm} from 'node:fs/promises';
+import {readdir, readFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {electronPreloadFileName} from '../electron/electron-preload-file-name.js';
 import {SteamImage} from '../steam/steam-image.js';
-import {electronMainFileName, StagedDirName, stageDesktopApp} from './stage-desktop-app.js';
+import {withScratchDir} from '../test-util/with-scratch-dir.js';
+import {electronMainFileName} from './electron-main-file-name.js';
+import {StagedDirName, stageDesktopApp} from './stage-desktop-app.js';
 
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
-const notCommittedDirPath = resolve(packageDirPath, '..', '..', '.not-committed');
-
 function importsOnly(script: string, allowedSources: ReadonlyArray<string>) {
-    return [
+    const sources = [
         ...script.matchAll(/from "([^"]+)"/g),
-    ].every(
-        ([
-            ,
-            source,
-        ]) => !!source && (allowedSources.includes(source) || source.startsWith('node:')),
+    ];
+
+    return (
+        !!sources.length &&
+        sources.every(
+            ([
+                ,
+                source,
+            ]) => !!source && (allowedSources.includes(source) || source.startsWith('node:')),
+        )
     );
-}
-
-async function withStagingDir(callback: (stagingDirPath: string) => Promise<void>) {
-    await mkdir(notCommittedDirPath, {
-        recursive: true,
-    });
-    const stagingDirPath = await mkdtemp(join(notCommittedDirPath, 'desktop-stage-'));
-
-    try {
-        await callback(stagingDirPath);
-    } finally {
-        await rm(stagingDirPath, {
-            force: true,
-            recursive: true,
-        });
-    }
 }
 
 describe(stageDesktopApp.name, () => {
     it('stages the web build, a bundled main script, and package metadata', async () => {
-        await withStagingDir(async (stagingDirPath) => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
             await stageDesktopApp({
                 config: {
                     productName: 'My Game: Deluxe',
@@ -111,8 +101,39 @@ describe(stageDesktopApp.name, () => {
             );
         });
     });
+    it('bundles the main process module into the main script', async () => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
+            await stageDesktopApp({
+                config: {
+                    mainProcessModulePath: 'test-files/main-process-module.ts',
+                    productName: 'My Game',
+                    webDir: 'test-files/web',
+                },
+                projectDirPath: packageDirPath,
+                stagingDirPath,
+            });
+
+            const mainScript = await readFile(
+                join(stagingDirPath, StagedDirName.App, electronMainFileName),
+                'utf8',
+            );
+
+            assert.deepEquals(
+                {
+                    importsOnlyElectron: importsOnly(mainScript, [
+                        'electron',
+                    ]),
+                    hasModule: mainScript.includes('test main process module: '),
+                },
+                {
+                    importsOnlyElectron: true,
+                    hasModule: true,
+                },
+            );
+        });
+    });
     it('stages a game without Steam images', async () => {
-        await withStagingDir(async (stagingDirPath) => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
             await stageDesktopApp({
                 config: {
                     productName: 'My Game',
@@ -128,8 +149,50 @@ describe(stageDesktopApp.name, () => {
             );
         });
     });
+    it('stages the Linux window icon', async () => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
+            await stageDesktopApp({
+                config: {
+                    productName: 'My Game',
+                    webDir: 'test-files/web',
+                    appIcons: {
+                        [OperatingSystem.Linux]: 'test-files/web/sprites/player.png',
+                        [OperatingSystem.Mac]: '',
+                        [OperatingSystem.Windows]: '',
+                    },
+                },
+                projectDirPath: packageDirPath,
+                stagingDirPath,
+            });
+
+            const mainScript = await readFile(
+                join(stagingDirPath, StagedDirName.App, electronMainFileName),
+                'utf8',
+            );
+
+            assert.deepEquals(
+                {
+                    stagedResources: (
+                        await readdir(join(stagingDirPath, StagedDirName.Resources))
+                    ).toSorted(),
+                    windowIconPath: JSON.parse(
+                        mainScript.match(/\nstartDesktopApp\((\{[\s\S]*?\})\);\n/)?.[1] || 'null',
+                    ).windowIconPath,
+                },
+                {
+                    stagedResources: [
+                        appCliFileName,
+                        'koffi',
+                        'steam',
+                        'window-icon.png',
+                    ],
+                    windowIconPath: 'window-icon.png',
+                },
+            );
+        });
+    });
     it('rejects Steam images Steam cannot read', async () => {
-        await withStagingDir(async (stagingDirPath) => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
             await assert.throws(
                 stageDesktopApp({
                     config: {
@@ -151,7 +214,7 @@ describe(stageDesktopApp.name, () => {
         });
     });
     it('rejects a web directory without an index.html', async () => {
-        await withStagingDir(async (stagingDirPath) => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
             await assert.throws(
                 stageDesktopApp({
                     config: {

@@ -1,6 +1,7 @@
 // cspell:word esac
 import {getEnumValues} from '@augment-vir/common';
 import {AppCliCommand} from '../app-cli/app-cli.js';
+import {electronNodeModeEnvKey} from '../electron/electron-node-mode-env-key.js';
 import {launcherPathEnvKey} from './launcher-path-env-key.js';
 
 /**
@@ -27,7 +28,7 @@ export function buildLauncherScript({
         for arg in "$@"; do
             case "$arg" in
                 ${getEnumValues(AppCliCommand).join('|')})
-                    ELECTRON_RUN_AS_NODE=1 exec "$dir/${electronBinaryName}" "$dir/${appCliRelativePath}" "$@"
+                    ${electronNodeModeEnvKey}=1 exec "$dir/${electronBinaryName}" "$dir/${appCliRelativePath}" "$@"
                     ;;
             esac
         done

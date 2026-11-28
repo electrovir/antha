@@ -1,6 +1,6 @@
 /* node:coverage disable: this only runs inside the Electron main process. */
 import {check} from '@augment-vir/assert';
-import {extractErrorMessage, mapObjectValues} from '@augment-vir/common';
+import {mapObjectValues} from '@augment-vir/common';
 import {currentOperatingSystem, OperatingSystem} from '@augment-vir/node';
 import {app, BrowserWindow, dialog, ipcMain, net, protocol} from 'electron';
 import {spawn} from 'node:child_process';
@@ -24,17 +24,15 @@ import {
     AppLogSource,
     createAppLog,
     type DesktopMainProcessModule,
+    toErrorText,
 } from './app-log.js';
+import {electronNodeModeEnvKey} from './electron-node-mode-env-key.js';
 import {electronPreloadFileName} from './electron-preload-file-name.js';
 import {findBundledFilePath} from './find-bundled-file.js';
 import {type StartDesktopAppOptions} from './start-desktop-app-options.js';
 import {watchSteamGamepads} from './watch-steam-gamepads.js';
 
 const bundledAppScheme = 'app';
-
-function toErrorText(error: unknown) {
-    return error instanceof Error ? error.stack || error.message : extractErrorMessage(error);
-}
 
 /** The path Steam shortcuts launch, known only in a packaged app. */
 const launcherPathFinders: Record<OperatingSystem, () => string | undefined> = {
@@ -66,7 +64,7 @@ function runAppCliInNodeMode(launcherPath: string) {
         {
             env: {
                 ...process.env,
-                ELECTRON_RUN_AS_NODE: '1',
+                [electronNodeModeEnvKey]: '1',
                 [launcherPathEnvKey]: launcherPath,
             },
             stdio: 'inherit',
@@ -294,7 +292,7 @@ async function openGameWindow({
     });
 
     /** Only Linux has Steam Input virtual gamepads. */
-    const isLinux = process.platform === 'linux';
+    const isLinux = currentOperatingSystem === OperatingSystem.Linux;
     const window = new BrowserWindow({
         autoHideMenuBar: true,
         fullscreen: true,

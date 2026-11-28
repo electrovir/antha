@@ -73,7 +73,7 @@ on:
             - published
 
 permissions:
-    contents: write
+    contents: read
 
 jobs:
     desktop-builds:
@@ -81,20 +81,40 @@ jobs:
         runs-on: macos-latest
         steps:
             - uses: actions/checkout@v4.1.7
+              with:
+                  persist-credentials: false
             - uses: actions/setup-node@v4.0.3
               with:
                   node-version-file: '.nvmrc'
                   cache: 'npm'
             - run: npm ci
             - run: npm run build:desktop
-            - run: gh release upload "${{ github.event.release.tag_name }}" dist-desktop/*.zip dist-desktop/*.tar.gz --clobber
+            - uses: actions/upload-artifact@v7.0.2
+              with:
+                  name: desktop-builds
+                  path: |
+                      dist-desktop/*.zip
+                      dist-desktop/*.tar.gz
+                  if-no-files-found: error
+    desktop-upload:
+        # Kept apart from the build so dependency code never runs with a token that can write.
+        needs: desktop-builds
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@v8.0.2
+              with:
+                  name: desktop-builds
+                  path: desktop-builds
+            - run: gh release upload "${{ github.event.release.tag_name }}" desktop-builds/* --clobber --repo "$GITHUB_REPOSITORY"
               env:
                   GH_TOKEN: ${{ github.token }}
 ```
 
 If the game also deploys to GitHub Pages, don't set `forGitHubPages: true` in its Vite config. On CI that prefixes every web path with the repo name, and the packaged app can't serve those paths. Set it from a flag that only the Pages workflow sets instead, such as `forGitHubPages: !!process.env.FOR_GITHUB_PAGES`.
 
-GitHub doesn't start workflows from a release that another workflow created with its default token. If a workflow makes your releases that way (such as `electrovir/release-vir`), add this job to that workflow instead, with `needs:` set to the job that creates the release and `"$GITHUB_REF_NAME"` as the tag.
+GitHub doesn't start workflows from a release that another workflow created with its default token. If a workflow makes your releases that way (such as `electrovir/release-vir`), add these jobs to that workflow instead, with the first one's `needs:` set to the job that creates the release and `"$GITHUB_REF_NAME"` as the tag.
 
 ## Error reporting
 
@@ -135,7 +155,7 @@ export default {
 
 3. Launch it from Gaming Mode.
 
-The packaged app writes `game.log` (startup, load failures, crashes, and the game's console warnings and errors) and Chromium's own `chromium.log` to `~/.config/<package name>/logs`. Read them over SSH to debug a game that misbehaves when launched from Steam.
+The packaged app writes `game.log` (startup, load failures, crashes, and the game's console warnings and errors) and Chromium's own `chromium.log` to `~/.config/<executable name>/logs`, where the executable name is `productName` lowercased with dashes (`my-game`). Read them over SSH to debug a game that misbehaves when launched from Steam.
 
 Each time the game starts from Steam, it also installs any of its artwork that Steam lacks. That never replaces artwork the player picked. Steam may only show new artwork after it restarts.
 
@@ -152,7 +172,7 @@ Steam images must be `.png` or `.jpg`.
 
     This works like the Steam Deck command above. Steam can't start a shortcut that points at the `.app` itself, so the shortcut points at this executable instead.
 
-The app writes its logs to `~/Library/Logs/<package name>`.
+The app writes its logs to `~/Library/Logs/<executable name>`.
 
 ## Windows
 
@@ -165,4 +185,4 @@ The app writes its logs to `~/Library/Logs/<package name>`.
 
     This works like the Steam Deck command above. The pipe matters: the `.exe` is a windowed app, so without it PowerShell neither waits for the command nor shows its output.
 
-The app writes its logs to `%APPDATA%\<package name>\logs`.
+The app writes its logs to `%APPDATA%\<executable name>\logs`.

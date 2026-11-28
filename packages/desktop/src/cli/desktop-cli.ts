@@ -51,23 +51,15 @@ export function formatBuildResults({
         .join('\n');
 }
 
-async function buildAndListDesktopApps({
-    config,
-    platform,
-    projectDirPath,
-}: Readonly<{
-    config: Readonly<DesktopConfig>;
-    platform: OperatingSystem | undefined;
-    projectDirPath: string;
-}>) {
-    const buildResults = await buildDesktopApp({
-        config,
-        platforms: platform && [
-            platform,
-        ],
-        projectDirPath,
-    });
-
+/**
+ * Logs {@link formatBuildResults}, then throws when this machine could build none of the requested
+ * platforms.
+ *
+ * @category Internal
+ */
+export function reportBuildResults(
+    buildResults: ReadonlyArray<Awaited<ReturnType<typeof buildDesktopApp>>[number]>,
+) {
     log.plain(
         formatBuildResults({
             buildResults,
@@ -78,6 +70,24 @@ async function buildAndListDesktopApps({
     if (buildResults.every(({outputPaths}) => !outputPaths)) {
         throw new Error('This machine cannot build any of the requested platforms.');
     }
+}
+
+function buildAndListDesktopApps({
+    config,
+    platform,
+    projectDirPath,
+}: Readonly<{
+    config: Readonly<DesktopConfig>;
+    platform: OperatingSystem | undefined;
+    projectDirPath: string;
+}>) {
+    return buildDesktopApp({
+        config,
+        platforms: platform && [
+            platform,
+        ],
+        projectDirPath,
+    }).then(reportBuildResults);
 }
 
 const desktopCliCommands: Record<

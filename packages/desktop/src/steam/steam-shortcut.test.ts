@@ -3,22 +3,25 @@ import {assert, assertWrap, check} from '@augment-vir/assert';
 import {type MaybePromise} from '@augment-vir/common';
 import {OperatingSystem} from '@augment-vir/node';
 import {describe, it} from '@augment-vir/test';
-import {mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
+import {withScratchDir} from '../test-util/with-scratch-dir.js';
 import {parseBinaryVdf, toBinaryVdf, type BinaryVdfMap} from './binary-vdf.js';
 import {steamClients, type SteamClient} from './steam-client.js';
 import {SteamImage} from './steam-image.js';
 import {addGameToSteam, generateShortcutAppId, installSteamImages} from './steam-shortcut.js';
 
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
-const notCommittedDirPath = resolve(packageDirPath, '..', '..', '.not-committed');
 const imagePath = join(packageDirPath, 'test-files', 'web', 'sprites', 'player.png');
 const exePath = '/home/deck/Games/My Game/my-game';
 const steamUserDirRelativePath = join('.local', 'share', 'Steam', 'userdata', '12345');
 const steamUserConfigRelativePath = join(steamUserDirRelativePath, 'config');
 
 /** Stands in for the real Steam client, recording each restart. */
-function createFakeSteam(runningProcessId?: number | undefined) {
+function createFakeSteam(
+    runningProcessId?: number | undefined,
+    onClose?: (() => Promise<void>) | undefined,
+) {
     const restarts: {
         closedProcessId: number;
         wasReopened: boolean;
@@ -31,17 +34,18 @@ function createFakeSteam(runningProcessId?: number | undefined) {
             findRunningProcessId() {
                 return Promise.resolve(runningProcessId);
             },
-            close({steamProcessId}: Readonly<{steamProcessId: number}>) {
+            async close({steamProcessId}: Readonly<{steamProcessId: number}>) {
                 const restart = {
                     closedProcessId: steamProcessId,
                     wasReopened: false,
                 };
                 restarts.push(restart);
+                await onClose?.();
 
-                return Promise.resolve(() => {
+                return () => {
                     restart.wasReopened = true;
                     return Promise.resolve();
-                });
+                };
             },
         } satisfies SteamClient,
     };
@@ -72,12 +76,7 @@ async function withHomeDir(
         hasSteam?: boolean | undefined;
     }> = {},
 ) {
-    await mkdir(notCommittedDirPath, {
-        recursive: true,
-    });
-    const homeDirPath = await mkdtemp(join(notCommittedDirPath, 'steam-home-'));
-
-    try {
+    await withScratchDir('steam-home-', async (homeDirPath) => {
         if (hasSteam) {
             await mkdir(join(homeDirPath, steamUserConfigRelativePath), {
                 recursive: true,
@@ -91,12 +90,7 @@ async function withHomeDir(
             );
         }
         await callback(homeDirPath);
-    } finally {
-        await rm(homeDirPath, {
-            force: true,
-            recursive: true,
-        });
-    }
+    });
 }
 
 async function readShortcutsFile(homeDirPath: string) {
@@ -310,6 +304,37 @@ describe(addGameToSteam.name, () => {
             );
         });
     });
+    it('keeps shortcuts Steam saves as it closes', async () => {
+        await withHomeDir(async (homeDirPath) => {
+            await addGameToSteam({
+                ...gameInput,
+                steamClient: createFakeSteam(process.pid, async () => {
+                    await writeFile(
+                        join(homeDirPath, steamUserConfigRelativePath, 'shortcuts.vdf'),
+                        toBinaryVdf({
+                            shortcuts: {
+                                0: {
+                                    AppName: 'Other Game',
+                                    Exe: '"/usr/bin/other"',
+                                },
+                            },
+                        }),
+                    );
+                }).steamClient,
+                homeDirPath,
+            });
+
+            assert.deepEquals(
+                Object.values(
+                    assertWrap.isObject((await readShortcutsFile(homeDirPath)).shortcuts),
+                ).map((shortcut) => assertWrap.isObject(shortcut).AppName),
+                [
+                    'Other Game',
+                    gameInput.appName,
+                ],
+            );
+        });
+    });
     it('rejects a machine without Steam', async () => {
         await withHomeDir(
             async (homeDirPath) => {
@@ -427,6 +452,30 @@ describe(installSteamImages.name, () => {
                     cover: 'new image',
                     icon: 'custom icon',
                 },
+            );
+        });
+    });
+    it("treats all artwork as the user's when its record is damaged", async () => {
+        await withHomeDir(async (homeDirPath) => {
+            await addGameToSteam({
+                ...gameInput,
+                homeDirPath,
+            });
+            const gridDirPath = join(homeDirPath, steamUserConfigRelativePath, 'grid');
+            await writeFile(join(gridDirPath, `${appId}_antha-images.json`), 'not json');
+            const newImagePath = join(homeDirPath, 'new-image.png');
+            await writeFile(newImagePath, 'new image');
+
+            assert.isLengthExactly(
+                await installSteamImages({
+                    exePath,
+                    homeDirPath,
+                    steamClient: gameInput.steamClient,
+                    imagePaths: {
+                        [SteamImage.Cover]: newImagePath,
+                    },
+                }),
+                0,
             );
         });
     });

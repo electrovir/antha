@@ -60,8 +60,8 @@ type OpenGamepad = {
     forceFeedback:
         | {
               fileDescriptor: number;
-              /** `-1` until the first rumble effect is uploaded. */
-              effectId: number;
+              /** `undefined` until the first rumble effect is uploaded. */
+              effectId: number | undefined;
           }
         | undefined;
 };
@@ -153,7 +153,7 @@ export function watchSteamGamepads({
 }>) {
     const gamepads = new Map<string, OpenGamepad>();
     const failedJoydevNames = new Set<string>();
-    const rumbleResendIntervals = new Map<string, ReturnType<typeof setInterval>>();
+    const rumbleResendTimers = new Map<string, ReturnType<typeof setInterval>>();
     const state: {
         hasLoggedRumbleFailure: boolean;
         isStopped: boolean;
@@ -177,8 +177,8 @@ export function watchSteamGamepads({
     }
 
     function stopResendingRumble(joydevName: string) {
-        clearInterval(rumbleResendIntervals.get(joydevName));
-        rumbleResendIntervals.delete(joydevName);
+        clearInterval(rumbleResendTimers.get(joydevName));
+        rumbleResendTimers.delete(joydevName);
     }
 
     function closeGamepad(joydevName: string, gamepad: Readonly<OpenGamepad>) {
@@ -220,13 +220,17 @@ export function watchSteamGamepads({
                 fileDescriptor,
                 id,
                 slot: findFreeSlot(gamepads),
-                raw: createRawJoydevState(),
+                /**
+                 * Joydev answers the first read with every button and axis's current state. All
+                 * zeros would show both triggers half pressed until the next poll.
+                 */
+                raw: applyJoydevEvents(createRawJoydevState(), readWaitingBytes(fileDescriptor)),
                 forceFeedback:
                     forceFeedbackFileDescriptor == undefined
                         ? undefined
                         : {
                               fileDescriptor: forceFeedbackFileDescriptor,
-                              effectId: -1,
+                              effectId: undefined,
                           },
             });
             failedJoydevNames.delete(joydevName);
@@ -306,12 +310,19 @@ export function watchSteamGamepads({
                 const isStopping =
                     remainingMilliseconds <= 0 || (strongMagnitude <= 0 && weakMagnitude <= 0);
 
-                if (isStopping && forceFeedback.effectId < 0) {
+                if (isStopping && forceFeedback.effectId == undefined) {
                     return false;
                 }
 
                 const isAlternate = sendCount.value % 2 === 1;
                 sendCount.value++;
+
+                function toSentMagnitude(magnitude: number) {
+                    if (isStopping) {
+                        return 0;
+                    }
+                    return isAlternate ? alternateMagnitude(magnitude) : magnitude;
+                }
 
                 /**
                  * Stopping also uploads zero strength, since Steam's virtual gamepads ignore the
@@ -320,16 +331,8 @@ export function watchSteamGamepads({
                 const effectId = linuxRumble.playRumble({
                     ...forceFeedback,
                     durationMilliseconds: isStopping ? 1 : remainingMilliseconds,
-                    strongMagnitude: isStopping
-                        ? 0
-                        : isAlternate
-                          ? alternateMagnitude(strongMagnitude)
-                          : strongMagnitude,
-                    weakMagnitude: isStopping
-                        ? 0
-                        : isAlternate
-                          ? alternateMagnitude(weakMagnitude)
-                          : weakMagnitude,
+                    strongMagnitude: toSentMagnitude(strongMagnitude),
+                    weakMagnitude: toSentMagnitude(weakMagnitude),
                 });
                 gamepads.set(joydevName, {
                     ...gamepad,
@@ -349,7 +352,7 @@ export function watchSteamGamepads({
             }
 
             if (sendRumble()) {
-                rumbleResendIntervals.set(
+                rumbleResendTimers.set(
                     joydevName,
                     setInterval(() => {
                         try {

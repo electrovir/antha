@@ -1,14 +1,14 @@
 import {assert} from '@augment-vir/assert';
 import {OperatingSystem} from '@augment-vir/node';
 import {describe, it} from '@augment-vir/test';
-import {mkdir, mkdtemp, readdir, rm} from 'node:fs/promises';
+import {mkdir, readdir} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {type SteamClient, steamClients} from '../steam/steam-client.js';
 import {SteamImage} from '../steam/steam-image.js';
+import {withScratchDir} from '../test-util/with-scratch-dir.js';
 import {AppCliCommand, runAppCli} from './app-cli.js';
 
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
-const notCommittedDirPath = resolve(packageDirPath, '..', '..', '.not-committed');
 const scriptFilePath = join(packageDirPath, 'test-files', 'cli.mjs');
 
 const cliInput = {
@@ -23,7 +23,6 @@ const cliInput = {
     },
     launcherPath: '/home/deck/Games/My Game/my-game',
     productName: 'My Game',
-    scriptDirPath: join(packageDirPath, 'test-files'),
     steamImagePaths: {
         [SteamImage.Cover]: 'web/sprites/player.png',
     },
@@ -40,22 +39,12 @@ const cliInput = {
 };
 
 async function withSteamHome(callback: (homeDirPath: string) => Promise<void>) {
-    await mkdir(notCommittedDirPath, {
-        recursive: true,
-    });
-    const homeDirPath = await mkdtemp(join(notCommittedDirPath, 'app-cli-home-'));
-
-    try {
+    await withScratchDir('app-cli-home-', async (homeDirPath) => {
         await mkdir(join(homeDirPath, '.local', 'share', 'Steam', 'userdata', '12345'), {
             recursive: true,
         });
         await callback(homeDirPath);
-    } finally {
-        await rm(homeDirPath, {
-            force: true,
-            recursive: true,
-        });
-    }
+    });
 }
 
 describe(runAppCli.name, () => {
