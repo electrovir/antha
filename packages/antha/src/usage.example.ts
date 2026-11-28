@@ -5,7 +5,6 @@ import {
     getDirectionalInputVector,
     InputDeviceType,
     InputDirection,
-    mapAllDevicesToPlayer,
     type PlayersActiveBindings,
 } from '@antha/input';
 import {LocalPlayerPosition} from '@antha/util';
@@ -113,7 +112,6 @@ const {defineEntity, engine, StateType} = createDefaultAnthaEngine<
             },
         },
     },
-    devicePlayerMap: mapAllDevicesToPlayer(LocalPlayerPosition.One),
 });
 
 const triangleSize = 20;

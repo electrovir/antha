@@ -6,7 +6,6 @@ import {
     createAnthaReadRawInputMod,
     InputDeviceType,
     InputDirection,
-    mapAllDevicesToPlayer,
     type PlayersBindingAssignments,
 } from '@antha/input';
 import {LocalPlayerPosition} from '@antha/util';
@@ -26,7 +25,6 @@ export const inputBindingsDemo: AnthaDemo = {
                 createAnthaReadRawInputMod(),
                 createAnthaInputBindingsMod({
                     bindingAssignments: defaultBindings,
-                    devicePlayerMap: mapAllDevicesToPlayer(LocalPlayerPosition.One),
                     debugActiveBindings: true,
                     debugBindingAssignments: true,
                 }),

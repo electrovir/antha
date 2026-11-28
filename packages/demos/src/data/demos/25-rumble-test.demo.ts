@@ -42,7 +42,7 @@ const rumbleTestLabels = rumbleTests.map((test) => {
 
 const pauseDuration = {
     milliseconds: 500,
-} as const;
+} as const satisfies AnyDuration;
 
 enum RunPhase {
     Idle = 'idle',

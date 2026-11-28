@@ -5,7 +5,6 @@ import {
     createAnthaMenuMod,
     createAnthaReadRawInputMod,
     defaultMenuNavBindings,
-    mapAllDevicesToPlayer,
     type AnthaInputBindingsModState,
     type AnthaMenuModState,
     type MenuNavBinding,
@@ -73,7 +72,6 @@ export const onScreenKeyboardDemo: AnthaDemo = {
                     bindingAssignments: {
                         [LocalPlayerPosition.One]: defaultMenuNavBindings,
                     },
-                    devicePlayerMap: mapAllDevicesToPlayer(LocalPlayerPosition.One),
                 }),
                 createAnthaMenuMod(),
                 onScreenKeyboardDemoMod,

@@ -73,7 +73,7 @@ export type AnthaInputBindingsModState<BindingNames extends string = string> = P
      * devices mapped to that player. When unset and `claimPlayerOnPress` is off, every device maps
      * to `LocalPlayerPosition.One`.
      */
-    devicePlayerMap: DevicePlayerMap;
+    devicePlayerMap: DevicePlayerMap | undefined;
     /**
      * When `true`, a device that isn't in `devicePlayerMap` joins as the lowest free player
      * position the first time one of its inputs is pressed. That press triggers none of the

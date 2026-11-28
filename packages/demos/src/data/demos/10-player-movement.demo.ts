@@ -9,7 +9,6 @@ import {
     createAnthaInputBindingsMod,
     createAnthaReadRawInputMod,
     getDirectionalInputVector,
-    mapAllDevicesToPlayer,
     type AnthaInputBindingsModState,
 } from '@antha/input';
 import {LocalPlayerPosition} from '@antha/util';
@@ -231,7 +230,6 @@ export const playerMovementDemo: AnthaDemo = {
                 createAnthaReadRawInputMod(),
                 createAnthaInputBindingsMod<PlayerAction>({
                     bindingAssignments,
-                    devicePlayerMap: mapAllDevicesToPlayer(LocalPlayerPosition.One),
                 }),
                 playerMovementMod,
             ],
