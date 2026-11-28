@@ -1,12 +1,10 @@
 import {KnownInput} from '@antha/gamepad-type';
-import {LocalPlayerPosition} from '@antha/util';
 import {assert} from '@augment-vir/assert';
-import {getObjectTypedKeys} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {InputDeviceType} from 'input-device-handler';
 import {InputDirection} from '../raw-inputs/raw-input.js';
 import {MenuNavBinding} from './antha-menu.mod.js';
-import {createDefaultLocalPlayerBindings} from './local-player-bindings.js';
+import {createDefaultBindings} from './default-bindings.js';
 
 enum PlayerAction {
     Jump = 'jump',
@@ -23,43 +21,17 @@ const directionalBindingNames = {
     up: PlayerAction.Up,
 };
 
-describe(createDefaultLocalPlayerBindings.name, () => {
-    it('gives every player equal but separate bindings', () => {
-        const bindingAssignments = createDefaultLocalPlayerBindings({
+describe(createDefaultBindings.name, () => {
+    it('splits directional and menu bindings by device type', () => {
+        const playerBindings = createDefaultBindings({
             directionalBindingNames,
         });
 
         assert.deepEquals(
             {
-                playerPositions: getObjectTypedKeys(bindingAssignments),
-                playerFourBindings: bindingAssignments[LocalPlayerPosition.Four],
-                isSeparate:
-                    bindingAssignments[LocalPlayerPosition.Four] !==
-                    bindingAssignments[LocalPlayerPosition.One],
-            },
-            {
-                playerPositions: [
-                    LocalPlayerPosition.One,
-                    LocalPlayerPosition.Two,
-                    LocalPlayerPosition.Three,
-                    LocalPlayerPosition.Four,
-                ],
-                playerFourBindings: bindingAssignments[LocalPlayerPosition.One],
-                isSeparate: true,
-            },
-        );
-    });
-
-    it('splits directional and menu bindings by device type', () => {
-        const playerBindings = createDefaultLocalPlayerBindings({
-            directionalBindingNames,
-        })[LocalPlayerPosition.One];
-
-        assert.deepEquals(
-            {
-                gamepadUp: playerBindings?.[InputDeviceType.Gamepad]?.[PlayerAction.Up],
+                gamepadUp: playerBindings[InputDeviceType.Gamepad]?.[PlayerAction.Up],
                 keyboardMenuExit:
-                    playerBindings?.[InputDeviceType.Keyboard]?.[MenuNavBinding.MenuExit],
+                    playerBindings[InputDeviceType.Keyboard]?.[MenuNavBinding.MenuExit],
             },
             {
                 gamepadUp: [
@@ -87,7 +59,7 @@ describe(createDefaultLocalPlayerBindings.name, () => {
     });
 
     it('assigns button bindings to each device type', () => {
-        const playerBindings = createDefaultLocalPlayerBindings({
+        const playerBindings = createDefaultBindings({
             buttonBindings: {
                 [PlayerAction.Jump]: {
                     gamepadInputNames: [
@@ -99,12 +71,12 @@ describe(createDefaultLocalPlayerBindings.name, () => {
                 },
             },
             directionalBindingNames,
-        })[LocalPlayerPosition.One];
+        });
 
         assert.deepEquals(
             {
-                gamepad: playerBindings?.[InputDeviceType.Gamepad]?.[PlayerAction.Jump],
-                keyboard: playerBindings?.[InputDeviceType.Keyboard]?.[PlayerAction.Jump],
+                gamepad: playerBindings[InputDeviceType.Gamepad]?.[PlayerAction.Jump],
+                keyboard: playerBindings[InputDeviceType.Keyboard]?.[PlayerAction.Jump],
             },
             {
                 gamepad: [
@@ -124,17 +96,17 @@ describe(createDefaultLocalPlayerBindings.name, () => {
     });
 
     it('assigns no inputs to an undefined button binding', () => {
-        const playerBindings = createDefaultLocalPlayerBindings({
+        const playerBindings = createDefaultBindings({
             buttonBindings: {
                 [PlayerAction.Jump]: undefined,
             },
             directionalBindingNames,
-        })[LocalPlayerPosition.One];
+        });
 
         assert.deepEquals(
             {
-                gamepad: playerBindings?.[InputDeviceType.Gamepad]?.[PlayerAction.Jump],
-                keyboard: playerBindings?.[InputDeviceType.Keyboard]?.[PlayerAction.Jump],
+                gamepad: playerBindings[InputDeviceType.Gamepad]?.[PlayerAction.Jump],
+                keyboard: playerBindings[InputDeviceType.Keyboard]?.[PlayerAction.Jump],
             },
             {
                 gamepad: [],

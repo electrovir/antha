@@ -1,11 +1,12 @@
 import {InputDirection} from '@antha/gamepad-type';
-import {mapObjectValues, type SelectFrom} from '@augment-vir/common';
+import {mapObjectValuesSync, type SelectFrom} from '@augment-vir/common';
 import {type Duration, type DurationUnit} from 'date-vir';
 import {
     type AllDevices,
     type InputDevice,
     type InputDeviceKey,
     type InputValueWrapper,
+    type NonGamepadInputDeviceKey,
 } from 'input-device-handler';
 
 export {InputDirection} from '@antha/gamepad-type';
@@ -64,12 +65,22 @@ export type RawInput = Omit<InputValueWrapper<InputDeviceKey, any>, 'details'> &
 };
 
 /**
+ * A value for any number of devices, keyed by `InputDeviceKey`. Gamepad keys are numbers in
+ * TypeScript, but they come back as numeric strings from `Object.keys` and friends, so compare a
+ * device's `deviceKey` property rather than an iterated key.
+ *
+ * @category Internal
+ */
+export type InputDeviceKeyMap<Value> = Partial<Record<NonGamepadInputDeviceKey, Value>> &
+    Record<number, Value>;
+
+/**
  * All raw inputs for all devices. Used in `createAnthaReadRawInputMod` and
  * `AnthaReadRawInputModState`.
  *
  * @category Internal
  */
-export type RawInputs = Partial<Record<InputDeviceKey, {[InputName in string]: RawInput}>>;
+export type RawInputs = InputDeviceKeyMap<{[InputName in string]: RawInput}>;
 
 /**
  * An input device object. A simpler version of `InputDevice` from the [`input-device-handler`
@@ -86,7 +97,7 @@ export type SimpleInputDevice = Pick<InputDevice, 'deviceKey' | 'deviceName' | '
  *
  * @category Internal
  */
-export type SimpleInputDevicesMap = Partial<Record<InputDeviceKey, SimpleInputDevice>>;
+export type SimpleInputDevicesMap = InputDeviceKeyMap<SimpleInputDevice>;
 
 /**
  * Maps `AllDevices` to {@link SimpleInputDevicesMap}.
@@ -98,15 +109,16 @@ export function mapToSimpleDevicesMap(
         AllDevices,
         {
             [Key in InputDeviceKey]?: {
+                deviceKey: true;
                 deviceName: true;
                 deviceType: true;
             };
         }
     >,
 ): SimpleInputDevicesMap {
-    return mapObjectValues(currentDevices, (deviceKey, device): SimpleInputDevice => {
+    return mapObjectValuesSync(currentDevices, (deviceKey, device): SimpleInputDevice => {
         return {
-            deviceKey,
+            deviceKey: device.deviceKey,
             deviceName: device.deviceName,
             deviceType: device.deviceType,
         };

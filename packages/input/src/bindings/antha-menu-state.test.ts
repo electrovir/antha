@@ -1,4 +1,3 @@
-import {LocalPlayerPosition} from '@antha/util';
 import {assert} from '@augment-vir/assert';
 import {describe, it, itCases} from '@augment-vir/test';
 import {
@@ -28,7 +27,7 @@ function createActiveBinding() {
 
 const testOpener = {
     activeBinding: createActiveBinding(),
-    playerPosition: LocalPlayerPosition.Two,
+    playerPosition: 2,
 };
 
 describe(popAnthaMenuState.name, () => {

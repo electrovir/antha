@@ -1,6 +1,6 @@
 {
     "name": "@antha/input",
-    "version": "0.32.0",
+    "version": "0.33.0",
     "description": "An Antha mod for handling inputs.",
     "keywords": [
         "vir",
@@ -33,31 +33,29 @@
         "test:docs": "virmator docs check"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.0",
-        "@augment-vir/common": "^32.7.0",
+        "@augment-vir/assert": "^32.7.1",
+        "@augment-vir/common": "^32.7.1",
         "date-vir": "^9.4.1",
-        "device-navigation": "^5.0.0",
-        "input-device-handler": "^9.1.0",
+        "device-navigation": "^5.0.1",
+        "input-device-handler": "^10.0.1",
         "object-shape-tester": "^6.15.3",
-        "vira": "^33.18.0"
+        "vira": "^33.20.0"
     },
     "devDependencies": {
-        "@antha/engine": "^0.32.0",
-        "@antha/gamepad-type": "^0.32.0",
-        "@antha/util": "^0.32.0",
-        "@augment-vir/test": "^32.7.0",
-        "@web/dev-server-esbuild": "^2.0.0",
-        "@web/test-runner": "^1.0.0",
-        "@web/test-runner-playwright": "^1.0.0",
+        "@antha/engine": "^0.33.0",
+        "@antha/gamepad-type": "^0.33.0",
+        "@augment-vir/test": "^32.7.1",
+        "@web/dev-server-esbuild": "^2.0.1",
+        "@web/test-runner": "^1.0.1",
+        "@web/test-runner-playwright": "^1.0.2",
         "element-vir": "^27.0.2",
         "istanbul-smart-text-reporter": "^1.1.5",
         "markdown-code-example-inserter": "^3.1.2",
         "typedoc": "^0.28.20"
     },
     "peerDependencies": {
-        "@antha/engine": "^0.32.0",
-        "@antha/gamepad-type": "^0.32.0",
-        "@antha/util": "^0.32.0",
+        "@antha/engine": "^0.33.0",
+        "@antha/gamepad-type": "^0.33.0",
         "element-vir": "^27"
     },
     "engines": {

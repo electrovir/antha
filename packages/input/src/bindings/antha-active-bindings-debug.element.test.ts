@@ -1,4 +1,3 @@
-import {LocalPlayerPosition} from '@antha/util';
 import {assert} from '@augment-vir/assert';
 import {describe, it, testWeb} from '@augment-vir/test';
 import {html} from 'element-vir';
@@ -21,7 +20,7 @@ describe(AnthaActiveBindingsDebug.tagName, () => {
         const fixture = await testWeb.render(html`
             <${AnthaActiveBindingsDebug.assign({
                 activeBindings: {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         moveUp: {
                             holdDuration: {
                                 milliseconds: 100,

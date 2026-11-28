@@ -5,10 +5,11 @@ import {selectFrom} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {
     DeviceInputType,
-    GamepadInputDeviceKey,
     InputDeviceHandler,
     InputDeviceKey,
     InputDeviceType,
+    keyboardBaseDevice,
+    mouseBaseDevice,
     type AllDevices,
     type SerializedGamepad,
 } from 'input-device-handler';
@@ -20,22 +21,32 @@ import {
 import {InputDirection, type RawInputs} from './raw-input.js';
 
 class MockInputDeviceHandler extends InputDeviceHandler {
-    constructor(protected readonly mockDevices: AllDevices = {}) {
+    constructor(protected readonly mockDevices: Partial<AllDevices> = {}) {
         super({
             startLoopImmediately: false,
         });
     }
 
-    public override readAllDevices() {
-        return this.mockDevices;
+    public override readAllDevices(): AllDevices {
+        return {
+            [InputDeviceKey.Keyboard]: {
+                ...keyboardBaseDevice,
+                currentInputs: {},
+            },
+            [InputDeviceKey.Mouse]: {
+                ...mouseBaseDevice,
+                currentInputs: {},
+            },
+            ...this.mockDevices,
+        };
     }
 }
 
-function createMockDeviceHandler(mockDevices: AllDevices = {}) {
+function createMockDeviceHandler(mockDevices: Partial<AllDevices> = {}) {
     return new MockInputDeviceHandler(mockDevices);
 }
 
-function createMockKeyboardDevices(): AllDevices {
+function createMockKeyboardDevices(): Partial<AllDevices> {
     return {
         keyboard: {
             deviceKey: InputDeviceKey.Keyboard,
@@ -172,7 +183,7 @@ describe(createAnthaReadRawInputMod.name, () => {
 
 describe(readRawInputs.name, () => {
     it('reads inputs from a mock device handler', () => {
-        const mockDevices: AllDevices = {
+        const mockDevices: Partial<AllDevices> = {
             keyboard: {
                 deviceKey: InputDeviceKey.Keyboard,
                 deviceName: 'keyboard',
@@ -209,7 +220,7 @@ describe(readRawInputs.name, () => {
     });
 
     it('calculates input direction and duration', () => {
-        const mockDevices: AllDevices = {
+        const mockDevices: Partial<AllDevices> = {
             keyboard: {
                 deviceKey: InputDeviceKey.Keyboard,
                 deviceName: 'keyboard',
@@ -353,7 +364,7 @@ describe(readRawInputs.name, () => {
     });
 
     it('accumulates duration when direction is maintained', () => {
-        const mockDevices: AllDevices = {
+        const mockDevices: Partial<AllDevices> = {
             keyboard: {
                 deviceKey: InputDeviceKey.Keyboard,
                 deviceName: 'keyboard',
@@ -425,7 +436,7 @@ describe(readRawInputs.name, () => {
     });
 
     it('resets duration when direction changes', () => {
-        const mockDevices: AllDevices = {
+        const mockDevices: Partial<AllDevices> = {
             keyboard: {
                 deviceKey: InputDeviceKey.Keyboard,
                 deviceName: 'keyboard',
@@ -550,9 +561,9 @@ describe(readRawInputs.name, () => {
     });
 
     it('handles gamepad devices with layout mappings', () => {
-        const mockDevices: AllDevices = {
-            [GamepadInputDeviceKey.Gamepad1]: {
-                deviceKey: GamepadInputDeviceKey.Gamepad1,
+        const mockDevices: Partial<AllDevices> = {
+            [0]: {
+                deviceKey: 0,
                 deviceName: 'Xbox Wireless Controller',
                 deviceType: InputDeviceType.Gamepad,
                 deviceDetails: mockSerializedGamepad,
@@ -565,7 +576,7 @@ describe(readRawInputs.name, () => {
                             inputType: DeviceInputType.Button,
                             value: 1,
                         },
-                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        deviceKey: 0,
                         deviceName: 'Xbox Wireless Controller',
                         deviceType: InputDeviceType.Gamepad,
                     },
@@ -586,26 +597,43 @@ describe(readRawInputs.name, () => {
         assert.isDefined(result.currentDevices['0']);
     });
 
-    it('handles empty devices', () => {
-        const result = readRawInputs(
+    it('handles devices with no inputs', () => {
+        assert.deepEquals(
+            readRawInputs(
+                {
+                    deviceHandler: createMockDeviceHandler({}),
+                },
+                {
+                    msSinceLastExecute: 16,
+                },
+            ),
             {
-                deviceHandler: createMockDeviceHandler({}),
-            },
-            {
-                msSinceLastExecute: 16,
+                rawInputs: {
+                    [InputDeviceKey.Keyboard]: {},
+                    [InputDeviceKey.Mouse]: {},
+                },
+                currentDevices: {
+                    [InputDeviceKey.Keyboard]: selectFrom(keyboardBaseDevice, {
+                        deviceKey: true,
+                        deviceName: true,
+                        deviceType: true,
+                    }),
+                    [InputDeviceKey.Mouse]: selectFrom(mouseBaseDevice, {
+                        deviceKey: true,
+                        deviceName: true,
+                        deviceType: true,
+                    }),
+                },
             },
         );
-
-        assert.deepEquals(result.rawInputs, {});
-        assert.deepEquals(result.currentDevices, {});
     });
 
     it('maps input names via gamepad layout', () => {
         const deviceName = 'Test Gamepad';
 
-        const mockDevices: AllDevices = {
-            [GamepadInputDeviceKey.Gamepad1]: {
-                deviceKey: GamepadInputDeviceKey.Gamepad1,
+        const mockDevices: Partial<AllDevices> = {
+            [0]: {
+                deviceKey: 0,
                 deviceName,
                 deviceType: InputDeviceType.Gamepad,
                 deviceDetails: mockSerializedGamepad,
@@ -618,7 +646,7 @@ describe(readRawInputs.name, () => {
                             inputType: DeviceInputType.Button,
                             value: 1,
                         },
-                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        deviceKey: 0,
                         deviceName,
                         deviceType: InputDeviceType.Gamepad,
                     },
@@ -664,9 +692,9 @@ describe(readRawInputs.name, () => {
     it('maps model-specific input name overrides', () => {
         const deviceName = 'Test Xbox Wireless Controller';
 
-        const mockDevices: AllDevices = {
-            [GamepadInputDeviceKey.Gamepad1]: {
-                deviceKey: GamepadInputDeviceKey.Gamepad1,
+        const mockDevices: Partial<AllDevices> = {
+            [0]: {
+                deviceKey: 0,
                 deviceName,
                 deviceType: InputDeviceType.Gamepad,
                 deviceDetails: mockSerializedGamepad,
@@ -679,7 +707,7 @@ describe(readRawInputs.name, () => {
                             inputType: DeviceInputType.Button,
                             value: 1,
                         },
-                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        deviceKey: 0,
                         deviceName,
                         deviceType: InputDeviceType.Gamepad,
                     },
@@ -691,7 +719,7 @@ describe(readRawInputs.name, () => {
                             inputType: DeviceInputType.Button,
                             value: 1,
                         },
-                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        deviceKey: 0,
                         deviceName,
                         deviceType: InputDeviceType.Gamepad,
                     },

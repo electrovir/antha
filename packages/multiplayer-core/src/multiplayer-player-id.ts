@@ -1,5 +1,4 @@
-import {LocalPlayerPosition} from '@antha/util';
-import {assert, assertWrap} from '@augment-vir/assert';
+import {assert} from '@augment-vir/assert';
 import {applyBrand, type Branded} from '@augment-vir/common';
 import {assertWrapValidShape, typedStringShape} from 'object-shape-tester';
 import {type ClientId, multiplayerIdShapes} from './multiplayer-id.js';
@@ -40,7 +39,8 @@ export const multiplayerPlayerIdShape = typedStringShape<MultiplayerPlayerId>();
  */
 export type MultiplayerPlayerIdParts = {
     clientId: ClientId;
-    playerPosition: LocalPlayerPosition;
+    /** The local player slot on that client, counting up from `1`. */
+    playerPosition: number;
 };
 
 /**
@@ -53,13 +53,13 @@ export function createMultiplayerPlayerId({
     playerPosition,
 }: Readonly<{
     clientId: ClientId;
-    playerPosition: LocalPlayerPosition;
+    playerPosition: number;
 }>) {
     const validatedClientId = assertWrapValidShape(clientId, multiplayerIdShapes.client());
     const playerId: RawMultiplayerIdString = `${validatedClientId}${multiplayerPlayerIdSeparator}${playerPosition}`;
 
     assert.isNotIn(multiplayerPlayerIdSeparator, validatedClientId, 'Invalid client id.');
-    assert.isEnumValue(playerPosition, LocalPlayerPosition, 'Invalid player position.');
+    assertValidPlayerPosition(playerPosition, 'Invalid player position.');
 
     return applyBrand<MultiplayerPlayerId>(playerId);
 }
@@ -82,13 +82,20 @@ export function extractMultiplayerPlayerIdParts({
 
     assert.isTruthy(clientId, 'Invalid multiplayer id.');
     assert.isEmpty(extraParts, 'Invalid multiplayer id.');
+    /** Rejects suffixes like `02`, `2.0`, or `0x2` that would not round-trip to the same id. */
+    assert.strictEquals(playerPosition, String(Number(playerPosition)), 'Invalid multiplayer id.');
 
     return {
         clientId: assertWrapValidShape(clientId, multiplayerIdShapes.client()),
-        playerPosition: assertWrap.isEnumValue(
-            playerPosition,
-            LocalPlayerPosition,
+        playerPosition: assertValidPlayerPosition(
+            Number(playerPosition),
             'Invalid multiplayer id.',
         ),
     };
+}
+
+function assertValidPlayerPosition(playerPosition: number, failureMessage: string) {
+    assert.isTrue(Number.isSafeInteger(playerPosition) && playerPosition >= 1, failureMessage);
+
+    return playerPosition;
 }

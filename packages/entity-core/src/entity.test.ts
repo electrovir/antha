@@ -5,14 +5,19 @@ import {createTestStore, createTestSuite, type TestEntity} from './entity-store.
 import {BaseEntity, EntityEvent} from './entity.js';
 
 describe(EntityEvent.name, () => {
-    it('maintains the data type', () => {
+    it('maintains the data type', async () => {
         class ScoreEvent extends EntityEvent<{score: number}> {}
+
+        const {defineEntity} = createTestSuite();
+        const Scorer = defineEntity({
+            key: 'Scorer',
+        });
 
         const eventInstance = new ScoreEvent({
             data: {
                 score: 1,
             },
-            entityInstance: {} as BaseEntity,
+            entityInstance: await createTestStore().addEntity(Scorer),
         });
 
         assert.tsType(eventInstance.detail.data).equals<{

@@ -12,34 +12,26 @@ import {
     createAnthaReadRawInputMod,
     defaultMenuNavBindings,
     getUnclaimedDevices,
-    InputDeviceKey,
     InputDeviceType,
     InputDirection,
     MenuNavBinding,
+    NonGamepadInputDeviceKey,
     releasePlayerDevices,
     type AnthaInputBindingsModState,
 } from '@antha/input';
-import {LocalPlayerPosition} from '@antha/util';
-import {
-    arrayToObject,
-    getEnumValues,
-    getObjectTypedEntries,
-    getObjectTypedValues,
-    removeDuplicates,
-} from '@augment-vir/common';
+import {check} from '@augment-vir/assert';
+import {getObjectTypedEntries, getObjectTypedValues, removeDuplicates} from '@augment-vir/common';
 import {convertDuration, createUtcFullDate} from 'date-vir';
 import {css, html} from 'element-vir';
 import {ViraIcon, type ViraIconSvg} from 'vira';
 import {type AnthaDemo} from '../demo.js';
 
-const deviceLabels: Record<InputDeviceKey, string> = {
-    [InputDeviceKey.Gamepad1]: 'gamepad 1',
-    [InputDeviceKey.Gamepad2]: 'gamepad 2',
-    [InputDeviceKey.Gamepad3]: 'gamepad 3',
-    [InputDeviceKey.Gamepad4]: 'gamepad 4',
-    [InputDeviceKey.Keyboard]: 'keyboard',
-    [InputDeviceKey.Mouse]: 'mouse',
-};
+/** Takes the raw object key: object keys are always strings, even for numeric gamepad keys. */
+function getDeviceLabel(deviceKey: string) {
+    return check.isEnumValue(deviceKey, NonGamepadInputDeviceKey)
+        ? deviceKey
+        : `gamepad ${Number(deviceKey) + 1}`;
+}
 
 const joinKeyboardInput = 'button-Enter';
 const joinInputs = {
@@ -59,19 +51,9 @@ const joinInputs = {
 
 /**
  * The join button's icons for each device that can still join. Identical gamepads share one icon
- * set. Empty when every player position is taken.
+ * set.
  */
 function getJoinIconSets(state: Readonly<Partial<AnthaInputBindingsModState<MenuNavBinding>>>) {
-    const joinedPlayerPositions = getObjectTypedValues(state.devicePlayerMap || {});
-
-    if (
-        getEnumValues(LocalPlayerPosition).every((playerPosition) => {
-            return joinedPlayerPositions.includes(playerPosition);
-        })
-    ) {
-        return [];
-    }
-
     const iconSets = getUnclaimedDevices(state)
         .map((device): ReadonlyArray<ViraIconSvg> => {
             if (device.deviceType === InputDeviceType.Keyboard) {
@@ -134,7 +116,11 @@ const playerDeviceMapDemoMod = defineAnthaMod<AnthaInputBindingsModState<MenuNav
             state,
         });
 
-        const leavingPlayers = getEnumValues(LocalPlayerPosition).filter((playerPosition) => {
+        const joinedPlayerPositions = removeDuplicates(
+            getObjectTypedValues(state.devicePlayerMap || {}),
+        ).sort((first, second) => first - second);
+
+        const leavingPlayers = joinedPlayerPositions.filter((playerPosition) => {
             const exitHoldDuration =
                 state.activeBindings?.[playerPosition]?.[MenuNavBinding.MenuExit]?.holdDuration;
 
@@ -159,15 +145,15 @@ const playerDeviceMapDemoMod = defineAnthaMod<AnthaInputBindingsModState<MenuNav
             });
         }
 
-        const playerRows = getEnumValues(LocalPlayerPosition).map((playerPosition) => {
-            const devices = getObjectTypedEntries(state.devicePlayerMap || {})
+        const playerRows = joinedPlayerPositions.map((playerPosition) => {
+            const devices = Object.entries(state.devicePlayerMap || {})
                 .filter(
                     ([
                         ,
                         devicePlayerPosition,
                     ]) => devicePlayerPosition === playerPosition,
                 )
-                .map(([deviceKey]) => deviceLabels[deviceKey]);
+                .map(([deviceKey]) => getDeviceLabel(deviceKey));
             const pressedBindings = getObjectTypedEntries(
                 state.activeBindings?.[playerPosition] || {},
             ).map(([bindingName]) => bindingName);
@@ -215,15 +201,7 @@ export const playerDeviceMapDemo: AnthaDemo = {
                 }),
                 createAnthaReadRawInputMod(),
                 createAnthaInputBindingsMod<MenuNavBinding>({
-                    bindingAssignments: arrayToObject(
-                        getEnumValues(LocalPlayerPosition),
-                        (playerPosition) => {
-                            return {
-                                key: playerPosition,
-                                value: defaultMenuNavBindings,
-                            };
-                        },
-                    ),
+                    bindingAssignments: defaultMenuNavBindings,
                 }),
                 playerDeviceMapDemoMod,
             ],

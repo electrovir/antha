@@ -6,6 +6,7 @@ import {
     type GamepadDevice,
     type GamepadInputValue,
     InputDeviceHandler,
+    type InputDeviceKey,
     InputDeviceType,
 } from 'input-device-handler';
 import {sendLog} from 'sentry-vir';
@@ -168,7 +169,7 @@ export const VirDemo = defineElement()({
             gamepadDevices: [] as ReadonlyArray<Readonly<GamepadDevice>>,
             newInputs: {
                 timestamp: 0,
-                devices: [] as ReadonlyArray<string>,
+                devices: [] as ReadonlyArray<InputDeviceKey>,
             },
             gamepadIndexForEditing: 0,
             inputForEditing: undefined as Readonly<GamepadInputValue> | undefined,
@@ -216,7 +217,7 @@ export const VirDemo = defineElement()({
                         accum.add(newInput.deviceKey);
                         return accum;
                     },
-                    new Set<string>(),
+                    new Set<InputDeviceKey>(),
                 );
                 if (devicesWithNewInputs.size) {
                     updateState({

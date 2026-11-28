@@ -1,12 +1,14 @@
 import {defineAnthaMod, type EngineTime} from '@antha/engine';
-import {LocalPlayerPosition} from '@antha/util';
 import {assertWrap} from '@augment-vir/assert';
 import {
+    arrayToObject,
+    createArray,
     filterObject,
-    getEnumValues,
     getObjectTypedEntries,
+    getObjectTypedKeys,
     getObjectTypedValues,
     mapObjectValuesSync,
+    removeDuplicates,
     type EmptyFunction,
     type PartialWithUndefined,
     type SelectFrom,
@@ -27,15 +29,14 @@ import {InputDirection, type RawInput, type RawInputs} from '../raw-inputs/raw-i
 import {AnthaActiveBindingsDebug} from './antha-active-bindings-debug.element.js';
 import {AnthaBindingAssignmentsDebug} from './antha-binding-assignments-debug.element.js';
 import {
-    mapAllDevicesToPlayer,
     type ActiveBinding,
     type ActiveBindings,
     type BindingAssignment,
     type BindingAssignments,
     type DevicePlayerMap,
     type DeviceTypeBindingAssignments,
+    type PlayerBindingOverrides,
     type PlayersActiveBindings,
-    type PlayersBindingAssignments,
 } from './player-bindings.js';
 
 /**
@@ -50,6 +51,7 @@ export type AnthaInputBindingsModOptions<BindingNames extends string = string> =
             debugBindingAssignments: true;
             debugActiveBindings: true;
             bindingAssignments: true;
+            playerBindingOverrides: true;
             devicePlayerMap: true;
         }
     >
@@ -66,12 +68,19 @@ export type AnthaInputBindingsModState<BindingNames extends string = string> = P
 > & {
     /** The engine time when active bindings become available again. */
     inputDisableEndsAt: EngineTime | undefined;
-    /** Bindings for all players. */
-    bindingAssignments: PlayersBindingAssignments<BindingNames>;
+    /** Bindings shared by every player. */
+    bindingAssignments: DeviceTypeBindingAssignments<BindingNames>;
+    /**
+     * Per-player bindings, keyed by player position. A player's override for a binding name on a
+     * device type replaces that binding's shared assignments in `bindingAssignments`. Games that
+     * let each character keep its own bindings write a character's bindings here when it takes a
+     * player position.
+     */
+    playerBindingOverrides: PlayerBindingOverrides<BindingNames> | undefined;
     /**
      * Which player each device controls. A player's bindings for a device type only read the
-     * devices mapped to that player. When unset, every device maps to `LocalPlayerPosition.One`.
-     * See `claimPlayerDevices` and `releasePlayerDevices` for players that join and leave.
+     * devices mapped to that player. When unset, every device controls player `1`. See
+     * `claimPlayerDevices` and `releasePlayerDevices` for players that join and leave.
      */
     devicePlayerMap: DevicePlayerMap | undefined;
     /** All active bindings for all players. */
@@ -115,37 +124,33 @@ export function createAnthaInputBindingsMod<const BindingNames extends string = 
                 state.inputDisableEndsAt = undefined;
             }
 
-            if (!state.devicePlayerMap) {
-                state.devicePlayerMap = mapAllDevicesToPlayer(LocalPlayerPosition.One);
-            }
-
             if (
                 state.inputDisableEndsAt == undefined &&
                 state.bindingAssignments &&
                 state.rawInputs
             ) {
-                const devicePlayerEntries = getObjectTypedEntries(state.devicePlayerMap);
-                const newPlayersActiveBindingsMap = mapObjectValuesSync(
-                    state.bindingAssignments,
-                    (playerPosition, deviceTypeBindingAssignments) => {
+                const bindingAssignments = state.bindingAssignments;
+                const rawInputs = state.rawInputs;
+
+                state.activeBindings = mapObjectValuesSync(
+                    groupDeviceKeysByPlayer({
+                        devicePlayerMap: state.devicePlayerMap,
+                        rawInputs,
+                    }),
+                    (playerPosition, deviceKeys) => {
                         return readPlayerBindings({
-                            deviceTypeBindingAssignments,
-                            deviceKeys: devicePlayerEntries
-                                .filter(
-                                    ([
-                                        ,
-                                        devicePlayerPosition,
-                                    ]) => devicePlayerPosition === playerPosition,
-                                )
-                                .map(([deviceKey]) => deviceKey),
+                            deviceTypeBindingAssignments: getPlayerBindingAssignments({
+                                bindingAssignments,
+                                playerBindingOverrides: state.playerBindingOverrides,
+                                playerPosition,
+                            }),
+                            deviceKeys,
                             activeBindingsMap: state.activeBindings?.[playerPosition],
-                            rawInputs: state.rawInputs,
+                            rawInputs,
                             msSinceLastExecute,
                         });
                     },
                 );
-
-                state.activeBindings = newPlayersActiveBindingsMap;
             } else {
                 /** Nothing to do if there are no bindings or inputs. */
                 state.activeBindings = {};
@@ -155,6 +160,7 @@ export function createAnthaInputBindingsMod<const BindingNames extends string = 
                 ? html`
                       <${AnthaBindingAssignmentsDebug.assign({
                           bindingAssignments: state.bindingAssignments,
+                          playerBindingOverrides: state.playerBindingOverrides,
                       })}></${AnthaBindingAssignmentsDebug}>
                   `
                 : undefined;
@@ -180,6 +186,81 @@ export function createAnthaInputBindingsMod<const BindingNames extends string = 
 }
 
 /**
+ * Groups the device keys that each player controls. When `devicePlayerMap` is unset, every device
+ * with raw inputs controls player `1`.
+ */
+function groupDeviceKeysByPlayer({
+    devicePlayerMap,
+    rawInputs,
+}: Readonly<{
+    devicePlayerMap: Readonly<DevicePlayerMap> | undefined;
+    rawInputs: Readonly<RawInputs>;
+}>) {
+    if (!devicePlayerMap) {
+        return {
+            1: getObjectTypedKeys(rawInputs),
+        } satisfies Record<number, InputDeviceKey[]>;
+    }
+
+    return getObjectTypedEntries(devicePlayerMap).reduce<Record<number, InputDeviceKey[]>>(
+        (
+            playerDeviceKeys,
+            [
+                deviceKey,
+                playerPosition,
+            ],
+        ) => {
+            return {
+                ...playerDeviceKeys,
+                [playerPosition]: [
+                    ...(playerDeviceKeys[playerPosition] || []),
+                    deviceKey,
+                ],
+            };
+        },
+        {},
+    );
+}
+
+/**
+ * Combines the shared `bindingAssignments` with the given player's `playerBindingOverrides`. Each
+ * overridden binding name replaces the shared assignments for that binding on that device type.
+ *
+ * @category Util
+ */
+export function getPlayerBindingAssignments<BindingNames extends string>({
+    bindingAssignments,
+    playerBindingOverrides,
+    playerPosition,
+}: Readonly<{
+    bindingAssignments: Readonly<DeviceTypeBindingAssignments<BindingNames>>;
+    playerBindingOverrides: Readonly<PlayerBindingOverrides<BindingNames>> | undefined;
+    playerPosition: number;
+}>): DeviceTypeBindingAssignments<BindingNames> {
+    const playerOverrides = playerBindingOverrides?.[playerPosition];
+
+    if (!playerOverrides) {
+        return bindingAssignments;
+    }
+
+    return arrayToObject(
+        removeDuplicates([
+            ...getObjectTypedKeys(bindingAssignments),
+            ...getObjectTypedKeys(playerOverrides),
+        ]),
+        (deviceType) => {
+            return {
+                key: deviceType,
+                value: {
+                    ...bindingAssignments[deviceType],
+                    ...playerOverrides[deviceType],
+                },
+            };
+        },
+    );
+}
+
+/**
  * Removes the given players' devices from `devicePlayerMap`, so those players stop reading input
  * and {@link claimPlayerDevices} can claim the devices again. Call it when a local player drops
  * out.
@@ -190,7 +271,7 @@ export function releasePlayerDevices({
     playerPositions,
     state,
 }: Readonly<{
-    playerPositions: ReadonlyArray<LocalPlayerPosition>;
+    playerPositions: ReadonlyArray<number>;
     state: Partial<Pick<AnthaInputBindingsModState, 'devicePlayerMap'>>;
 }>) {
     state.devicePlayerMap = filterObject(
@@ -242,7 +323,7 @@ const playerClaimInputConsumer = 'antha-player-claim';
  * bindings until it's released. Devices that disconnected are first removed from `devicePlayerMap`,
  * freeing their player positions. Call it every frame, after {@link createAnthaInputBindingsMod}'s
  * mod, while players may join. Start that mod with `devicePlayerMap` set to `{}`: when it is unset,
- * the mod maps every device to `LocalPlayerPosition.One`, which leaves none to claim.
+ * every device controls player `1` until the first claim.
  *
  * Returns the player positions that were claimed.
  *
@@ -280,13 +361,11 @@ export function claimPlayerDevices({
     const claimedDevicePlayerMap = joiningDeviceKeys.reduce<DevicePlayerMap>(
         (devicePlayerMap, deviceKey) => {
             const takenPositions = getObjectTypedValues(devicePlayerMap);
-            const freePosition = getEnumValues(LocalPlayerPosition).find((playerPosition) => {
-                return !takenPositions.includes(playerPosition);
-            });
-
-            if (!freePosition) {
-                return devicePlayerMap;
-            }
+            const freePosition = assertWrap.isDefined(
+                createArray(takenPositions.length + 1, (index) => index + 1).find(
+                    (playerPosition) => !takenPositions.includes(playerPosition),
+                ),
+            );
 
             return {
                 ...devicePlayerMap,
@@ -300,30 +379,28 @@ export function claimPlayerDevices({
         },
         connectedDevicePlayerMap,
     );
-    const claimedDeviceKeys = joiningDeviceKeys.filter(
-        (deviceKey) => !!claimedDevicePlayerMap[deviceKey],
-    );
-
-    if (rawInputs && claimedDeviceKeys.length) {
-        state.rawInputs = mapObjectValuesSync(rawInputs, (deviceKey, deviceInputs) => {
-            if (!claimedDeviceKeys.includes(deviceKey)) {
-                return deviceInputs;
-            }
-
-            return mapObjectValuesSync(deviceInputs, (inputName, rawInput) => {
-                return isFreshPress(rawInput)
-                    ? {
-                          ...rawInput,
-                          consumedBy: playerClaimInputConsumer,
-                          isIgnoredByConsumer: true,
-                      }
-                    : rawInput;
-            });
-        });
+    if (rawInputs) {
+        state.rawInputs = joiningDeviceKeys.reduce<RawInputs>((newRawInputs, deviceKey) => {
+            return {
+                ...newRawInputs,
+                [deviceKey]: mapObjectValuesSync(
+                    assertWrap.isDefined(rawInputs[deviceKey]),
+                    (inputName, rawInput) => {
+                        return isFreshPress(rawInput)
+                            ? {
+                                  ...rawInput,
+                                  consumedBy: playerClaimInputConsumer,
+                                  isIgnoredByConsumer: true,
+                              }
+                            : rawInput;
+                    },
+                ),
+            };
+        }, rawInputs);
     }
     state.devicePlayerMap = claimedDevicePlayerMap;
 
-    return claimedDeviceKeys.map((deviceKey) => {
+    return joiningDeviceKeys.map((deviceKey) => {
         return assertWrap.isDefined(claimedDevicePlayerMap[deviceKey]);
     });
 }
@@ -358,7 +435,9 @@ const modifierKeys = [
  * the browser. A bound modifier key pressed on its own is still stopped.
  */
 function preventBoundKeyDefaults(
-    state: Readonly<Pick<Partial<AnthaInputBindingsModState>, 'bindingAssignments'>>,
+    state: Readonly<
+        Pick<Partial<AnthaInputBindingsModState>, 'bindingAssignments' | 'playerBindingOverrides'>
+    >,
 ) {
     function preventDefault(event: KeyboardEvent) {
         if (
@@ -375,15 +454,16 @@ function preventBoundKeyDefaults(
         }
 
         const inputName = createButtonName(getKeyCode(event));
-        const isBound = getObjectTypedValues(state.bindingAssignments || {}).some(
-            (deviceTypeBindingAssignments) => {
-                return getObjectTypedValues(
-                    deviceTypeBindingAssignments[InputDeviceType.Keyboard] || {},
-                ).some((bindings) => {
-                    return bindings.some((binding) => binding.inputName === inputName);
-                });
-            },
-        );
+        const isBound = [
+            state.bindingAssignments || {},
+            ...getObjectTypedValues(state.playerBindingOverrides || {}),
+        ].some((deviceTypeBindingAssignments) => {
+            return getObjectTypedValues(
+                deviceTypeBindingAssignments[InputDeviceType.Keyboard] || {},
+            ).some((bindings) => {
+                return bindings.some((binding) => binding.inputName === inputName);
+            });
+        });
 
         if (isBound) {
             event.preventDefault();
@@ -424,7 +504,7 @@ function readPlayerBindings<BindingNames extends string>({
     const matchingInputsByBinding = deviceKeys.reduce<Record<string, RawInput[]>>(
         (accum, deviceKey) => {
             return getObjectTypedEntries(
-                (deviceTypeBindingAssignments[inputDeviceKeyToInputDeviceType[deviceKey]] ||
+                (deviceTypeBindingAssignments[inputDeviceKeyToInputDeviceType(deviceKey)] ||
                     {}) satisfies BindingAssignments<BindingNames> as BindingAssignments,
             ).reduce(
                 (

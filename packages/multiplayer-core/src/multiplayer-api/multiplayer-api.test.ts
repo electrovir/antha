@@ -23,7 +23,7 @@ describe(multiplayerApi.apiName, () => {
                     .responseData,
             ),
             {
-                allowExtraKeys: true,
+                preventExtraKeys: false,
             },
         );
     });

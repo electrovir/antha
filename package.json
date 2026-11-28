@@ -1,6 +1,6 @@
 {
     "name": "@evir/antha-root",
-    "version": "0.32.0",
+    "version": "0.33.0",
     "private": true,
     "homepage": "https://github.com/electrovir/antha",
     "bugs": {
@@ -45,19 +45,19 @@
     "devDependencies": {
         "@eslint/eslintrc": "^3.3.7",
         "@eslint/js": "10.0.1",
-        "@stylistic/eslint-plugin": "^5.10.0",
+        "@stylistic/eslint-plugin": "^6.0.1",
         "@stylistic/eslint-plugin-ts": "^4.4.1",
-        "@typescript-eslint/eslint-plugin": "^8.72.1",
-        "cspell": "^10.4.1",
-        "dependency-cruiser": "^18.7.2",
+        "@typescript-eslint/eslint-plugin": "^8.74.0",
+        "cspell": "^10.5.2",
+        "dependency-cruiser": "^18.9.0",
         "esbuild": "^0.28.2",
-        "eslint": "^10.14.0",
+        "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
-        "eslint-plugin-jsdoc": "^65.4.5",
+        "eslint-plugin-jsdoc": "^65.5.3",
         "eslint-plugin-playwright": "^2.12.2",
         "eslint-plugin-prettier": "^5.5.7",
         "eslint-plugin-sonarjs": "^4.2.2",
-        "eslint-plugin-unicorn": "^79.0.0",
+        "eslint-plugin-unicorn": "^80.0.0",
         "markdown-code-example-inserter": "^3.1.2",
         "mono-vir": "^2.5.1",
         "npm-check-updates": "^23.1.1",
@@ -71,7 +71,7 @@
         "prettier-plugin-toml": "^4.1.0",
         "runstorm": "^1.1.1",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.72.1",
+        "typescript-eslint": "^8.74.0",
         "virmator": "^14.38.0"
     },
     "engines": {

@@ -11,7 +11,6 @@ import {
     getDirectionalInputVector,
     type AnthaInputBindingsModState,
 } from '@antha/input';
-import {LocalPlayerPosition} from '@antha/util';
 import {clamp} from '@augment-vir/common';
 import {createUtcFullDate} from 'date-vir';
 import {Graphics} from 'pixi.js';
@@ -106,91 +105,89 @@ class PlayerEntity extends defineEntity({
 
 const bindingAssignments: Readonly<AnthaInputBindingsModState<PlayerAction>['bindingAssignments']> =
     {
-        [LocalPlayerPosition.One]: {
-            [InputDeviceType.Gamepad]: {
-                [PlayerAction.Up]: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'd-pad-up',
-                    },
-                ],
-                [PlayerAction.Down]: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'd-pad-down',
-                    },
-                ],
-                [PlayerAction.Left]: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'd-pad-left',
-                    },
-                ],
-                [PlayerAction.Right]: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'd-pad-right',
-                    },
-                ],
-            },
-            [InputDeviceType.Keyboard]: {
-                [PlayerAction.Up]: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-KeyW',
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-KeyI',
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-ArrowUp',
-                    },
-                ],
-                [PlayerAction.Down]: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-KeyS',
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-KeyK',
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-ArrowDown',
-                    },
-                ],
-                [PlayerAction.Left]: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-KeyA',
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-KeyJ',
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-ArrowLeft',
-                    },
-                ],
-                [PlayerAction.Right]: [
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-KeyD',
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-KeyL',
-                    },
-                    {
-                        direction: InputDirection.Positive,
-                        inputName: 'button-ArrowRight',
-                    },
-                ],
-            },
+        [InputDeviceType.Gamepad]: {
+            [PlayerAction.Up]: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'd-pad-up',
+                },
+            ],
+            [PlayerAction.Down]: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'd-pad-down',
+                },
+            ],
+            [PlayerAction.Left]: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'd-pad-left',
+                },
+            ],
+            [PlayerAction.Right]: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'd-pad-right',
+                },
+            ],
+        },
+        [InputDeviceType.Keyboard]: {
+            [PlayerAction.Up]: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyW',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyI',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-ArrowUp',
+                },
+            ],
+            [PlayerAction.Down]: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyS',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyK',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-ArrowDown',
+                },
+            ],
+            [PlayerAction.Left]: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyA',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyJ',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-ArrowLeft',
+                },
+            ],
+            [PlayerAction.Right]: [
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyD',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-KeyL',
+                },
+                {
+                    direction: InputDirection.Positive,
+                    inputName: 'button-ArrowRight',
+                },
+            ],
         },
     };
 

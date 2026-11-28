@@ -1,6 +1,5 @@
 import {KnownInput} from '@antha/gamepad-type';
-import {LocalPlayerPosition} from '@antha/util';
-import {arrayToObject, getEnumValues, mapObjectValues} from '@augment-vir/common';
+import {arrayToObject, mapObjectValues} from '@augment-vir/common';
 import {InputDeviceType} from 'input-device-handler';
 import {InputDirection} from '../raw-inputs/raw-input.js';
 import {defaultMenuNavBindings, type MenuNavBinding} from './antha-menu.mod.js';
@@ -9,7 +8,6 @@ import {
     type BindingAssignment,
     type BindingAssignments,
     type DeviceTypeBindingAssignments,
-    type PlayersBindingAssignments,
 } from './player-bindings.js';
 
 const keyboardDirectionalBindings: Record<
@@ -153,7 +151,7 @@ function createDirectionalBindings<BindingName extends string>(
 }
 
 /**
- * Inputs for one button binding in {@link createDefaultLocalPlayerBindings}.
+ * Inputs for one button binding in {@link createDefaultBindings}.
  *
  * @category Internal
  */
@@ -189,12 +187,13 @@ function createButtonBindings(
 }
 
 /**
- * Builds the same gamepad and keyboard movement, button, and menu bindings for all four players.
- * Which gamepad or keyboard each player actually reads comes from `devicePlayerMap`.
+ * Builds gamepad and keyboard movement, button, and menu bindings for
+ * `AnthaInputBindingsModState.bindingAssignments`, which every player shares. Which gamepad or
+ * keyboard each player actually reads comes from `devicePlayerMap`.
  *
  * @category Util
  */
-export function createDefaultLocalPlayerBindings<BindingName extends string>({
+export function createDefaultBindings<BindingName extends string>({
     buttonBindings,
     directionalBindingNames,
 }: Readonly<{
@@ -207,19 +206,13 @@ export function createDefaultLocalPlayerBindings<BindingName extends string>({
     const directionalBindings = createDirectionalBindings(directionalBindingNames);
     const buttonBindingAssignments = createButtonBindings(buttonBindings);
 
-    return arrayToObject(getEnumValues(LocalPlayerPosition), (playerPosition) => {
+    return mapObjectValues(buttonInputNamesKeys, (deviceType) => {
         return {
-            key: playerPosition,
-            /** A fresh object per player, so rebinding one player leaves the others alone. */
-            value: mapObjectValues(buttonInputNamesKeys, (deviceType) => {
-                return {
-                    ...directionalBindings[deviceType],
-                    ...buttonBindingAssignments[deviceType],
-                    ...defaultMenuNavBindings[deviceType],
-                };
-            }) satisfies DeviceTypeBindingAssignments as DeviceTypeBindingAssignments<
-                BindingName | MenuNavBinding
-            >,
+            ...directionalBindings[deviceType],
+            ...buttonBindingAssignments[deviceType],
+            ...defaultMenuNavBindings[deviceType],
         };
-    }) satisfies PlayersBindingAssignments<BindingName | MenuNavBinding>;
+    }) satisfies DeviceTypeBindingAssignments as DeviceTypeBindingAssignments<
+        BindingName | MenuNavBinding
+    >;
 }

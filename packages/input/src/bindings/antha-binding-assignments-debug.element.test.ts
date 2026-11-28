@@ -1,4 +1,3 @@
-import {LocalPlayerPosition} from '@antha/util';
 import {assert} from '@augment-vir/assert';
 import {describe, it, testWeb} from '@augment-vir/test';
 import {html} from 'element-vir';
@@ -11,6 +10,7 @@ describe(AnthaBindingAssignmentsDebug.tagName, () => {
         const fixture = await testWeb.render(html`
             <${AnthaBindingAssignmentsDebug.assign({
                 bindingAssignments: undefined,
+                playerBindingOverrides: undefined,
             })}></${AnthaBindingAssignmentsDebug}>
         `);
 
@@ -23,17 +23,16 @@ describe(AnthaBindingAssignmentsDebug.tagName, () => {
         const fixture = await testWeb.render(html`
             <${AnthaBindingAssignmentsDebug.assign({
                 bindingAssignments: {
-                    [LocalPlayerPosition.One]: {
-                        [InputDeviceType.Keyboard]: {
-                            moveUp: [
-                                {
-                                    inputName: 'button-keyW',
-                                    direction: InputDirection.Positive,
-                                },
-                            ],
-                        },
+                    [InputDeviceType.Keyboard]: {
+                        moveUp: [
+                            {
+                                inputName: 'button-keyW',
+                                direction: InputDirection.Positive,
+                            },
+                        ],
                     },
                 },
+                playerBindingOverrides: undefined,
             })}></${AnthaBindingAssignmentsDebug}>
         `);
 
@@ -46,11 +45,34 @@ describe(AnthaBindingAssignmentsDebug.tagName, () => {
         const fixture = await testWeb.render(html`
             <${AnthaBindingAssignmentsDebug.assign({
                 bindingAssignments: {
-                    [LocalPlayerPosition.One]: {
-                        [InputDeviceType.Gamepad]: {
+                    [InputDeviceType.Gamepad]: {
+                        moveUp: [
+                            {
+                                inputName: 'button-12',
+                                direction: InputDirection.Positive,
+                            },
+                        ],
+                    },
+                },
+                playerBindingOverrides: undefined,
+            })}></${AnthaBindingAssignmentsDebug}>
+        `);
+
+        assert.instanceOf(fixture, AnthaBindingAssignmentsDebug);
+
+        testWeb.cleanupRender();
+    });
+
+    it('renders with player binding overrides', async () => {
+        const fixture = await testWeb.render(html`
+            <${AnthaBindingAssignmentsDebug.assign({
+                bindingAssignments: {},
+                playerBindingOverrides: {
+                    [5]: {
+                        [InputDeviceType.Keyboard]: {
                             moveUp: [
                                 {
-                                    inputName: 'button-12',
+                                    inputName: 'button-ArrowUp',
                                     direction: InputDirection.Positive,
                                 },
                             ],
@@ -60,7 +82,7 @@ describe(AnthaBindingAssignmentsDebug.tagName, () => {
             })}></${AnthaBindingAssignmentsDebug}>
         `);
 
-        assert.instanceOf(fixture, AnthaBindingAssignmentsDebug);
+        assert.isIn('Player 5 overrides', fixture.shadowRoot?.textContent || '');
 
         testWeb.cleanupRender();
     });
@@ -69,6 +91,7 @@ describe(AnthaBindingAssignmentsDebug.tagName, () => {
         const fixture = await testWeb.render(html`
             <${AnthaBindingAssignmentsDebug.assign({
                 bindingAssignments: {},
+                playerBindingOverrides: {},
             })}></${AnthaBindingAssignmentsDebug}>
         `);
 

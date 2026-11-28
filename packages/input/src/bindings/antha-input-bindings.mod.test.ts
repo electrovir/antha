@@ -1,24 +1,27 @@
 import {AnthaEngine, createEngineTime} from '@antha/engine';
-import {LocalPlayerPosition} from '@antha/util';
 import {assert, assertWrap} from '@augment-vir/assert';
-import {arrayToObject, selectFrom, type PartialWithUndefined} from '@augment-vir/common';
-import {describe, it} from '@augment-vir/test';
+import {selectFrom, type PartialWithUndefined} from '@augment-vir/common';
+import {describe, it, itCases} from '@augment-vir/test';
 import {
     createButtonName,
-    GamepadInputDeviceKey,
     InputDeviceKey,
     inputDeviceKeyToInputDeviceType,
     InputDeviceType,
 } from 'input-device-handler';
-import {InputDirection, type RawInput, type RawInputs} from '../raw-inputs/raw-input.js';
+import {
+    InputDirection,
+    type RawInput,
+    type RawInputs,
+    type SimpleInputDevicesMap,
+} from '../raw-inputs/raw-input.js';
 import {
     claimPlayerDevices,
     createAnthaInputBindingsMod,
+    getPlayerBindingAssignments,
     getUnclaimedDevices,
     releasePlayerDevices,
     type AnthaInputBindingsModState,
 } from './antha-input-bindings.mod.js';
-import {mapAllDevicesToPlayer} from './player-bindings.js';
 
 describe(createAnthaInputBindingsMod.name, () => {
     it('creates a mod with the correct name', () => {
@@ -39,6 +42,36 @@ describe(createAnthaInputBindingsMod.name, () => {
         await engine.runSingleTick();
 
         assert.deepEquals(engine.state.activeBindings, {});
+    });
+
+    it('ignores devices whose device type has no assignments', async () => {
+        const engine = new AnthaEngine<AnthaInputBindingsModState<'fire'>>({
+            initState: {
+                bindingAssignments: {
+                    [InputDeviceType.Gamepad]: {
+                        fire: [
+                            {
+                                inputName: 'button-0',
+                                direction: InputDirection.Positive,
+                            },
+                        ],
+                    },
+                },
+                rawInputs: createPressedRawInputs({
+                    deviceKey: InputDeviceKey.Keyboard,
+                    milliseconds: 0,
+                }),
+            },
+            mods: [
+                createAnthaInputBindingsMod<'fire'>(),
+            ],
+        });
+
+        await engine.runSingleTick();
+
+        assert.deepEquals(engine.state.activeBindings, {
+            1: {},
+        });
     });
 
     it('detects active bindings from raw inputs', async () => {
@@ -73,26 +106,22 @@ describe(createAnthaInputBindingsMod.name, () => {
             },
         };
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Keyboard]: {
-                    moveUp: [
-                        {
-                            inputName: 'button-keyW',
-                            direction: InputDirection.Positive,
-                        },
-                    ],
-                },
+            [InputDeviceType.Keyboard]: {
+                moveUp: [
+                    {
+                        inputName: 'button-keyW',
+                        direction: InputDirection.Positive,
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
+            [InputDeviceKey.Keyboard]: 1,
         };
 
         await engine.runSingleTick();
 
-        const activeBinding = assertWrap.isDefined(
-            engine.state.activeBindings?.[LocalPlayerPosition.One]?.moveUp,
-        );
+        const activeBinding = assertWrap.isDefined(engine.state.activeBindings?.[1]?.moveUp);
 
         assert.isLengthExactly(activeBinding.rawInputs, 1);
         assert.strictEquals(
@@ -134,19 +163,17 @@ describe(createAnthaInputBindingsMod.name, () => {
             },
         };
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Keyboard]: {
-                    moveUp: [
-                        {
-                            inputName: 'button-keyW',
-                            direction: InputDirection.Positive,
-                        },
-                    ],
-                },
+            [InputDeviceType.Keyboard]: {
+                moveUp: [
+                    {
+                        inputName: 'button-keyW',
+                        direction: InputDirection.Positive,
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
+            [InputDeviceKey.Keyboard]: 1,
         };
 
         await engine.runSingleTick();
@@ -165,7 +192,7 @@ describe(createAnthaInputBindingsMod.name, () => {
         await engine.runSingleTick();
 
         assert.isUndefined(engine.state.inputDisableEndsAt);
-        assert.isDefined(engine.state.activeBindings[LocalPlayerPosition.One]?.moveUp);
+        assert.isDefined(engine.state.activeBindings[1]?.moveUp);
     });
 
     it('ignores raw inputs claimed by another consumer', async () => {
@@ -199,24 +226,22 @@ describe(createAnthaInputBindingsMod.name, () => {
             },
         };
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Keyboard]: {
-                    moveUp: [
-                        {
-                            inputName: 'button-keyW',
-                            direction: InputDirection.Positive,
-                        },
-                    ],
-                },
+            [InputDeviceType.Keyboard]: {
+                moveUp: [
+                    {
+                        inputName: 'button-keyW',
+                        direction: InputDirection.Positive,
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
+            [InputDeviceKey.Keyboard]: 1,
         };
 
         await engine.runSingleTick();
 
-        assert.isUndefined(engine.state.activeBindings?.[LocalPlayerPosition.One]?.moveUp);
+        assert.isUndefined(engine.state.activeBindings?.[1]?.moveUp);
     });
 
     it('accumulates hold duration on subsequent ticks', async () => {
@@ -251,29 +276,24 @@ describe(createAnthaInputBindingsMod.name, () => {
             },
         };
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Keyboard]: {
-                    moveUp: [
-                        {
-                            inputName: 'button-keyW',
-                            direction: InputDirection.Positive,
-                        },
-                    ],
-                },
+            [InputDeviceType.Keyboard]: {
+                moveUp: [
+                    {
+                        inputName: 'button-keyW',
+                        direction: InputDirection.Positive,
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
+            [InputDeviceKey.Keyboard]: 1,
         };
 
         await engine.runSingleTick();
         await engine.runSingleTick();
 
-        assert.isDefined(engine.state.activeBindings?.[LocalPlayerPosition.One]?.moveUp);
-        assert.isAbove(
-            engine.state.activeBindings[LocalPlayerPosition.One].moveUp.holdDuration.milliseconds,
-            -1,
-        );
+        assert.isDefined(engine.state.activeBindings?.[1]?.moveUp);
+        assert.isAbove(engine.state.activeBindings[1].moveUp.holdDuration.milliseconds, -1);
     });
 
     it('does not activate bindings when direction does not match', async () => {
@@ -308,24 +328,22 @@ describe(createAnthaInputBindingsMod.name, () => {
             },
         };
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Keyboard]: {
-                    moveUp: [
-                        {
-                            inputName: 'button-keyW',
-                            direction: InputDirection.Positive,
-                        },
-                    ],
-                },
+            [InputDeviceType.Keyboard]: {
+                moveUp: [
+                    {
+                        inputName: 'button-keyW',
+                        direction: InputDirection.Positive,
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
+            [InputDeviceKey.Keyboard]: 1,
         };
 
         await engine.runSingleTick();
 
-        assert.isUndefined(engine.state.activeBindings?.[LocalPlayerPosition.One]?.moveUp);
+        assert.isUndefined(engine.state.activeBindings?.[1]?.moveUp);
     });
 
     it('returns undefined template without debug options', async () => {
@@ -354,9 +372,7 @@ describe(createAnthaInputBindingsMod.name, () => {
         });
 
         engine.state.rawInputs = {};
-        engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {},
-        };
+        engine.state.bindingAssignments = {};
 
         await engine.runSingleTick();
 
@@ -373,7 +389,7 @@ describe(createAnthaInputBindingsMod.name, () => {
         });
 
         engine.state.rawInputs = {
-            [GamepadInputDeviceKey.Gamepad1]: {
+            [0]: {
                 'button-0': {
                     consumedBy: undefined,
                     isIgnoredByConsumer: false,
@@ -383,7 +399,7 @@ describe(createAnthaInputBindingsMod.name, () => {
                     duration: {
                         milliseconds: 0,
                     },
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
+                    deviceKey: 0,
                     deviceName: 'Gamepad',
                     deviceType: InputDeviceType.Gamepad,
                     mapped: {
@@ -395,25 +411,23 @@ describe(createAnthaInputBindingsMod.name, () => {
             },
         };
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Gamepad]: {
-                    fire: [
-                        {
-                            inputName: 'button-0',
-                            direction: InputDirection.Positive,
-                        },
-                    ],
-                },
+            [InputDeviceType.Gamepad]: {
+                fire: [
+                    {
+                        inputName: 'button-0',
+                        direction: InputDirection.Positive,
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+            [0]: 1,
         };
 
         await engine.runSingleTick();
 
-        assert.isDefined(engine.state.activeBindings?.[LocalPlayerPosition.One]?.fire);
-        assert.strictEquals(engine.state.activeBindings[LocalPlayerPosition.One].fire.value, 1);
+        assert.isDefined(engine.state.activeBindings?.[1]?.fire);
+        assert.strictEquals(engine.state.activeBindings[1].fire.value, 1);
     });
 
     it('normalizes negative input values before combining matching bindings', async () => {
@@ -426,7 +440,7 @@ describe(createAnthaInputBindingsMod.name, () => {
         });
 
         engine.state.rawInputs = {
-            [GamepadInputDeviceKey.Gamepad1]: {
+            [0]: {
                 'd-pad-left': {
                     consumedBy: undefined,
                     isIgnoredByConsumer: false,
@@ -436,7 +450,7 @@ describe(createAnthaInputBindingsMod.name, () => {
                     duration: {
                         milliseconds: 0,
                     },
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
+                    deviceKey: 0,
                     deviceName: 'Gamepad',
                     deviceType: InputDeviceType.Gamepad,
                     mapped: {
@@ -454,7 +468,7 @@ describe(createAnthaInputBindingsMod.name, () => {
                     duration: {
                         milliseconds: 0,
                     },
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
+                    deviceKey: 0,
                     deviceName: 'Gamepad',
                     deviceType: InputDeviceType.Gamepad,
                     mapped: {
@@ -466,31 +480,26 @@ describe(createAnthaInputBindingsMod.name, () => {
             },
         };
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Gamepad]: {
-                    moveLeft: [
-                        {
-                            inputName: 'd-pad-left',
-                            direction: InputDirection.Positive,
-                        },
-                        {
-                            inputName: 'left-stick-x',
-                            direction: InputDirection.Negative,
-                        },
-                    ],
-                },
+            [InputDeviceType.Gamepad]: {
+                moveLeft: [
+                    {
+                        inputName: 'd-pad-left',
+                        direction: InputDirection.Positive,
+                    },
+                    {
+                        inputName: 'left-stick-x',
+                        direction: InputDirection.Negative,
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+            [0]: 1,
         };
 
         await engine.runSingleTick();
 
-        assert.strictEquals(
-            engine.state.activeBindings?.[LocalPlayerPosition.One]?.moveLeft?.value,
-            2,
-        );
+        assert.strictEquals(engine.state.activeBindings?.[1]?.moveLeft?.value, 2);
     });
 
     it('filters by gamepadBrand when specified', async () => {
@@ -503,7 +512,7 @@ describe(createAnthaInputBindingsMod.name, () => {
         });
 
         engine.state.rawInputs = {
-            [GamepadInputDeviceKey.Gamepad1]: {
+            [0]: {
                 'button-0': {
                     consumedBy: undefined,
                     isIgnoredByConsumer: false,
@@ -513,7 +522,7 @@ describe(createAnthaInputBindingsMod.name, () => {
                     duration: {
                         milliseconds: 0,
                     },
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
+                    deviceKey: 0,
                     deviceName: 'Gamepad',
                     deviceType: InputDeviceType.Gamepad,
                     mapped: {
@@ -525,25 +534,23 @@ describe(createAnthaInputBindingsMod.name, () => {
             },
         };
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Gamepad]: {
-                    fire: [
-                        {
-                            inputName: 'button-0',
-                            direction: InputDirection.Positive,
-                            gamepadBrand: 'playstation',
-                        },
-                    ],
-                },
+            [InputDeviceType.Gamepad]: {
+                fire: [
+                    {
+                        inputName: 'button-0',
+                        direction: InputDirection.Positive,
+                        gamepadBrand: 'playstation',
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+            [0]: 1,
         };
 
         await engine.runSingleTick();
 
-        assert.isUndefined(engine.state.activeBindings?.[LocalPlayerPosition.One]?.fire);
+        assert.isUndefined(engine.state.activeBindings?.[1]?.fire);
     });
 
     it('returns debug template when debugBindingAssignments is true', async () => {
@@ -559,9 +566,7 @@ describe(createAnthaInputBindingsMod.name, () => {
         });
 
         engine.state.rawInputs = {};
-        engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {},
-        };
+        engine.state.bindingAssignments = {};
 
         await engine.runSingleTick();
 
@@ -575,23 +580,21 @@ describe(createAnthaInputBindingsMod.name, () => {
             ],
         });
         engine.state.bindingAssignments = {
-            [LocalPlayerPosition.One]: {
-                [InputDeviceType.Keyboard]: {
-                    jump: [
-                        {
-                            inputName: createButtonName('Space'),
-                            direction: InputDirection.Positive,
-                        },
-                        {
-                            inputName: createButtonName('ControlLeft'),
-                            direction: InputDirection.Positive,
-                        },
-                    ],
-                },
+            [InputDeviceType.Keyboard]: {
+                jump: [
+                    {
+                        inputName: createButtonName('Space'),
+                        direction: InputDirection.Positive,
+                    },
+                    {
+                        inputName: createButtonName('ControlLeft'),
+                        direction: InputDirection.Positive,
+                    },
+                ],
             },
         };
         engine.state.devicePlayerMap = {
-            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
+            [InputDeviceKey.Keyboard]: 1,
         };
         await engine.runSingleTick();
 
@@ -726,10 +729,10 @@ function createPressedRawInputs({
             milliseconds,
         },
         deviceKey,
-        deviceName: deviceKey,
-        deviceType: inputDeviceKeyToInputDeviceType[deviceKey],
+        deviceName: String(deviceKey),
+        deviceType: inputDeviceKeyToInputDeviceType(deviceKey),
         mapped: {
-            deviceName: deviceKey,
+            deviceName: String(deviceKey),
             inputName: 'button-0',
             gamepadBrand: undefined,
         },
@@ -743,24 +746,24 @@ function createPressedRawInputs({
 }
 
 function createConnectedDevices(deviceKeys: ReadonlyArray<InputDeviceKey>) {
-    return arrayToObject(deviceKeys, (deviceKey) => {
+    return deviceKeys.reduce<SimpleInputDevicesMap>((connectedDevices, deviceKey) => {
         return {
-            key: deviceKey,
-            value: {
+            ...connectedDevices,
+            [deviceKey]: {
                 deviceKey,
-                deviceName: deviceKey,
-                deviceType: inputDeviceKeyToInputDeviceType[deviceKey],
+                deviceName: String(deviceKey),
+                deviceType: inputDeviceKeyToInputDeviceType(deviceKey),
             },
         };
-    });
+    }, {});
 }
 
 describe(claimPlayerDevices.name, () => {
     const allDevices = [
         InputDeviceKey.Keyboard,
         InputDeviceKey.Mouse,
-        GamepadInputDeviceKey.Gamepad1,
-        GamepadInputDeviceKey.Gamepad2,
+        0,
+        1,
     ];
     const joinInputs = {
         [InputDeviceType.Gamepad]: [
@@ -812,10 +815,10 @@ describe(claimPlayerDevices.name, () => {
             selectFrom(
                 claim({
                     devicePlayerMap: {
-                        [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                        [0]: 1,
                     },
                     rawInputs: createPressedRawInputs({
-                        deviceKey: GamepadInputDeviceKey.Gamepad2,
+                        deviceKey: 1,
                         milliseconds: 0,
                     }),
                 }),
@@ -826,11 +829,11 @@ describe(claimPlayerDevices.name, () => {
             ),
             {
                 claimedPlayers: [
-                    LocalPlayerPosition.Two,
+                    2,
                 ],
                 devicePlayerMap: {
-                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
-                    [GamepadInputDeviceKey.Gamepad2]: LocalPlayerPosition.Two,
+                    [0]: 1,
+                    [1]: 2,
                 },
             },
         );
@@ -840,7 +843,7 @@ describe(claimPlayerDevices.name, () => {
         assert.deepEquals(
             claim({
                 rawInputs: createPressedRawInputs({
-                    deviceKey: GamepadInputDeviceKey.Gamepad2,
+                    deviceKey: 1,
                     milliseconds: 100,
                 }),
             }).devicePlayerMap,
@@ -862,7 +865,7 @@ describe(claimPlayerDevices.name, () => {
                 state: {
                     currentInputDevices: createConnectedDevices(allDevices),
                     rawInputs: createPressedRawInputs({
-                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        deviceKey: 0,
                         milliseconds: 0,
                     }),
                 },
@@ -880,8 +883,8 @@ describe(claimPlayerDevices.name, () => {
                 }),
             }).devicePlayerMap,
             {
-                [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
-                [InputDeviceKey.Mouse]: LocalPlayerPosition.One,
+                [InputDeviceKey.Keyboard]: 1,
+                [InputDeviceKey.Mouse]: 1,
             },
         );
     });
@@ -906,7 +909,7 @@ describe(claimPlayerDevices.name, () => {
                     InputDeviceKey.Mouse,
                 ]),
                 devicePlayerMap: {
-                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                    [0]: 1,
                 },
             }).devicePlayerMap,
             {},
@@ -916,10 +919,10 @@ describe(claimPlayerDevices.name, () => {
     it('keeps every player before any devices are read', () => {
         const state = {
             devicePlayerMap: {
-                [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                [0]: 1,
             },
             rawInputs: createPressedRawInputs({
-                deviceKey: GamepadInputDeviceKey.Gamepad2,
+                deviceKey: 1,
                 milliseconds: 0,
             }),
         };
@@ -935,7 +938,7 @@ describe(claimPlayerDevices.name, () => {
             {
                 claimedPlayers: [],
                 devicePlayerMap: {
-                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                    [0]: 1,
                 },
             },
         );
@@ -954,12 +957,12 @@ describe(claimPlayerDevices.name, () => {
         );
     });
 
-    it('leaves a device unclaimed when every player is taken', () => {
+    it('claims a fifth player when four are taken', () => {
         const takenDevicePlayerMap = {
-            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
-            [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.Two,
-            [GamepadInputDeviceKey.Gamepad2]: LocalPlayerPosition.Three,
-            [GamepadInputDeviceKey.Gamepad3]: LocalPlayerPosition.Four,
+            [InputDeviceKey.Keyboard]: 1,
+            [0]: 2,
+            [1]: 3,
+            [2]: 4,
         };
 
         assert.deepEquals(
@@ -967,14 +970,14 @@ describe(claimPlayerDevices.name, () => {
                 claim({
                     currentInputDevices: createConnectedDevices([
                         InputDeviceKey.Keyboard,
-                        GamepadInputDeviceKey.Gamepad1,
-                        GamepadInputDeviceKey.Gamepad2,
-                        GamepadInputDeviceKey.Gamepad3,
-                        GamepadInputDeviceKey.Gamepad4,
+                        0,
+                        1,
+                        2,
+                        3,
                     ]),
                     devicePlayerMap: takenDevicePlayerMap,
                     rawInputs: createPressedRawInputs({
-                        deviceKey: GamepadInputDeviceKey.Gamepad4,
+                        deviceKey: 3,
                         milliseconds: 0,
                     }),
                 }),
@@ -984,8 +987,13 @@ describe(claimPlayerDevices.name, () => {
                 },
             ),
             {
-                claimedPlayers: [],
-                devicePlayerMap: takenDevicePlayerMap,
+                claimedPlayers: [
+                    5,
+                ],
+                devicePlayerMap: {
+                    ...takenDevicePlayerMap,
+                    [3]: 5,
+                },
             },
         );
     });
@@ -994,19 +1002,19 @@ describe(claimPlayerDevices.name, () => {
         const {rawInputs} = claim({
             rawInputs: {
                 ...createPressedRawInputs({
-                    deviceKey: GamepadInputDeviceKey.Gamepad2,
+                    deviceKey: 1,
                     milliseconds: 100,
                 }),
-                [GamepadInputDeviceKey.Gamepad1]: {
+                [0]: {
                     ...createPressedRawInputs({
-                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        deviceKey: 0,
                         milliseconds: 0,
-                    })[GamepadInputDeviceKey.Gamepad1],
+                    })[0],
                     'button-1': assertWrap.isDefined(
                         createPressedRawInputs({
-                            deviceKey: GamepadInputDeviceKey.Gamepad1,
+                            deviceKey: 0,
                             milliseconds: 100,
-                        })[GamepadInputDeviceKey.Gamepad1]?.['button-0'],
+                        })[0]?.['button-0'],
                     ),
                 },
             },
@@ -1014,12 +1022,9 @@ describe(claimPlayerDevices.name, () => {
 
         assert.deepEquals(
             {
-                claimedButton:
-                    rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-0']?.isIgnoredByConsumer,
-                heldButton:
-                    rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-1']?.isIgnoredByConsumer,
-                otherDeviceButton:
-                    rawInputs?.[GamepadInputDeviceKey.Gamepad2]?.['button-0']?.isIgnoredByConsumer,
+                claimedButton: rawInputs?.[0]?.['button-0']?.isIgnoredByConsumer,
+                heldButton: rawInputs?.[0]?.['button-1']?.isIgnoredByConsumer,
+                otherDeviceButton: rawInputs?.[1]?.['button-0']?.isIgnoredByConsumer,
             },
             {
                 claimedButton: true,
@@ -1037,15 +1042,15 @@ describe(getUnclaimedDevices.name, () => {
                 currentInputDevices: createConnectedDevices([
                     InputDeviceKey.Keyboard,
                     InputDeviceKey.Mouse,
-                    GamepadInputDeviceKey.Gamepad1,
-                    GamepadInputDeviceKey.Gamepad2,
+                    0,
+                    1,
                 ]),
                 devicePlayerMap: {
-                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                    [0]: 1,
                 },
             }).map((device) => device.deviceKey),
             [
-                GamepadInputDeviceKey.Gamepad2,
+                1,
                 InputDeviceKey.Keyboard,
             ],
         );
@@ -1053,42 +1058,227 @@ describe(getUnclaimedDevices.name, () => {
 });
 
 describe('unset devicePlayerMap', () => {
-    it('maps every device to player one', async () => {
-        const engine = new AnthaEngine<AnthaInputBindingsModState>({
-            initState: {},
+    it('lets every device control player one', async () => {
+        const engine = new AnthaEngine<AnthaInputBindingsModState<'fire'>>({
+            initState: {
+                bindingAssignments: {
+                    [InputDeviceType.Gamepad]: {
+                        fire: [
+                            {
+                                inputName: 'button-0',
+                                direction: InputDirection.Positive,
+                            },
+                        ],
+                    },
+                },
+                rawInputs: {
+                    ...createPressedRawInputs({
+                        deviceKey: 0,
+                        milliseconds: 0,
+                    }),
+                    ...createPressedRawInputs({
+                        deviceKey: 7,
+                        milliseconds: 0,
+                    }),
+                },
+            },
             mods: [
-                createAnthaInputBindingsMod(),
+                createAnthaInputBindingsMod<'fire'>(),
             ],
         });
 
         await engine.runSingleTick();
 
         assert.deepEquals(
-            engine.state.devicePlayerMap,
-            mapAllDevicesToPlayer(LocalPlayerPosition.One),
+            {
+                devicePlayerMap: engine.state.devicePlayerMap,
+                playerPositions: Object.keys(engine.state.activeBindings || {}),
+                pressedInputCount: engine.state.activeBindings?.[1]?.fire?.rawInputs.length,
+            },
+            {
+                devicePlayerMap: undefined,
+                playerPositions: [
+                    '1',
+                ],
+                pressedInputCount: 2,
+            },
         );
     });
+});
+
+describe('playerBindingOverrides', () => {
+    it('replaces the shared assignments for only the overridden player', async () => {
+        const engine = new AnthaEngine<AnthaInputBindingsModState<'fire'>>({
+            initState: {
+                bindingAssignments: {
+                    [InputDeviceType.Gamepad]: {
+                        fire: [
+                            {
+                                inputName: 'button-0',
+                                direction: InputDirection.Positive,
+                            },
+                        ],
+                    },
+                },
+                playerBindingOverrides: {
+                    [6]: {
+                        [InputDeviceType.Gamepad]: {
+                            fire: [
+                                {
+                                    inputName: 'button-1',
+                                    direction: InputDirection.Positive,
+                                },
+                            ],
+                        },
+                    },
+                },
+                devicePlayerMap: {
+                    [4]: 5,
+                    [5]: 6,
+                },
+                rawInputs: {
+                    ...createPressedRawInputs({
+                        deviceKey: 4,
+                        milliseconds: 0,
+                    }),
+                    ...createPressedRawInputs({
+                        deviceKey: 5,
+                        milliseconds: 0,
+                    }),
+                },
+            },
+            mods: [
+                createAnthaInputBindingsMod<'fire'>(),
+            ],
+        });
+
+        await engine.runSingleTick();
+
+        assert.deepEquals(
+            {
+                player5: engine.state.activeBindings?.[5]?.fire?.rawInputs.length,
+                player6: engine.state.activeBindings?.[6]?.fire?.rawInputs.length,
+            },
+            {
+                player5: 1,
+                player6: undefined,
+            },
+        );
+    });
+});
+
+describe(getPlayerBindingAssignments.name, () => {
+    const bindingAssignments = {
+        [InputDeviceType.Gamepad]: {
+            fire: [
+                {
+                    inputName: 'button-0',
+                    direction: InputDirection.Positive,
+                },
+            ],
+            jump: [
+                {
+                    inputName: 'button-1',
+                    direction: InputDirection.Positive,
+                },
+            ],
+        },
+    };
+
+    itCases(getPlayerBindingAssignments<'fire' | 'jump'>, [
+        {
+            it: 'returns the shared assignments for a player without overrides',
+            input: {
+                bindingAssignments,
+                playerBindingOverrides: {
+                    [2]: {
+                        [InputDeviceType.Gamepad]: {
+                            fire: [
+                                {
+                                    inputName: 'button-2',
+                                    direction: InputDirection.Positive,
+                                },
+                            ],
+                        },
+                    },
+                },
+                playerPosition: 1,
+            },
+            expect: bindingAssignments,
+        },
+        {
+            it: 'replaces only overridden binding names and adds new device types',
+            input: {
+                bindingAssignments,
+                playerBindingOverrides: {
+                    [2]: {
+                        [InputDeviceType.Gamepad]: {
+                            fire: [
+                                {
+                                    inputName: 'button-2',
+                                    direction: InputDirection.Positive,
+                                },
+                            ],
+                        },
+                        [InputDeviceType.Keyboard]: {
+                            jump: [
+                                {
+                                    inputName: 'Space',
+                                    direction: InputDirection.Positive,
+                                },
+                            ],
+                        },
+                    },
+                },
+                playerPosition: 2,
+            },
+            expect: {
+                [InputDeviceType.Gamepad]: {
+                    fire: [
+                        {
+                            inputName: 'button-2',
+                            direction: InputDirection.Positive,
+                        },
+                    ],
+                    jump: [
+                        {
+                            inputName: 'button-1',
+                            direction: InputDirection.Positive,
+                        },
+                    ],
+                },
+                [InputDeviceType.Keyboard]: {
+                    jump: [
+                        {
+                            inputName: 'Space',
+                            direction: InputDirection.Positive,
+                        },
+                    ],
+                },
+            },
+        },
+    ]);
 });
 
 describe(releasePlayerDevices.name, () => {
     it('removes every device of the released players', () => {
         const state: Partial<Pick<AnthaInputBindingsModState, 'devicePlayerMap'>> = {
             devicePlayerMap: {
-                [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
-                [InputDeviceKey.Mouse]: LocalPlayerPosition.One,
-                [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.Two,
+                [InputDeviceKey.Keyboard]: 1,
+                [InputDeviceKey.Mouse]: 1,
+                [0]: 2,
             },
         };
 
         releasePlayerDevices({
             playerPositions: [
-                LocalPlayerPosition.One,
+                1,
             ],
             state,
         });
 
         assert.deepEquals(state.devicePlayerMap, {
-            [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.Two,
+            [0]: 2,
         });
     });
 
@@ -1097,7 +1287,7 @@ describe(releasePlayerDevices.name, () => {
 
         releasePlayerDevices({
             playerPositions: [
-                LocalPlayerPosition.One,
+                1,
             ],
             state,
         });
@@ -1111,32 +1301,30 @@ describe('multiple devices per player', () => {
         const engine = new AnthaEngine<AnthaInputBindingsModState<'fire'>>({
             initState: {
                 bindingAssignments: {
-                    [LocalPlayerPosition.One]: {
-                        [InputDeviceType.Gamepad]: {
-                            fire: [
-                                {
-                                    inputName: 'button-0',
-                                    direction: InputDirection.Positive,
-                                },
-                            ],
-                        },
+                    [InputDeviceType.Gamepad]: {
+                        fire: [
+                            {
+                                inputName: 'button-0',
+                                direction: InputDirection.Positive,
+                            },
+                        ],
                     },
                 },
                 devicePlayerMap: {
-                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
-                    [GamepadInputDeviceKey.Gamepad2]: LocalPlayerPosition.One,
+                    [0]: 1,
+                    [1]: 1,
                 },
                 rawInputs: {
                     ...createPressedRawInputs({
-                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        deviceKey: 0,
                         milliseconds: 0,
                     }),
                     ...createPressedRawInputs({
-                        deviceKey: GamepadInputDeviceKey.Gamepad2,
+                        deviceKey: 1,
                         milliseconds: 0,
                     }),
                     ...createPressedRawInputs({
-                        deviceKey: GamepadInputDeviceKey.Gamepad3,
+                        deviceKey: 2,
                         milliseconds: 0,
                     }),
                 },
@@ -1149,8 +1337,7 @@ describe('multiple devices per player', () => {
         await engine.runSingleTick();
 
         assert.isLengthExactly(
-            assertWrap.isDefined(engine.state.activeBindings?.[LocalPlayerPosition.One]?.fire)
-                .rawInputs,
+            assertWrap.isDefined(engine.state.activeBindings?.[1]?.fire).rawInputs,
             2,
         );
     });

@@ -1,14 +1,15 @@
 import {getObjectTypedEntries, getObjectTypedKeys, removeDuplicates} from '@augment-vir/common';
 import {css, defineElement, html} from 'element-vir';
-import {type PlayersBindingAssignments} from './player-bindings.js';
+import {type DeviceTypeBindingAssignments, type PlayerBindingOverrides} from './player-bindings.js';
 
 /**
- * An element for debugging all given bindings for all players.
+ * An element for debugging the shared bindings and each player's binding overrides.
  *
  * @category Debug
  */
 export const AnthaBindingAssignmentsDebug = defineElement<{
-    bindingAssignments: PlayersBindingAssignments | undefined;
+    bindingAssignments: DeviceTypeBindingAssignments | undefined;
+    playerBindingOverrides: PlayerBindingOverrides | undefined;
 }>()({
     tagName: 'antha-binding-assignments',
     styles: css`
@@ -25,9 +26,25 @@ export const AnthaBindingAssignmentsDebug = defineElement<{
         }
     `,
     render({inputs}) {
-        return getObjectTypedEntries(inputs.bindingAssignments || {}).map(
+        return [
+            [
+                'All players',
+                inputs.bindingAssignments || {},
+            ] as const,
+            ...getObjectTypedEntries(inputs.playerBindingOverrides || {}).map(
+                ([
+                    playerPosition,
+                    deviceTypeBindingAssignments,
+                ]) => {
+                    return [
+                        `Player ${playerPosition} overrides`,
+                        deviceTypeBindingAssignments,
+                    ] as const;
+                },
+            ),
+        ].map(
             ([
-                playerPosition,
+                heading,
                 deviceTypeBindingAssignments,
             ]) => {
                 const deviceTypeEntries = getObjectTypedEntries(deviceTypeBindingAssignments);
@@ -65,7 +82,7 @@ export const AnthaBindingAssignmentsDebug = defineElement<{
                 });
 
                 return html`
-                    <h3>Player ${playerPosition}</h3>
+                    <h3>${heading}</h3>
                     ${playerBindings}
                 `;
             },

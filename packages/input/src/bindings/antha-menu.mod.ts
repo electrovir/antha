@@ -1,6 +1,5 @@
 import {defineAnthaMod} from '@antha/engine';
 import {KnownInput} from '@antha/gamepad-type';
-import {type LocalPlayerPosition} from '@antha/util';
 import {check} from '@augment-vir/assert';
 import {getObjectTypedEntries, type PartialWithUndefined} from '@augment-vir/common';
 import {type AnyDuration} from 'date-vir';
@@ -315,7 +314,7 @@ export type AnthaMenuModState<MenuKey extends string = string> = Pick<
      * When defined, only players explicitly set to true may use menu navigation. Omit this or set
      * to `undefined` to allow every player to run menu navigation.
      */
-    allowedPlayerMenuNavigation: Partial<Record<LocalPlayerPosition, boolean>> | undefined;
+    allowedPlayerMenuNavigation: Partial<Record<number, boolean>> | undefined;
     /** Omit or set to `undefined` to disable menu nav. */
     menuNavOptions: Required<MenuNavOptions> | undefined;
     /** All active bindings for all players. */
@@ -523,12 +522,14 @@ function updateMenuState<MenuKey extends string>({
     state: Partial<AnthaMenuModState<MenuKey>>;
 }>) {
     const menuTransition = state.activeBindings
-        ? getObjectTypedEntries(state.activeBindings)
+        ? /** `getObjectTypedEntries` would type these numeric-string keys as numbers. */
+          Object.entries(state.activeBindings)
               .map(
                   ([
-                      playerPosition,
+                      playerPositionKey,
                       playerActiveBindings,
                   ]) => {
+                      const playerPosition = Number(playerPositionKey);
                       if (
                           !isPlayerMenuNavigationAllowed({
                               allowedPlayerMenuNavigation: state.allowedPlayerMenuNavigation,
@@ -646,7 +647,7 @@ export function isPlayerMenuNavigationAllowed({
     playerPosition,
 }: Readonly<{
     allowedPlayerMenuNavigation: AnthaMenuModState['allowedPlayerMenuNavigation'];
-    playerPosition: LocalPlayerPosition;
+    playerPosition: number;
 }>) {
     return (
         allowedPlayerMenuNavigation == undefined || !!allowedPlayerMenuNavigation[playerPosition]

@@ -1,16 +1,14 @@
-import {LocalPlayerPosition} from '@antha/util';
 import {assert} from '@augment-vir/assert';
 import {selectFrom} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
-import {GamepadInputDeviceKey, InputDeviceKey, InputDeviceType} from 'input-device-handler';
+import {InputDeviceType} from 'input-device-handler';
 import {checkValidShape} from 'object-shape-tester';
 import {InputDirection} from '../raw-inputs/raw-input.js';
 import {
     actOnBinding,
     filterToAllowedActions,
-    mapAllDevicesToPlayer,
     markBindingActed,
-    playersBindingAssignmentsShape,
+    playerBindingOverridesShape,
     type ActiveBinding,
 } from './player-bindings.js';
 
@@ -19,12 +17,12 @@ const testBindingAssignment = {
     inputName: 'button-Space',
 };
 
-describe('playersBindingAssignmentsShape', () => {
+describe('playerBindingOverridesShape', () => {
     it('accepts valid assignments', () => {
         assert.isTrue(
             checkValidShape(
                 {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         [InputDeviceType.Keyboard]: {
                             jump: [
                                 {
@@ -35,7 +33,7 @@ describe('playersBindingAssignmentsShape', () => {
                         },
                     },
                 },
-                playersBindingAssignmentsShape,
+                playerBindingOverridesShape,
             ),
         );
     });
@@ -44,7 +42,7 @@ describe('playersBindingAssignmentsShape', () => {
         assert.isFalse(
             checkValidShape(
                 {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         [InputDeviceType.Keyboard]: {
                             customAction: [
                                 {
@@ -55,29 +53,8 @@ describe('playersBindingAssignmentsShape', () => {
                         },
                     },
                 },
-                playersBindingAssignmentsShape,
+                playerBindingOverridesShape,
             ),
-        );
-    });
-});
-
-describe(mapAllDevicesToPlayer.name, () => {
-    it('maps the keyboard, the mouse, and every gamepad to the player', () => {
-        const devicePlayerMap = mapAllDevicesToPlayer(LocalPlayerPosition.Two);
-
-        assert.deepEquals(
-            selectFrom(devicePlayerMap, {
-                [InputDeviceKey.Keyboard]: true,
-                [InputDeviceKey.Mouse]: true,
-                [GamepadInputDeviceKey.Gamepad1]: true,
-                [GamepadInputDeviceKey.Gamepad4]: true,
-            }),
-            {
-                [InputDeviceKey.Keyboard]: LocalPlayerPosition.Two,
-                [InputDeviceKey.Mouse]: LocalPlayerPosition.Two,
-                [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.Two,
-                [GamepadInputDeviceKey.Gamepad4]: LocalPlayerPosition.Two,
-            },
         );
     });
 });
@@ -90,19 +67,15 @@ describe(filterToAllowedActions.name, () => {
                     'jump',
                 ],
                 bindingAssignments: {
-                    [LocalPlayerPosition.One]: {
-                        [InputDeviceType.Keyboard]: {
-                            jump: [testBindingAssignment],
-                            unsupportedAction: [testBindingAssignment],
-                        },
+                    [InputDeviceType.Keyboard]: {
+                        jump: [testBindingAssignment],
+                        unsupportedAction: [testBindingAssignment],
                     },
                 },
             }),
             {
-                [LocalPlayerPosition.One]: {
-                    [InputDeviceType.Keyboard]: {
-                        jump: [testBindingAssignment],
-                    },
+                [InputDeviceType.Keyboard]: {
+                    jump: [testBindingAssignment],
                 },
             },
         );

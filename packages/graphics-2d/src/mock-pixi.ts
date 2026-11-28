@@ -15,6 +15,7 @@ export function createMockPixi({
     options: Partial<ApplicationOptions>;
     mocks: Partial<Application>;
 }> = {}) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- the mock deliberately stands in for Application.
     const mock = new MockPixiApp(options) as MockPixiApp & Application;
     if (mocks) {
         Object.assign(mock, mocks);

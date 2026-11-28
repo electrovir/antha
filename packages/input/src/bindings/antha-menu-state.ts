@@ -1,4 +1,3 @@
-import {type LocalPlayerPosition} from '@antha/util';
 import {type ActiveBinding} from './player-bindings.js';
 
 /**
@@ -9,7 +8,8 @@ import {type ActiveBinding} from './player-bindings.js';
 export type AnthaMenuOpener = {
     /** The binding press, including the raw inputs that triggered it. */
     activeBinding: ActiveBinding;
-    playerPosition: LocalPlayerPosition;
+    /** Counts up from `1`. */
+    playerPosition: number;
 };
 
 /**

@@ -22,7 +22,7 @@ import {
     createAxeName,
     InputDeviceHandler,
     InputDeviceKey,
-    isGamepadDeviceKey,
+    InputDeviceType,
     type InputDeviceHandlerOptions,
 } from 'input-device-handler';
 import {AnthaRawInputDebug} from './antha-raw-input-debug.element.js';
@@ -180,7 +180,8 @@ export function readRawInputs(
 ) {
     const currentDevices = state.deviceHandler.readAllDevices();
 
-    const rawInputs: RawInputs = mapObject(currentDevices, (deviceKey: InputDeviceKey, device) => {
+    const rawInputs: RawInputs = mapObject(currentDevices, (deviceKey, device) => {
+        const isGamepad = device.deviceType === InputDeviceType.Gamepad;
         const deviceInputs: Values<RawInputs> = {};
 
         Object.values(device.currentInputs).forEach((currentInput) => {
@@ -210,7 +211,7 @@ export function readRawInputs(
                     : 0,
             };
 
-            const layout = isGamepadDeviceKey(deviceKey)
+            const layout = isGamepad
                 ? findMatchingGamepadLayout({
                       layouts: state.gamepadLayouts || defaultGamepadLayouts,
                       gamepad: {
@@ -220,7 +221,7 @@ export function readRawInputs(
                   })
                 : undefined;
 
-            const model = isGamepadDeviceKey(deviceKey)
+            const model = isGamepad
                 ? findMatchingGamepadModel({
                       gamepad: {
                           deviceName: device.deviceName,
@@ -244,7 +245,7 @@ export function readRawInputs(
                     gamepadBrand: model?.gamepadBrand,
                     inputName: mappedInputName || currentInput.inputName,
                 },
-                deviceKey,
+                deviceKey: device.deviceKey,
                 deviceName: device.deviceName,
                 deviceType: device.deviceType,
                 direction,

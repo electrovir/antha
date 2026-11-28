@@ -1,5 +1,4 @@
 import {AnthaEngine} from '@antha/engine';
-import {LocalPlayerPosition} from '@antha/util';
 import {assert, assertWrap} from '@augment-vir/assert';
 import {awaitedBlockingMap, typedObjectFromEntries} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
@@ -182,15 +181,15 @@ describe(createAnthaMenuMod.name, () => {
 
         await runMenuNav({
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuRight]: allowedBinding,
                 },
-                [LocalPlayerPosition.Two]: {
+                [2]: {
                     [MenuNavBinding.MenuLeft]: deniedBinding,
                 },
             },
             allowedPlayerMenuNavigation: {
-                [LocalPlayerPosition.One]: true,
+                [1]: true,
             },
             navController,
         });
@@ -221,12 +220,12 @@ describe(createAnthaMenuMod.name, () => {
         });
         const {engine} = await runMenuNav({
             activeBindings: {
-                [LocalPlayerPosition.Two]: {
+                [2]: {
                     [MenuNavBinding.MenuEnter]: deniedEnterBinding,
                 },
             },
             allowedPlayerMenuNavigation: {
-                [LocalPlayerPosition.One]: true,
+                [1]: true,
             },
             isInMenu: false,
             navController,
@@ -255,7 +254,7 @@ describe(createAnthaMenuMod.name, () => {
 
         const {engine} = await runMenuNav({
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuRight]: createActiveBinding(),
                 },
             },
@@ -297,7 +296,7 @@ describe(createAnthaMenuMod.name, () => {
 
         engine.state.isInMenu = true;
         engine.state.activeBindings = {
-            [LocalPlayerPosition.One]: {
+            [1]: {
                 [MenuNavBinding.MenuRight]: {
                     holdDuration: {
                         milliseconds: 120,
@@ -315,7 +314,7 @@ describe(createAnthaMenuMod.name, () => {
         await engine.runSingleTick();
 
         const activeBinding = assertWrap.isDefined(
-            engine.state.activeBindings[LocalPlayerPosition.One]?.[MenuNavBinding.MenuRight],
+            engine.state.activeBindings[1]?.[MenuNavBinding.MenuRight],
         );
 
         assert.deepEquals(activeBinding, {
@@ -365,7 +364,7 @@ describe(createAnthaMenuMod.name, () => {
                 isInMenu: true,
                 navController,
                 activeBindings: {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         [MenuNavBinding.MenuRight]: {
                             holdDuration: {
                                 milliseconds: 0,
@@ -398,7 +397,7 @@ describe(createAnthaMenuMod.name, () => {
             isInMenu: false,
             navController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuEnter]: createActiveBinding(),
                 },
             },
@@ -429,7 +428,7 @@ describe(createAnthaMenuMod.name, () => {
             isInMenu: false,
             navController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuEnter]: enterBinding,
                     [MenuNavBinding.MenuExit]: exitBinding,
                 },
@@ -468,7 +467,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     other: createActiveBinding(),
                 },
             },
@@ -482,7 +481,7 @@ describe(createAnthaMenuMod.name, () => {
         const engine = new AnthaEngine<AnthaMenuModState>({
             initState: {
                 activeBindings: {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         [MenuNavBinding.MenuRight]: createActiveBinding({
                             value: 0.79,
                         }),
@@ -506,7 +505,7 @@ describe(createAnthaMenuMod.name, () => {
         const engine = new AnthaEngine<AnthaMenuModState>({
             initState: {
                 activeBindings: {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         [MenuNavBinding.MenuRight]: createActiveBinding({
                             actCount: 1,
                             holdDurationMs: 600,
@@ -536,7 +535,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuRight]: activeBinding,
                 },
             },
@@ -568,7 +567,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuRight]: activeBinding,
                 },
             },
@@ -609,7 +608,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: enterNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuEnter]: enterBinding,
                 },
             },
@@ -617,7 +616,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: exitNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuExit]: exitBinding,
                 },
             },
@@ -662,7 +661,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: enterNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuEnter]: createActiveBinding(),
                     [MenuNavBinding.MenuRight]: createActiveBinding(),
                 },
@@ -671,7 +670,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: exitNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuExit]: createActiveBinding(),
                     [MenuNavBinding.MenuRight]: createActiveBinding(),
                 },
@@ -722,7 +721,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuRight]: createActiveBinding(),
                 },
             },
@@ -742,7 +741,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: nextNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuSectionNext]: createActiveBinding(),
                 },
             },
@@ -750,7 +749,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: previousNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuSectionPrevious]: createActiveBinding(),
                 },
             },
@@ -758,7 +757,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: bothNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuSectionNext]: createActiveBinding(),
                     [MenuNavBinding.MenuSectionPrevious]: createActiveBinding(),
                 },
@@ -791,7 +790,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: upRightNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuUp]: createActiveBinding(),
                     [MenuNavBinding.MenuRight]: createActiveBinding(),
                 },
@@ -800,7 +799,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: downLeftNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuDown]: createActiveBinding(),
                     [MenuNavBinding.MenuLeft]: createActiveBinding(),
                 },
@@ -809,7 +808,7 @@ describe(createAnthaMenuMod.name, () => {
         await runMenuNav({
             navController: opposedNavController,
             activeBindings: {
-                [LocalPlayerPosition.One]: {
+                [1]: {
                     [MenuNavBinding.MenuUp]: createActiveBinding(),
                     [MenuNavBinding.MenuDown]: createActiveBinding(),
                     [MenuNavBinding.MenuLeft]: createActiveBinding(),
@@ -850,7 +849,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             initState: {
                 navController: createRecordingNavController(),
                 activeBindings: {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         [MenuNavBinding.OpenPauseMenu]: createActiveBinding({
                             holdDurationMs: 40,
                         }),
@@ -878,14 +877,11 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
                 activeMenu: engine.state.menuState?.menuHistory.at(-1),
                 isInMenu: engine.state.isInMenu,
                 lastActDuration:
-                    engine.state.activeBindings?.[LocalPlayerPosition.One]?.[
-                        MenuNavBinding.OpenPauseMenu
-                    ]?.lastActDuration,
+                    engine.state.activeBindings?.[1]?.[MenuNavBinding.OpenPauseMenu]
+                        ?.lastActDuration,
                 openedBy: engine.state.menuState?.openedBy,
                 openPauseMenuActCount:
-                    engine.state.activeBindings?.[LocalPlayerPosition.One]?.[
-                        MenuNavBinding.OpenPauseMenu
-                    ]?.actCount,
+                    engine.state.activeBindings?.[1]?.[MenuNavBinding.OpenPauseMenu]?.actCount,
                 rawInputConsumer: engine.state.rawInputConsumer,
             },
             {
@@ -904,7 +900,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
                             milliseconds: 40,
                         },
                     },
-                    playerPosition: LocalPlayerPosition.One,
+                    playerPosition: 1,
                 },
                 openPauseMenuActCount: 1,
                 rawInputConsumer: 'menu',
@@ -919,7 +915,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             openedBy: undefined,
         };
         engine.state.activeBindings = {
-            [LocalPlayerPosition.One]: {
+            [1]: {
                 [MenuNavBinding.MenuExit]: createActiveBinding({
                     holdDurationMs: 40,
                 }),
@@ -932,8 +928,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             {
                 isInMenu: engine.state.isInMenu,
                 menuExitActCount:
-                    engine.state.activeBindings[LocalPlayerPosition.One]?.[MenuNavBinding.MenuExit]
-                        ?.actCount,
+                    engine.state.activeBindings[1]?.[MenuNavBinding.MenuExit]?.actCount,
                 menuState: engine.state.menuState,
                 rawInputConsumer: engine.state.rawInputConsumer,
             },
@@ -957,7 +952,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             openedBy: undefined,
         };
         engine.state.activeBindings = {
-            [LocalPlayerPosition.One]: {
+            [1]: {
                 [MenuNavBinding.MenuExit]: createActiveBinding({
                     holdDurationMs: 40,
                 }),
@@ -1017,7 +1012,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
         );
 
         engine.state.activeBindings = {
-            [LocalPlayerPosition.One]: {},
+            [1]: {},
         };
         await engine.runSingleTick();
 
@@ -1042,14 +1037,14 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             initState: {
                 navController: createRecordingNavController(),
                 activeBindings: {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         [MenuNavBinding.OpenPauseMenu]: createActiveBinding({
                             holdDurationMs: 40,
                         }),
                     },
                 },
                 allowedPlayerMenuNavigation: {
-                    [LocalPlayerPosition.One]: false,
+                    [1]: false,
                 },
                 isInMenu: false,
                 menuState: undefined,
@@ -1071,9 +1066,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             {
                 activeMenu: engine.state.menuState?.menuHistory.at(-1),
                 openPauseMenuActCount:
-                    engine.state.activeBindings?.[LocalPlayerPosition.One]?.[
-                        MenuNavBinding.OpenPauseMenu
-                    ]?.actCount,
+                    engine.state.activeBindings?.[1]?.[MenuNavBinding.OpenPauseMenu]?.actCount,
                 rawInputConsumer: engine.state.rawInputConsumer,
             },
             {
@@ -1108,7 +1101,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             initState: {
                 navController,
                 activeBindings: {
-                    [LocalPlayerPosition.One]: {
+                    [1]: {
                         [MenuNavBinding.MenuExit]: createActiveBinding(),
                     },
                 },
@@ -1138,9 +1131,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             {
                 calls: navController.calls,
                 menuExitActCount:
-                    engine.state.activeBindings?.[LocalPlayerPosition.One]?.[
-                        MenuNavBinding.MenuExit
-                    ]?.actCount,
+                    engine.state.activeBindings?.[1]?.[MenuNavBinding.MenuExit]?.actCount,
                 menuState: engine.state.menuState,
             },
             {
@@ -1171,7 +1162,7 @@ describe(`${createAnthaMenuMod.name} menu state`, () => {
             initState: {
                 navController: createRecordingNavController(),
                 activeBindings: {
-                    [LocalPlayerPosition.One]: typedObjectFromEntries(
+                    [1]: typedObjectFromEntries(
                         heldBindings.map((binding) => {
                             return [
                                 binding,

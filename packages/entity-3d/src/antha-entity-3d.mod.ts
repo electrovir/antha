@@ -132,9 +132,9 @@ export type AnthaEntity3dModOptions = EntitySuiteOptions &
  *
  * @category Pre-Built Mods
  */
-export function createAnthaEntity3dSuite<ExtraState extends AnyObject>(
-    options: Readonly<AnthaEntity3dModOptions> = {},
-) {
+export function createAnthaEntity3dSuite<
+    ExtraState extends Record<PropertyKey, unknown> = AnyObject,
+>(options: Readonly<AnthaEntity3dModOptions> = {}) {
     async function createEntityStore(
         params: Readonly<
             Pick<

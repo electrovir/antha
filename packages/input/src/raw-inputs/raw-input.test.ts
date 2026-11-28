@@ -1,5 +1,5 @@
 import {describe, itCases} from '@augment-vir/test';
-import {InputDeviceKey, InputDeviceType} from 'input-device-handler';
+import {InputDeviceKey, InputDeviceType, type SerializedGamepad} from 'input-device-handler';
 import {calculateInputDirection, InputDirection, mapToSimpleDevicesMap} from './raw-input.js';
 
 describe(calculateInputDirection.name, () => {
@@ -71,6 +71,25 @@ describe(mapToSimpleDevicesMap.name, () => {
                     deviceKey: 'mouse',
                     deviceName: 'keyboard',
                     deviceType: InputDeviceType.Mouse,
+                },
+            },
+        },
+        {
+            it: 'keeps numeric gamepad device keys',
+            input: {
+                4: {
+                    deviceName: 'pad',
+                    deviceType: InputDeviceType.Gamepad,
+                    currentInputs: {},
+                    deviceDetails: {} satisfies Partial<SerializedGamepad> as SerializedGamepad,
+                    deviceKey: 4,
+                },
+            },
+            expect: {
+                4: {
+                    deviceKey: 4,
+                    deviceName: 'pad',
+                    deviceType: InputDeviceType.Gamepad,
                 },
             },
         },

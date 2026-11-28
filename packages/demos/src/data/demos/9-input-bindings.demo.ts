@@ -6,9 +6,8 @@ import {
     createAnthaReadRawInputMod,
     InputDeviceType,
     InputDirection,
-    type PlayersBindingAssignments,
+    type DeviceTypeBindingAssignments,
 } from '@antha/input';
-import {LocalPlayerPosition} from '@antha/util';
 import {createUtcFullDate} from 'date-vir';
 import {type AnthaDemo} from '../demo.js';
 
@@ -33,63 +32,61 @@ export const inputBindingsDemo: AnthaDemo = {
     },
 };
 
-const defaultBindings: Readonly<PlayersBindingAssignments> = {
-    [LocalPlayerPosition.One]: {
-        [InputDeviceType.Keyboard]: {
-            jump: [
-                {
-                    direction: InputDirection.Positive,
-                    inputName: 'button-Space',
-                },
-            ],
-            left: [
-                {
-                    direction: InputDirection.Positive,
-                    inputName: 'button-KeyA',
-                },
-                {
-                    direction: InputDirection.Positive,
-                    inputName: 'button-KeyJ',
-                },
-                {
-                    direction: InputDirection.Positive,
-                    inputName: 'button-ArrowLeft',
-                },
-            ],
-            right: [
-                {
-                    direction: InputDirection.Positive,
-                    inputName: 'button-KeyD',
-                },
-                {
-                    direction: InputDirection.Positive,
-                    inputName: 'button-KeyL',
-                },
-                {
-                    direction: InputDirection.Positive,
-                    inputName: 'button-ArrowRight',
-                },
-            ],
-        },
-        [InputDeviceType.Gamepad]: {
-            jump: [
-                {
-                    direction: InputDirection.Positive,
-                    inputName: KnownInput.FaceAccept,
-                },
-            ],
-            left: [
-                {
-                    direction: InputDirection.Positive,
-                    inputName: KnownInput.DPadLeft,
-                },
-            ],
-            right: [
-                {
-                    direction: InputDirection.Positive,
-                    inputName: KnownInput.DPadRight,
-                },
-            ],
-        },
+const defaultBindings: Readonly<DeviceTypeBindingAssignments> = {
+    [InputDeviceType.Keyboard]: {
+        jump: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-Space',
+            },
+        ],
+        left: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyA',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyJ',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-ArrowLeft',
+            },
+        ],
+        right: [
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyD',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-KeyL',
+            },
+            {
+                direction: InputDirection.Positive,
+                inputName: 'button-ArrowRight',
+            },
+        ],
+    },
+    [InputDeviceType.Gamepad]: {
+        jump: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.FaceAccept,
+            },
+        ],
+        left: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.DPadLeft,
+            },
+        ],
+        right: [
+            {
+                direction: InputDirection.Positive,
+                inputName: KnownInput.DPadRight,
+            },
+        ],
     },
 };

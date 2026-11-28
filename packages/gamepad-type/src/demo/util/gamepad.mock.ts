@@ -1,14 +1,9 @@
-import {
-    DeviceInputType,
-    type GamepadDevice,
-    GamepadInputDeviceKey,
-    InputDeviceType,
-} from 'input-device-handler';
+import {DeviceInputType, type GamepadDevice, InputDeviceType} from 'input-device-handler';
 
 const mockSwitchProGamepad: Readonly<GamepadDevice> = {
     currentInputs: {
         'button-0': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'Pro Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -20,7 +15,7 @@ const mockSwitchProGamepad: Readonly<GamepadDevice> = {
             inputValue: 1,
         },
         'axe-0': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'Pro Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -32,7 +27,7 @@ const mockSwitchProGamepad: Readonly<GamepadDevice> = {
             inputValue: 0,
         },
         'axe-1': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'Pro Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -45,7 +40,7 @@ const mockSwitchProGamepad: Readonly<GamepadDevice> = {
         },
     },
     deviceDetails: {
-        deviceKey: GamepadInputDeviceKey.Gamepad4,
+        deviceKey: 3,
         inputsByName: {
             'axe-0': {
                 inputName: 'axe-0',
@@ -269,7 +264,7 @@ const mockSwitchProGamepad: Readonly<GamepadDevice> = {
         timestamp: 23_640.422582875,
     },
     deviceName: 'Pro Controller Extended Gamepad',
-    deviceKey: GamepadInputDeviceKey.Gamepad4,
+    deviceKey: 3,
     deviceType: InputDeviceType.Gamepad,
 };
 
@@ -277,7 +272,7 @@ const mockSwitchProGamepad: Readonly<GamepadDevice> = {
 const mockXboxWirelessGamepad: Readonly<GamepadDevice> = {
     currentInputs: {
         'button-0': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'Xbox Wireless Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -289,7 +284,7 @@ const mockXboxWirelessGamepad: Readonly<GamepadDevice> = {
             inputValue: 1,
         },
         'axe-0': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'Xbox Wireless Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -301,7 +296,7 @@ const mockXboxWirelessGamepad: Readonly<GamepadDevice> = {
             inputValue: 0,
         },
         'axe-1': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'Xbox Wireless Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -314,7 +309,7 @@ const mockXboxWirelessGamepad: Readonly<GamepadDevice> = {
         },
     },
     deviceDetails: {
-        deviceKey: GamepadInputDeviceKey.Gamepad4,
+        deviceKey: 3,
         inputsByName: {
             'axe-0': {
                 inputName: 'axe-0',
@@ -538,7 +533,7 @@ const mockXboxWirelessGamepad: Readonly<GamepadDevice> = {
         timestamp: 23_640.422582875,
     },
     deviceName: 'Xbox Wireless Controller Extended Gamepad',
-    deviceKey: GamepadInputDeviceKey.Gamepad4,
+    deviceKey: 3,
     deviceType: InputDeviceType.Gamepad,
 };
 
@@ -546,7 +541,7 @@ const mockXboxWirelessGamepad: Readonly<GamepadDevice> = {
 const mockPlayStationDualSenseGamepad: Readonly<GamepadDevice> = {
     currentInputs: {
         'button-0': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'DualSense Wireless Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -558,7 +553,7 @@ const mockPlayStationDualSenseGamepad: Readonly<GamepadDevice> = {
             inputValue: 1,
         },
         'axe-0': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'DualSense Wireless Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -570,7 +565,7 @@ const mockPlayStationDualSenseGamepad: Readonly<GamepadDevice> = {
             inputValue: 0,
         },
         'axe-1': {
-            deviceKey: GamepadInputDeviceKey.Gamepad4,
+            deviceKey: 3,
             deviceName: 'DualSense Wireless Controller Extended Gamepad',
             deviceType: InputDeviceType.Gamepad,
             details: {
@@ -583,7 +578,7 @@ const mockPlayStationDualSenseGamepad: Readonly<GamepadDevice> = {
         },
     },
     deviceDetails: {
-        deviceKey: GamepadInputDeviceKey.Gamepad4,
+        deviceKey: 3,
         inputsByName: {
             'axe-0': {
                 inputName: 'axe-0',
@@ -807,7 +802,7 @@ const mockPlayStationDualSenseGamepad: Readonly<GamepadDevice> = {
         timestamp: 23_640.422582875,
     },
     deviceName: 'DualSense Wireless Controller Extended Gamepad',
-    deviceKey: GamepadInputDeviceKey.Gamepad4,
+    deviceKey: 3,
     deviceType: InputDeviceType.Gamepad,
 };
 

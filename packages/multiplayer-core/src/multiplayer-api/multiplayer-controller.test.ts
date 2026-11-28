@@ -1,12 +1,12 @@
-import {assert} from '@augment-vir/assert';
+import {assert, assertWrap} from '@augment-vir/assert';
 import {type MaybePromise} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {createMultiplayerId} from '../multiplayer-id.js';
 import {createMockRoomHandlerServerApiClient} from '../room-handler-server/mock-room-handler-server-api-client.js';
 import {
     createNewRoom,
+    WebrtcMultiplayerController,
     WebrtcMultiplayerMessageEvent,
-    type WebrtcMultiplayerController,
 } from '../webrtc/webrtc-multiplayer-controller.js';
 import {type MultiplayerClientRooms} from './multiplayer-api.js';
 import {createMultiplayerApiClient, type MultiplayerApiClient} from './multiplayer-client.js';
@@ -517,9 +517,7 @@ describe(MultiplayerRoomController.name, () => {
                 assert.isDefined(actualConnection);
                 const sourceClientId = createMultiplayerId.client();
 
-                (
-                    actualConnection satisfies MultiplayerRoomConnection<TestMessage> as WebrtcMultiplayerController<TestMessage>
-                ).dispatch(
+                assertWrap.instanceOf(actualConnection, WebrtcMultiplayerController).dispatch(
                     new WebrtcMultiplayerMessageEvent(sourceClientId, {
                         value: 'from peer',
                     }),
@@ -595,8 +593,10 @@ describe(MultiplayerRoomController.name, () => {
 
             const secondConnection = controller.currentConnection;
             assert.isDefined(secondConnection);
-            const firstWebrtcConnection =
-                firstConnection satisfies MultiplayerRoomConnection<TestMessage> as WebrtcMultiplayerController<TestMessage>;
+            const firstWebrtcConnection = assertWrap.instanceOf(
+                firstConnection,
+                WebrtcMultiplayerController,
+            );
 
             assert.deepEquals(
                 {
@@ -644,8 +644,10 @@ describe(MultiplayerRoomController.name, () => {
 
             const currentConnection = controller.currentConnection;
             assert.isDefined(currentConnection);
-            const currentWebrtcConnection =
-                currentConnection satisfies MultiplayerRoomConnection<TestMessage> as WebrtcMultiplayerController<TestMessage>;
+            const currentWebrtcConnection = assertWrap.instanceOf(
+                currentConnection,
+                WebrtcMultiplayerController,
+            );
 
             await assert.throws(() => controller.joinOrCreateRoom(candidateRoom), {
                 matchMessage: 'Candidate preparation failed.',
@@ -702,8 +704,10 @@ describe(MultiplayerRoomController.name, () => {
 
             const currentConnection = controller.currentConnection;
             assert.isDefined(currentConnection);
-            const currentWebrtcConnection =
-                currentConnection satisfies MultiplayerRoomConnection<TestMessage> as WebrtcMultiplayerController<TestMessage>;
+            const currentWebrtcConnection = assertWrap.instanceOf(
+                currentConnection,
+                WebrtcMultiplayerController,
+            );
 
             await assert.throws(() => controller.joinOrCreateRoom(rejectedRoom), {
                 matchMessage: 'Room connection rejected',

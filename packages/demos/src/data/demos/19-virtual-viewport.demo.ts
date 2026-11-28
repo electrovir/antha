@@ -73,20 +73,19 @@ const virtualViewportModByConstraint: Record<
 class VirtualViewportBorderEntity extends defineEntity({
     key: 'virtual-viewport-border',
 }) {
+    protected readonly border = new Graphics();
+
     public override createView() {
         return {
-            view: new Graphics(),
+            view: this.border,
         };
     }
 
     public override update() {
-        (this.view as Graphics)
-            .clear()
-            .rect(0, 0, this.pixi.screen.width, this.pixi.screen.height)
-            .stroke({
-                color: '#22c55e',
-                width: 32,
-            });
+        this.border.clear().rect(0, 0, this.pixi.screen.width, this.pixi.screen.height).stroke({
+            color: '#22c55e',
+            width: 32,
+        });
     }
 }
 

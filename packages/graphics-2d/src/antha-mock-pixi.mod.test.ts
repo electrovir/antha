@@ -1,5 +1,5 @@
 import {AnthaEngine} from '@antha/engine';
-import {assert} from '@augment-vir/assert';
+import {assert, assertWrap} from '@augment-vir/assert';
 import {describe, it} from '@augment-vir/test';
 import {type AnthaGraphics2dModState} from './antha-graphics-2d.mod.js';
 import {AnthaMockPixiMod} from './antha-mock-pixi.mod.js';
@@ -47,8 +47,7 @@ describe('AnthaMockPixiMod', () => {
         await engine.runSingleTick();
 
         assert.isDefined(engine.state.pixi);
-        const mockApp: MockPixiApp | undefined = engine.state.pixi.pixiApplication;
-        assert.isDefined(mockApp);
+        const mockApp = assertWrap.instanceOf(engine.state.pixi.pixiApplication, MockPixiApp);
         const canvas = document.createElement('canvas');
 
         document.body.append(canvas);
