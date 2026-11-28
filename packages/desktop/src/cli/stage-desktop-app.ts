@@ -9,6 +9,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {type DesktopConfig} from '../desktop-config.js';
+import {assertValidSteamLogoPosition} from '../steam/steam-logo-position.js';
 import {bundleAppCli, bundleElectronMain} from './bundle-app-scripts.js';
 import {electronMainFileName} from './electron-main-file-name.js';
 
@@ -124,6 +125,10 @@ export async function stageDesktopApp({
         );
     }
 
+    if (config.steam?.logoPosition) {
+        assertValidSteamLogoPosition(config.steam.logoPosition);
+    }
+
     const projectPackageJson = await readPackageJson(projectDirPath);
     const appDirPath = join(stagingDirPath, StagedDirName.App);
     const resourcesDirPath = join(stagingDirPath, StagedDirName.Resources);
@@ -172,6 +177,7 @@ export async function stageDesktopApp({
             : undefined,
         outputFilePath: join(appDirPath, electronMainFileName),
         steamImagePaths,
+        steamLogoPosition: config.steam?.logoPosition ?? undefined,
         webDirPath: stagedWebDirName,
         windowIconPath: linuxIconPath ? stagedWindowIconFileName : undefined,
     });
@@ -179,6 +185,7 @@ export async function stageDesktopApp({
         outputFilePath: join(resourcesDirPath, appCliFileName),
         productName: config.productName,
         steamImagePaths,
+        steamLogoPosition: config.steam?.logoPosition ?? undefined,
     });
     await writeFile(
         join(appDirPath, 'package.json'),

@@ -15,6 +15,7 @@ import {defineShape, parseJsonWithShape, recordShape} from 'object-shape-tester'
 import {type BinaryVdfMap, parseBinaryVdf, toBinaryVdf} from './binary-vdf.js';
 import {type SteamClient} from './steam-client.js';
 import {steamGridFileSuffixes, SteamImage} from './steam-image.js';
+import {type SteamLogoPosition, toSteamLogoPositionFile} from './steam-logo-position.js';
 
 /**
  * Absolute paths of the artwork to give a game in Steam.
@@ -151,16 +152,64 @@ async function readWrittenImages(recordFilePath: string) {
     }
 }
 
+async function readSteamGridFiles({
+    appId,
+    gridDirPath,
+    imagePaths,
+    logoPosition,
+}: Readonly<{
+    appId: number;
+    gridDirPath: string;
+    imagePaths: SteamImagePaths;
+    logoPosition: Readonly<SteamLogoPosition> | undefined;
+}>) {
+    const imageFiles = await Promise.all(
+        getObjectTypedEntries(imagePaths).map(
+            async ([
+                image,
+                sourcePath,
+            ]) => {
+                return sourcePath
+                    ? {
+                          sourceContents: await readFile(sourcePath),
+                          targetPath: getGridImagePath({
+                              appId,
+                              gridDirPath,
+                              image,
+                              sourcePath,
+                          }),
+                      }
+                    : undefined;
+            },
+        ),
+    );
+
+    return {
+        imageFiles: imageFiles.filter(check.isTruthy),
+        logoPositionFile: logoPosition
+            ? {
+                  sourceContents: Buffer.from(toSteamLogoPositionFile(logoPosition)),
+                  targetPath: join(gridDirPath, `${appId}.json`),
+              }
+            : undefined,
+    };
+}
+
 async function writeSteamImages({
     appId,
     gridDirPath,
     imagePaths,
+    logoPosition,
     overwriteExisting,
 }: Readonly<{
     appId: number;
     gridDirPath: string;
     imagePaths: SteamImagePaths;
-    /** When `false`, only artwork that is missing or that Antha wrote earlier is replaced. */
+    logoPosition: Readonly<SteamLogoPosition> | undefined;
+    /**
+     * When `false`, only artwork that is missing or that Antha wrote earlier is replaced. Steam's
+     * "Adjust Logo Position" editor writes the logo position file, so it counts as artwork.
+     */
     overwriteExisting: boolean;
 }>) {
     await mkdir(gridDirPath, {
@@ -169,25 +218,21 @@ async function writeSteamImages({
 
     const recordFilePath = join(gridDirPath, `${appId}_antha-images.json`);
     const writtenImages = await readWrittenImages(recordFilePath);
+    const {imageFiles, logoPositionFile} = await readSteamGridFiles({
+        appId,
+        gridDirPath,
+        imagePaths,
+        logoPosition,
+    });
 
     const writes = await Promise.all(
-        getObjectTypedEntries(imagePaths).map(
-            async ([
-                image,
-                sourcePath,
-            ]) => {
-                if (!sourcePath) {
-                    return undefined;
-                }
-
-                const targetPath = getGridImagePath({
-                    appId,
-                    gridDirPath,
-                    image,
-                    sourcePath,
-                });
+        [
+            ...imageFiles,
+            logoPositionFile,
+        ]
+            .filter(check.isTruthy)
+            .map(async ({sourceContents, targetPath}) => {
                 const fileName = basename(targetPath);
-                const sourceContents = await readFile(sourcePath);
                 const sourceHash = hashContents(sourceContents);
                 const existingHash = existsSync(targetPath)
                     ? hashContents(await readFile(targetPath))
@@ -207,8 +252,7 @@ async function writeSteamImages({
                     sourceHash,
                     targetPath,
                 };
-            },
-        ),
+            }),
     );
     const successfulWrites = writes.filter(check.isTruthy);
 
@@ -229,7 +273,9 @@ async function writeSteamImages({
         );
     }
 
-    return successfulWrites.map((write) => write.targetPath);
+    return successfulWrites
+        .map((write) => write.targetPath)
+        .filter((targetPath) => targetPath !== logoPositionFile?.targetPath);
 }
 
 /**
@@ -246,12 +292,14 @@ export async function addGameToSteam({
     exePath,
     homeDirPath,
     imagePaths,
+    logoPosition,
     steamClient,
 }: Readonly<{
     appName: string;
     exePath: string;
     homeDirPath: string;
     imagePaths: SteamImagePaths;
+    logoPosition?: Readonly<SteamLogoPosition> | undefined;
     steamClient: Readonly<SteamClient>;
 }>) {
     const steamDirPath = await steamClient.findDirPath(homeDirPath);
@@ -289,6 +337,7 @@ export async function addGameToSteam({
             appName,
             exePath,
             imagePaths,
+            logoPosition,
             /** Steam rewrites the shortcut files from memory as it exits. */
             users: reopenSteam ? await readSteamUsers(steamDirPath) : users,
         });
@@ -301,11 +350,13 @@ async function writeSteamShortcuts({
     appName,
     exePath,
     imagePaths,
+    logoPosition,
     users,
 }: Readonly<{
     appName: string;
     exePath: string;
     imagePaths: SteamImagePaths;
+    logoPosition: Readonly<SteamLogoPosition> | undefined;
     users: ReadonlyArray<Awaited<ReturnType<typeof readSteamUsers>>[number]>;
 }>) {
     return await Promise.all(
@@ -322,6 +373,7 @@ async function writeSteamShortcuts({
                 appId,
                 gridDirPath: user.gridDirPath,
                 imagePaths,
+                logoPosition,
                 overwriteExisting: true,
             });
 
@@ -398,11 +450,13 @@ export async function installSteamImages({
     exePath,
     homeDirPath,
     imagePaths,
+    logoPosition,
     steamClient,
 }: Readonly<{
     exePath: string;
     homeDirPath: string;
     imagePaths: SteamImagePaths;
+    logoPosition?: Readonly<SteamLogoPosition> | undefined;
     steamClient: Readonly<Pick<SteamClient, 'findDirPath'>>;
 }>) {
     const steamDirPath = await steamClient.findDirPath(homeDirPath);
@@ -421,6 +475,7 @@ export async function installSteamImages({
                       appId,
                       gridDirPath: user.gridDirPath,
                       imagePaths,
+                      logoPosition,
                       overwriteExisting: false,
                   });
         }),

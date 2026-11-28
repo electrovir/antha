@@ -3,6 +3,7 @@ import {parseArgs} from 'cli-vir';
 import {dirname, resolve} from 'node:path';
 import {type SteamClient} from '../steam/steam-client.js';
 import {type SteamImage} from '../steam/steam-image.js';
+import {type SteamLogoPosition} from '../steam/steam-logo-position.js';
 import {addGameToSteam} from '../steam/steam-shortcut.js';
 
 /**
@@ -22,6 +23,7 @@ export enum AppCliCommand {
 export type AppCliOptions = PartialWithUndefined<{
     /** Relative to the CLI script's directory. */
     steamImagePaths: Partial<Record<SteamImage, string>>;
+    steamLogoPosition: SteamLogoPosition;
 }> & {
     /** The game's name in Steam. */
     productName: string;
@@ -31,7 +33,7 @@ const appCliCommands: Record<
     AppCliCommand,
     (
         params: Readonly<
-            Pick<AppCliOptions, 'productName'> & {
+            Pick<AppCliOptions, 'productName' | 'steamLogoPosition'> & {
                 homeDirPath: string;
                 imagePaths: Partial<Record<SteamImage, string>>;
                 launcherPath: string | undefined;
@@ -46,6 +48,7 @@ const appCliCommands: Record<
         launcherPath,
         productName,
         steamClient,
+        steamLogoPosition,
     }) {
         if (!launcherPath) {
             throw new Error(
@@ -58,6 +61,7 @@ const appCliCommands: Record<
             exePath: launcherPath,
             homeDirPath,
             imagePaths,
+            logoPosition: steamLogoPosition,
             steamClient,
         });
 
@@ -87,6 +91,7 @@ export async function runAppCli({
     launcherPath,
     productName,
     steamImagePaths,
+    steamLogoPosition,
     steamClient,
 }: Readonly<
     AppCliOptions & {
@@ -127,5 +132,6 @@ export async function runAppCli({
         launcherPath,
         productName,
         steamClient,
+        steamLogoPosition,
     });
 }

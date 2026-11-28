@@ -20,5 +20,6 @@ export * from './electron/watch-steam-gamepads.js';
 export * from './steam/binary-vdf.js';
 export * from './steam/steam-client.js';
 export * from './steam/steam-image.js';
+export * from './steam/steam-logo-position.js';
 export * from './steam/steam-shortcut.js';
 export * from './steam/steam-virtual-gamepad.js';

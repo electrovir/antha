@@ -1,6 +1,7 @@
 import {OperatingSystem} from '@augment-vir/node';
 import {defineShape, nullableShape} from 'object-shape-tester';
 import {SteamImage} from './steam/steam-image.js';
+import {steamLogoPositionShape} from './steam/steam-logo-position.js';
 
 /**
  * Re-exported so a game's desktop config needs no `@augment-vir/node` dependency of its own.
@@ -64,6 +65,12 @@ export const desktopConfigShape = defineShape({
             [SteamImage.Logo]: nullableShape(''),
             [SteamImage.Icon]: nullableShape(''),
         },
+        /**
+         * Where Steam draws the logo image over the hero image. Steam pins it to the bottom left
+         * when this is omitted. Players can still move it with Steam's "Adjust Logo Position".
+         * Launching the game never replaces a position they picked, but `add-to-steam` does.
+         */
+        logoPosition: nullableShape(steamLogoPositionShape),
     }),
 });
 

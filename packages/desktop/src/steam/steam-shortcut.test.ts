@@ -9,6 +9,7 @@ import {withScratchDir} from '../test-util/with-scratch-dir.js';
 import {parseBinaryVdf, toBinaryVdf, type BinaryVdfMap} from './binary-vdf.js';
 import {steamClients, type SteamClient} from './steam-client.js';
 import {SteamImage} from './steam-image.js';
+import {SteamLogoPin} from './steam-logo-position.js';
 import {addGameToSteam, generateShortcutAppId, installSteamImages} from './steam-shortcut.js';
 
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
@@ -99,6 +100,12 @@ async function readShortcutsFile(homeDirPath: string) {
     );
 }
 
+const centeredLogoPosition = {
+    pin: SteamLogoPin.CenterCenter,
+    widthPercent: 50,
+    heightPercent: 40,
+};
+
 async function readGridFileNames(homeDirPath: string) {
     return (await readdir(join(homeDirPath, steamUserConfigRelativePath, 'grid'))).toSorted();
 }
@@ -170,6 +177,40 @@ describe(addGameToSteam.name, () => {
                         LastPlayTime: true,
                         FlatpakAppID: '',
                         tags: {},
+                    },
+                },
+            );
+        });
+    });
+    it('writes the logo position in the file Steam reads it from', async () => {
+        await withHomeDir(async (homeDirPath) => {
+            const results = await addGameToSteam({
+                ...gameInput,
+                homeDirPath,
+                logoPosition: centeredLogoPosition,
+            });
+
+            assert.deepEquals(
+                {
+                    imageCount: results.map(({writtenImagePaths}) => writtenImagePaths.length),
+                    logoPositionFile: JSON.parse(
+                        await readFile(
+                            join(homeDirPath, steamUserConfigRelativePath, 'grid', `${appId}.json`),
+                            'utf8',
+                        ),
+                    ),
+                },
+                {
+                    imageCount: [
+                        2,
+                    ],
+                    logoPositionFile: {
+                        nVersion: 1,
+                        logoPosition: {
+                            pinnedPosition: 'CenterCenter',
+                            nWidthPct: 50,
+                            nHeightPct: 40,
+                        },
                     },
                 },
             );
@@ -452,6 +493,65 @@ describe(installSteamImages.name, () => {
                     cover: 'new image',
                     icon: 'custom icon',
                 },
+            );
+        });
+    });
+    it('keeps a logo position the user picked', async () => {
+        await withHomeDir(async (homeDirPath) => {
+            await addGameToSteam({
+                ...gameInput,
+                homeDirPath,
+                logoPosition: centeredLogoPosition,
+            });
+            const logoPositionFilePath = join(
+                homeDirPath,
+                steamUserConfigRelativePath,
+                'grid',
+                `${appId}.json`,
+            );
+            await writeFile(logoPositionFilePath, 'user position');
+
+            await installSteamImages({
+                exePath,
+                homeDirPath,
+                steamClient: gameInput.steamClient,
+                imagePaths: gameInput.imagePaths,
+                logoPosition: {
+                    ...centeredLogoPosition,
+                    pin: SteamLogoPin.UpperLeft,
+                },
+            });
+
+            assert.strictEquals(await readFile(logoPositionFilePath, 'utf8'), 'user position');
+        });
+    });
+    it('replaces a logo position it wrote earlier', async () => {
+        await withHomeDir(async (homeDirPath) => {
+            await addGameToSteam({
+                ...gameInput,
+                homeDirPath,
+                logoPosition: centeredLogoPosition,
+            });
+
+            await installSteamImages({
+                exePath,
+                homeDirPath,
+                steamClient: gameInput.steamClient,
+                imagePaths: gameInput.imagePaths,
+                logoPosition: {
+                    ...centeredLogoPosition,
+                    pin: SteamLogoPin.UpperLeft,
+                },
+            });
+
+            assert.strictEquals(
+                JSON.parse(
+                    await readFile(
+                        join(homeDirPath, steamUserConfigRelativePath, 'grid', `${appId}.json`),
+                        'utf8',
+                    ),
+                ).logoPosition.pinnedPosition,
+                SteamLogoPin.UpperLeft,
             );
         });
     });

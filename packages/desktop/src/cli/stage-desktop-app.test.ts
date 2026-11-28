@@ -6,6 +6,7 @@ import {join, resolve} from 'node:path';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {electronPreloadFileName} from '../electron/electron-preload-file-name.js';
 import {SteamImage} from '../steam/steam-image.js';
+import {SteamLogoPin} from '../steam/steam-logo-position.js';
 import {withScratchDir} from '../test-util/with-scratch-dir.js';
 import {electronMainFileName} from './electron-main-file-name.js';
 import {StagedDirName, stageDesktopApp, stageKoffiNativeModules} from './stage-desktop-app.js';
@@ -37,6 +38,11 @@ describe(stageDesktopApp.name, () => {
                         images: {
                             [SteamImage.Cover]: 'test-files/web/sprites/player.png',
                         },
+                        logoPosition: {
+                            pin: SteamLogoPin.CenterCenter,
+                            widthPercent: 37,
+                            heightPercent: 41,
+                        },
                     },
                     webDir: 'test-files/web',
                 },
@@ -64,6 +70,7 @@ describe(stageDesktopApp.name, () => {
                         'electron',
                     ]),
                     cliImportsOnlyNode: importsOnly(cliScript, []),
+                    cliHasLogoPosition: /"widthPercent": 37,\s*"heightPercent": 41/.test(cliScript),
                     startOptions: JSON.parse(
                         mainScript.match(/\nstartDesktopApp\((\{[\s\S]*?\})\);\n/)?.[1] || 'null',
                     ),
@@ -90,9 +97,15 @@ describe(stageDesktopApp.name, () => {
                     name: 'my-game-deluxe',
                     mainImportsOnlyElectron: true,
                     cliImportsOnlyNode: true,
+                    cliHasLogoPosition: true,
                     startOptions: {
                         steamImagePaths: {
                             [SteamImage.Cover]: join('steam', 'cover.png'),
+                        },
+                        steamLogoPosition: {
+                            pin: SteamLogoPin.CenterCenter,
+                            widthPercent: 37,
+                            heightPercent: 41,
                         },
                         webDirPath: 'web',
                     },
@@ -211,23 +224,6 @@ describe(stageDesktopApp.name, () => {
             );
         });
     });
-    it('rejects a web directory without an index.html', async () => {
-        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
-            await assert.throws(
-                stageDesktopApp({
-                    config: {
-                        productName: 'My Game',
-                        webDir: 'test-files/web/sprites',
-                    },
-                    projectDirPath: packageDirPath,
-                    stagingDirPath,
-                }),
-                {
-                    matchMessage: 'Build the game before packaging it.',
-                },
-            );
-        });
-    });
     it('versions a project without a package.json version as 0.0.0', async () => {
         await withScratchDir('desktop-project-', async (projectDirPath) => {
             await writeFile(join(projectDirPath, 'package.json'), JSON.stringify({}));
@@ -252,6 +248,48 @@ describe(stageDesktopApp.name, () => {
                     '0.0.0',
                 );
             });
+        });
+    });
+    it('rejects a Steam logo position Steam ignores', async () => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
+            await assert.throws(
+                stageDesktopApp({
+                    config: {
+                        productName: 'My Game',
+                        steam: {
+                            images: {},
+                            logoPosition: {
+                                pin: SteamLogoPin.CenterCenter,
+                                widthPercent: 50,
+                                heightPercent: 0,
+                            },
+                        },
+                        webDir: 'test-files/web',
+                    },
+                    projectDirPath: packageDirPath,
+                    stagingDirPath,
+                }),
+                {
+                    matchMessage: 'got 0',
+                },
+            );
+        });
+    });
+    it('rejects a web directory without an index.html', async () => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
+            await assert.throws(
+                stageDesktopApp({
+                    config: {
+                        productName: 'My Game',
+                        webDir: 'test-files/web/sprites',
+                    },
+                    projectDirPath: packageDirPath,
+                    stagingDirPath,
+                }),
+                {
+                    matchMessage: 'Build the game before packaging it.',
+                },
+            );
         });
     });
 });

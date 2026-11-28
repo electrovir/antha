@@ -225,6 +225,7 @@ export function startDesktopApp(
             imagePaths: mapObjectValues(options.steamImagePaths, (image, imagePath) => {
                 return resolve(process.resourcesPath, imagePath);
             }),
+            logoPosition: options.steamLogoPosition,
         }).catch((error: unknown) => {
             /** Missing artwork must never stop the game from starting. */
             appLog.write({

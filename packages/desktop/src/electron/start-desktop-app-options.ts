@@ -1,5 +1,6 @@
 import {type PartialWithUndefined} from '@augment-vir/common';
 import {type SteamImage} from '../steam/steam-image.js';
+import {type SteamLogoPosition} from '../steam/steam-logo-position.js';
 
 /**
  * Options for `startDesktopApp`, serialized into the bundled Electron main script.
@@ -14,6 +15,7 @@ export type StartDesktopAppOptions = PartialWithUndefined<{
     dockIconPath: string;
     /** Relative to the packaged app's resources directory. */
     steamImagePaths: Partial<Record<SteamImage, string>>;
+    steamLogoPosition: SteamLogoPosition;
 }> & {
     /** Relative to the Electron app's own directory. */
     webDirPath: string;

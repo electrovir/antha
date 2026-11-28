@@ -151,7 +151,7 @@ export default {
     ./my-game add-to-steam
     ```
 
-    This adds the game to every Steam account on the Deck, with the artwork from `steam.images`. Steam rewrites its list of non-Steam games when it exits, so if Steam is running, the command closes it first and starts it again afterwards. In Gaming Mode, that briefly restarts the Gaming Mode screen. Running the command again only replaces the artwork. Adding the launcher through Steam's "Add a Non-Steam Game" works too.
+    This adds the game to every Steam account on the Deck, with the artwork from `steam.images`. Steam rewrites its list of non-Steam games when it exits, so if Steam is running, the command closes it first and starts it again afterwards. In Gaming Mode, that briefly restarts the Gaming Mode screen. Running the command again only replaces the artwork. Adding the launcher through Steam's "Add a Non-Steam Game" works too. Steam pins the logo to the bottom left of the hero unless the config sets `steam.logoPosition`, such as `{pin: SteamLogoPin.CenterCenter, widthPercent: 50, heightPercent: 50}`. Steam only picks up a new position when it restarts.
 
 3. Launch it from Gaming Mode.
 
