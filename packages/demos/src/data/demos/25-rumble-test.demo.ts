@@ -1,6 +1,6 @@
 import {extractErrorMessage, wait} from '@augment-vir/common';
 import {colorCss} from '@electrovir/color';
-import {createUtcFullDate} from 'date-vir';
+import {type AnyDuration, convertDuration, createUtcFullDate} from 'date-vir';
 import {css, defineElement, html, listen} from 'element-vir';
 import {themeDefaultKey} from 'theme-vir';
 import {viraThemeDarkOverride} from 'vira';
@@ -8,39 +8,37 @@ import {type AnthaDemo} from '../demo.js';
 
 const darkColors = viraThemeDarkOverride.asTheme.colors;
 
+const rumbleDuration = {
+    seconds: 5,
+} as const satisfies AnyDuration;
+
 const rumbleTests: ReadonlyArray<
     Readonly<{
-        label: string;
+        motors: string;
         strongMagnitude: number;
         weakMagnitude: number;
-        duration: {milliseconds: number};
     }>
 > = [
     {
-        label: 'Both motors, 5s',
+        motors: 'Both motors',
         strongMagnitude: 1,
         weakMagnitude: 1,
-        duration: {
-            milliseconds: 5000,
-        },
     },
     {
-        label: 'Strong motor, 5s',
+        motors: 'Strong motor',
         strongMagnitude: 1,
         weakMagnitude: 0,
-        duration: {
-            milliseconds: 5000,
-        },
     },
     {
-        label: 'Weak motor, 5s',
+        motors: 'Weak motor',
         strongMagnitude: 0,
         weakMagnitude: 1,
-        duration: {
-            milliseconds: 5000,
-        },
     },
 ];
+
+const rumbleTestLabels = rumbleTests.map((test) => {
+    return `${test.motors}, ${rumbleDuration.seconds}s`;
+});
 
 const pauseDuration = {
     milliseconds: 500,
@@ -59,13 +57,13 @@ async function playTest(test: (typeof rumbleTests)[number]) {
     if (!actuator) {
         throw new Error('No gamepad with rumble found. Press a button on the controller first.');
     }
-    await actuator
-        .playEffect('dual-rumble', {
-            duration: test.duration.milliseconds,
-            strongMagnitude: test.strongMagnitude,
-            weakMagnitude: test.weakMagnitude,
-        })
-        .catch(() => undefined);
+    await actuator.playEffect('dual-rumble', {
+        duration: convertDuration(rumbleDuration, {
+            milliseconds: true,
+        }).milliseconds,
+        strongMagnitude: test.strongMagnitude,
+        weakMagnitude: test.weakMagnitude,
+    });
 }
 
 const DemoRumbleTest = defineElement()({
@@ -188,7 +186,9 @@ const DemoRumbleTest = defineElement()({
             phaseDuration: 1,
             now: 0,
             isRemoved: false,
-            timer: undefined as ReturnType<typeof setInterval> | undefined,
+            timer: undefined satisfies ReturnType<typeof setInterval> | undefined as
+                | ReturnType<typeof setInterval>
+                | undefined,
         };
     },
     init({state, updateState}) {
@@ -209,16 +209,16 @@ const DemoRumbleTest = defineElement()({
         });
     },
     render({state, updateState}) {
-        function startPhase(
-            phase: RunPhase,
-            activeIndex: number,
-            duration: {milliseconds: number},
-        ) {
+        function startPhase(phase: RunPhase, activeIndex: number, duration: Readonly<AnyDuration>) {
+            const phaseDuration = convertDuration(duration, {
+                milliseconds: true,
+            }).milliseconds;
+
             updateState({
                 phase,
                 activeIndex,
-                phaseEndTime: Date.now() + duration.milliseconds,
-                phaseDuration: duration.milliseconds,
+                phaseEndTime: Date.now() + phaseDuration,
+                phaseDuration,
                 now: Date.now(),
             });
         }
@@ -239,7 +239,7 @@ const DemoRumbleTest = defineElement()({
                         return;
                     }
 
-                    startPhase(RunPhase.Rumbling, index, test.duration);
+                    startPhase(RunPhase.Rumbling, index, rumbleDuration);
                     await playTest(test);
 
                     if (order < indexes.length - 1) {
@@ -263,7 +263,7 @@ const DemoRumbleTest = defineElement()({
 
         const secondsLeft = Math.max(0, (state.phaseEndTime - state.now) / 1000);
         const progress = Math.min(1, secondsLeft / (state.phaseDuration / 1000));
-        const activeTest = rumbleTests[state.activeIndex];
+        const activeTestLabel = rumbleTestLabels[state.activeIndex];
         const isBusy = state.phase !== RunPhase.Idle;
         const phaseText = {
             [RunPhase.Idle]: 'Not running',
@@ -274,9 +274,9 @@ const DemoRumbleTest = defineElement()({
         return html`
             <div class="banner ${state.phase}">
                 <div class="phase">${phaseText[state.phase]}</div>
-                ${activeTest && isBusy
+                ${activeTestLabel && isBusy
                     ? html`
-                          <div class="test-name">${activeTest.label}</div>
+                          <div class="test-name">${activeTestLabel}</div>
                           <div class="countdown">${secondsLeft.toFixed(1)}s</div>
                           <div class="bar">
                               <div
@@ -291,7 +291,7 @@ const DemoRumbleTest = defineElement()({
                       `}
             </div>
             <div class="rows">
-                ${rumbleTests.map((test, index) => {
+                ${rumbleTestLabels.map((label, index) => {
                     return html`
                         <button
                             class=${index === state.activeIndex && isBusy ? 'active' : ''}
@@ -306,7 +306,7 @@ const DemoRumbleTest = defineElement()({
                             })}
                         >
                             <span class="number">${index + 1}</span>
-                            <span>${test.label}</span>
+                            <span>${label}</span>
                         </button>
                     `;
                 })}
@@ -317,7 +317,7 @@ const DemoRumbleTest = defineElement()({
                         if (isBusy) {
                             return;
                         }
-                        await runTests(rumbleTests.map((test, index) => index));
+                        await runTests([...rumbleTests.keys()]);
                     })}
                 >
                     Run all
