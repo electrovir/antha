@@ -117,7 +117,7 @@ The primary exports of this package are the following:
 
 Every gamepad input in `KnownInput` has [Vira](https://www.npmjs.com/package/vira) icons for each supported gamepad, so you can show players the button they actually need to press. (This makes `element-vir` and `vira` peer dependencies.) The icons come from [Kenney Input Prompts](https://kenney.nl/assets/input-prompts) (CC0), restyled to stay readable on any background.
 
--   `getGamepadInputIcons`: given the gamepad model and brand from `findMatchingGamepadModel`, returns the icons for an input. Unknown models fall back to their brand's newest model, and unknown brands fall back to Xbox icons.
+-   `getGamepadInputIcons`: given the gamepad model and brand from `findMatchingGamepadModel`, returns the icons for an input. Unknown models fall back to their brand's newest model, and unknown brands fall back to Xbox icons. Steam gamepads with plain black and white face buttons (Steam Deck, Steam Frame) get the colored Xbox face button icons unless `usePlainSteamFaceIcons` is set.
 -   `getGamepadStickIcon`: same as `getGamepadInputIcons` but returns the single icon for one `InputDirection` of a stick axis, like left stick up.
 -   `gamepadIconSetInputIcons`: every icon for each `GamepadIconSet` (Xbox, PlayStation, Nintendo Switch, Steam Deck, etc.), if you want to pick the icon set yourself.
 -   `keyboardInputIcons` and `mouseInputIcons`: icons for the keyboard and mouse input names that `input-device-handler` creates.

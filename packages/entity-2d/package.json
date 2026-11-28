@@ -1,6 +1,6 @@
 {
     "name": "@antha/entity-2d",
-    "version": "0.31.0",
+    "version": "0.32.0",
     "description": "An Antha mod for handling 2D entities.",
     "keywords": [
         "vir",
@@ -41,11 +41,11 @@
         "date-vir": "^9.4.1"
     },
     "devDependencies": {
-        "@antha/asset": "^0.31.0",
-        "@antha/engine": "^0.31.0",
-        "@antha/entity-core": "^0.31.0",
-        "@antha/graphics-2d": "^0.31.0",
-        "@antha/web-test-runner-plugin-pixi": "^0.31.0",
+        "@antha/asset": "^0.32.0",
+        "@antha/engine": "^0.32.0",
+        "@antha/entity-core": "^0.32.0",
+        "@antha/graphics-2d": "^0.32.0",
+        "@antha/web-test-runner-plugin-pixi": "^0.32.0",
         "@augment-vir/test": "^32.7.0",
         "@web/dev-server-esbuild": "^2.0.0",
         "@web/test-runner": "^1.0.0",
@@ -57,10 +57,10 @@
         "typedoc": "^0.28.20"
     },
     "peerDependencies": {
-        "@antha/asset": "^0.31.0",
-        "@antha/engine": "^0.31.0",
-        "@antha/entity-core": "^0.31.0",
-        "@antha/graphics-2d": "^0.31.0",
+        "@antha/asset": "^0.32.0",
+        "@antha/engine": "^0.32.0",
+        "@antha/entity-core": "^0.32.0",
+        "@antha/graphics-2d": "^0.32.0",
         "element-vir": "^27",
         "object-shape-tester": "^6",
         "pixi.js": "^8"

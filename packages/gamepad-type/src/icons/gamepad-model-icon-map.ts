@@ -1,4 +1,5 @@
 import {check} from '@augment-vir/assert';
+import {type PartialWithUndefined} from '@augment-vir/common';
 import {type ViraIconSvg} from 'vira';
 import {PredefinedGamepadBrand, PredefinedGamepadModel} from '../gamepad-model.js';
 import {type InputDirection} from '../input-direction.js';
@@ -116,6 +117,18 @@ export const gamepadModelIcons: Readonly<
     },
 };
 
+const plainFaceSteamIconSets: ReadonlyArray<GamepadIconSet> = [
+    GamepadIconSet.SteamDeck,
+    GamepadIconSet.SteamFrame,
+];
+
+const faceInputs: ReadonlyArray<KnownInput> = [
+    KnownInput.FaceAccept,
+    KnownInput.FaceCancel,
+    KnownInput.FaceAlt1,
+    KnownInput.FaceAlt2,
+];
+
 function getIconModel({
     gamepadModel,
     gamepadBrand,
@@ -142,19 +155,35 @@ export function getGamepadInputIcons({
     gamepadModel,
     gamepadBrand,
     input,
-}: Readonly<{
-    gamepadModel: string | undefined;
-    gamepadBrand: string | undefined;
-    input: KnownInput;
-}>) {
+    usePlainSteamFaceIcons,
+}: Readonly<
+    {
+        gamepadModel: string | undefined;
+        gamepadBrand: string | undefined;
+        input: KnownInput;
+    } & PartialWithUndefined<{
+        /**
+         * Show the face buttons of Steam gamepads that have plain black and white ones (like the
+         * Steam Deck) with those plain icons. Without this, they get the colored Xbox icons, which
+         * match because Steam gamepads share the Xbox face button layout.
+         */
+        usePlainSteamFaceIcons: boolean;
+    }>
+>) {
     const model = getIconModel({
         gamepadModel,
         gamepadBrand,
     });
+    const iconSet =
+        !usePlainSteamFaceIcons &&
+        plainFaceSteamIconSets.includes(gamepadModelIcons[model].iconSet) &&
+        faceInputs.includes(input)
+            ? GamepadIconSet.Xbox
+            : gamepadModelIcons[model].iconSet;
 
     return (
         gamepadModelIcons[model].inputIcons?.[input] ||
-        gamepadIconSetInputIcons[gamepadModelIcons[model].iconSet][input] ||
+        gamepadIconSetInputIcons[iconSet][input] ||
         []
     );
 }

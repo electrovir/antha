@@ -2,7 +2,13 @@ import {describe, itCases} from '@augment-vir/test';
 import {PredefinedGamepadBrand, PredefinedGamepadModel} from '../gamepad-model.js';
 import {InputDirection} from '../input-direction.js';
 import {KnownInput} from '../known-input.js';
-import {StickLUpIcon, StickLVerticalIcon} from './common-icons.js';
+import {
+    ButtonAIcon,
+    ButtonViewIcon,
+    StickLUpIcon,
+    StickLVerticalIcon,
+    XboxButtonAIcon,
+} from './common-icons.js';
 import {getGamepadInputIcons, getGamepadStickIcon} from './gamepad-model-icon-map.js';
 import {
     Playstation4ButtonShareIcon,
@@ -55,6 +61,40 @@ describe(getGamepadInputIcons.name, () => {
             },
             expect: [
                 XboxButtonViewIcon,
+            ],
+        },
+        {
+            it: 'uses colored Xbox face icons for a Steam Deck by default',
+            input: {
+                gamepadModel: PredefinedGamepadModel.SteamDeck,
+                gamepadBrand: undefined,
+                input: KnownInput.FaceAccept,
+            },
+            expect: [
+                XboxButtonAIcon,
+            ],
+        },
+        {
+            it: 'keeps Steam Deck icons for buttons other than the face buttons',
+            input: {
+                gamepadModel: PredefinedGamepadModel.SteamDeck,
+                gamepadBrand: undefined,
+                input: KnownInput.Select,
+            },
+            expect: [
+                ButtonViewIcon,
+            ],
+        },
+        {
+            it: 'uses plain Steam Deck face icons when asked',
+            input: {
+                gamepadModel: PredefinedGamepadModel.SteamDeck,
+                gamepadBrand: undefined,
+                input: KnownInput.FaceAccept,
+                usePlainSteamFaceIcons: true,
+            },
+            expect: [
+                ButtonAIcon,
             ],
         },
     ]);
