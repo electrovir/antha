@@ -58,7 +58,7 @@ npx antha-desktop build ./desktop.config.ts
 
 This packages the game for every platform this machine can build, then lists where each one went: Linux app folders in `<name>-linux-x64.tar.gz` (for the Steam Deck) and `<name>-linux-arm64.tar.gz`, an Apple Silicon `.app` in `<name>-mac.zip`, and Windows app folders in `<name>-windows-x64.zip` and `<name>-windows-arm64.zip`. Only a Mac can build the Mac app, and Windows can't build the Linux app. Add `--platform linux`, `--platform mac`, or `--platform windows` to package for just that one. The Mac app is signed without a certificate, so macOS blocks a downloaded copy until the player allows it in System Settings → Privacy & Security → Open Anyway.
 
-The app version comes from the `package.json` in the directory the CLI runs from.
+The app version comes from the `package.json` in the directory the CLI runs from, and is `0.0.0` when that has no version.
 
 ## Release builds
 

@@ -1,7 +1,7 @@
 import {assert} from '@augment-vir/assert';
 import {OperatingSystem} from '@augment-vir/node';
 import {describe, it} from '@augment-vir/test';
-import {readdir, readFile} from 'node:fs/promises';
+import {readdir, readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {electronPreloadFileName} from '../electron/electron-preload-file-name.js';
@@ -226,6 +226,32 @@ describe(stageDesktopApp.name, () => {
                     matchMessage: 'Build the game before packaging it.',
                 },
             );
+        });
+    });
+    it('versions a project without a package.json version as 0.0.0', async () => {
+        await withScratchDir('desktop-project-', async (projectDirPath) => {
+            await writeFile(join(projectDirPath, 'package.json'), JSON.stringify({}));
+
+            await withScratchDir('desktop-stage-', async (stagingDirPath) => {
+                await stageDesktopApp({
+                    config: {
+                        productName: 'My Game',
+                        webDir: join(packageDirPath, 'test-files', 'web'),
+                    },
+                    projectDirPath,
+                    stagingDirPath,
+                });
+
+                assert.strictEquals(
+                    JSON.parse(
+                        await readFile(
+                            join(stagingDirPath, StagedDirName.App, 'package.json'),
+                            'utf8',
+                        ),
+                    ).version,
+                    '0.0.0',
+                );
+            });
         });
     });
 });

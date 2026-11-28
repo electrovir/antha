@@ -184,10 +184,8 @@ export async function stageDesktopApp({
         join(appDirPath, 'package.json'),
         JSON.stringify({
             name: toExecutableName(config.productName),
-            version: assertWrap.isTruthy(
-                projectPackageJson.version,
-                `The package.json in '${projectDirPath}' needs a version.`,
-            ),
+            /** Electron-builder throws `Invalid version` on a missing or non-semver version. */
+            version: projectPackageJson.version || '0.0.0',
             main: electronMainFileName,
         }),
     );
