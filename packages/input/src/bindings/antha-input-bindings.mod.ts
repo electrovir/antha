@@ -1,13 +1,14 @@
 import {defineAnthaMod, type EngineTime} from '@antha/engine';
 import {LocalPlayerPosition} from '@antha/util';
+import {assertWrap} from '@augment-vir/assert';
 import {
     filterObject,
     getEnumValues,
     getObjectTypedEntries,
-    getObjectTypedKeys,
     getObjectTypedValues,
     mapObjectValuesSync,
     type EmptyFunction,
+    type PartialWithUndefined,
     type SelectFrom,
 } from '@augment-vir/common';
 import {html} from 'element-vir';
@@ -50,7 +51,6 @@ export type AnthaInputBindingsModOptions<BindingNames extends string = string> =
             debugActiveBindings: true;
             bindingAssignments: true;
             devicePlayerMap: true;
-            claimPlayerOnPress: true;
         }
     >
 >;
@@ -70,18 +70,10 @@ export type AnthaInputBindingsModState<BindingNames extends string = string> = P
     bindingAssignments: PlayersBindingAssignments<BindingNames>;
     /**
      * Which player each device controls. A player's bindings for a device type only read the
-     * devices mapped to that player. When unset and `claimPlayerOnPress` is off, every device maps
-     * to `LocalPlayerPosition.One`.
+     * devices mapped to that player. When unset, every device maps to `LocalPlayerPosition.One`.
+     * See `claimPlayerDevices` and `releasePlayerDevices` for players that join and leave.
      */
     devicePlayerMap: DevicePlayerMap | undefined;
-    /**
-     * When `true`, a device that isn't in `devicePlayerMap` joins as the lowest free player
-     * position the first time one of its inputs is pressed. That press triggers none of the
-     * player's bindings until it's released. A keyboard press brings the mouse along to the same
-     * player. The mouse never claims a player on its own. A device that disconnects is removed from
-     * `devicePlayerMap`. See `releasePlayerDevices` for players that leave.
-     */
-    claimPlayerOnPress: boolean;
     /** All active bindings for all players. */
     activeBindings: PlayersActiveBindings<BindingNames>;
     debugBindingAssignments: boolean;
@@ -123,24 +115,7 @@ export function createAnthaInputBindingsMod<const BindingNames extends string = 
                 state.inputDisableEndsAt = undefined;
             }
 
-            if (state.claimPlayerOnPress) {
-                const claimedDevicePlayerMap = claimPressedDevices({
-                    currentInputDevices: state.currentInputDevices,
-                    devicePlayerMap: state.devicePlayerMap || {},
-                    rawInputs: state.rawInputs,
-                });
-                const claimedDeviceKeys = getObjectTypedKeys(claimedDevicePlayerMap).filter(
-                    (deviceKey) => !state.devicePlayerMap?.[deviceKey],
-                );
-
-                if (state.rawInputs && claimedDeviceKeys.length) {
-                    state.rawInputs = consumeClaimingPresses({
-                        claimedDeviceKeys,
-                        rawInputs: state.rawInputs,
-                    });
-                }
-                state.devicePlayerMap = claimedDevicePlayerMap;
-            } else if (!state.devicePlayerMap) {
+            if (!state.devicePlayerMap) {
                 state.devicePlayerMap = mapAllDevicesToPlayer(LocalPlayerPosition.One);
             }
 
@@ -206,8 +181,8 @@ export function createAnthaInputBindingsMod<const BindingNames extends string = 
 
 /**
  * Removes the given players' devices from `devicePlayerMap`, so those players stop reading input
- * and, with `claimPlayerOnPress`, each device's next press claims the lowest free player position
- * again. Call it when a local player drops out.
+ * and {@link claimPlayerDevices} can claim the devices again. Call it when a local player drops
+ * out.
  *
  * @category Main
  */
@@ -226,10 +201,24 @@ export function releasePlayerDevices({
     );
 }
 
-/** The mouse can't claim a player by itself. It follows the keyboard instead. */
-const claimingDeviceKeys = getEnumValues(InputDeviceKey).filter((deviceKey) => {
-    return deviceKey !== InputDeviceKey.Mouse;
-});
+/**
+ * Connected devices that no player controls, which {@link claimPlayerDevices} can claim. The mouse
+ * is never included because it follows the keyboard.
+ *
+ * @category Main
+ */
+export function getUnclaimedDevices({
+    currentInputDevices,
+    devicePlayerMap,
+}: Readonly<
+    PartialWithUndefined<
+        Pick<AnthaInputBindingsModState, 'currentInputDevices' | 'devicePlayerMap'>
+    >
+>) {
+    return getObjectTypedValues(currentInputDevices || {}).filter((device) => {
+        return device.deviceKey !== InputDeviceKey.Mouse && !devicePlayerMap?.[device.deviceKey];
+    });
+}
 
 function isFreshPress(rawInput: Readonly<RawInput>) {
     return (
@@ -246,75 +235,97 @@ function isFreshPress(rawInput: Readonly<RawInput>) {
  */
 const playerClaimInputConsumer = 'antha-player-claim';
 
-function consumeClaimingPresses({
-    claimedDeviceKeys,
-    rawInputs,
-}: Readonly<{
-    claimedDeviceKeys: ReadonlyArray<InputDeviceKey>;
-    rawInputs: Readonly<RawInputs>;
-}>) {
-    return mapObjectValuesSync(rawInputs, (deviceKey, deviceInputs) => {
-        if (!claimedDeviceKeys.includes(deviceKey)) {
-            return deviceInputs;
-        }
-
-        return mapObjectValuesSync(deviceInputs, (inputName, rawInput) => {
-            return isFreshPress(rawInput)
-                ? {
-                      ...rawInput,
-                      consumedBy: playerClaimInputConsumer,
-                      isIgnoredByConsumer: true,
-                  }
-                : rawInput;
-        });
-    });
-}
-
 /**
- * Only a press that starts this frame counts, so the press that drops a player out doesn't claim a
- * player again while it's still held.
+ * Gives each unclaimed device (see {@link getUnclaimedDevices}) that just pressed one of its device
+ * type's `joinInputs` the lowest free player position in `devicePlayerMap`. A keyboard brings the
+ * mouse along. Only a press that starts this frame counts, and it triggers none of the new player's
+ * bindings until it's released. Devices that disconnected are first removed from `devicePlayerMap`,
+ * freeing their player positions. Call it every frame, after {@link createAnthaInputBindingsMod}'s
+ * mod, while players may join. Start that mod with `devicePlayerMap` set to `{}`: when it is unset,
+ * the mod maps every device to `LocalPlayerPosition.One`, which leaves none to claim.
+ *
+ * Returns the player positions that were claimed.
+ *
+ * @category Main
  */
-function claimPressedDevices({
-    currentInputDevices,
-    devicePlayerMap,
-    rawInputs,
+export function claimPlayerDevices({
+    joinInputs,
+    state,
 }: Readonly<{
-    currentInputDevices: Readonly<AnthaInputBindingsModState['currentInputDevices']> | undefined;
-    devicePlayerMap: Readonly<DevicePlayerMap>;
-    rawInputs: Readonly<RawInputs> | undefined;
+    joinInputs: Readonly<Partial<Record<InputDeviceType, ReadonlyArray<BindingAssignment>>>>;
+    state: Partial<
+        Pick<AnthaInputBindingsModState, 'currentInputDevices' | 'devicePlayerMap' | 'rawInputs'>
+    >;
 }>) {
-    const connectedDevicePlayerMap: DevicePlayerMap = currentInputDevices
-        ? filterObject(devicePlayerMap, (deviceKey) => !!currentInputDevices[deviceKey])
-        : devicePlayerMap;
+    const currentInputDevices = state.currentInputDevices;
+    const rawInputs = state.rawInputs;
+    const assignedDevicePlayerMap: DevicePlayerMap = state.devicePlayerMap || {};
+    const connectedDevicePlayerMap = currentInputDevices
+        ? filterObject(assignedDevicePlayerMap, (deviceKey) => !!currentInputDevices[deviceKey])
+        : assignedDevicePlayerMap;
 
-    return claimingDeviceKeys
-        .filter((deviceKey) => {
-            return (
-                !connectedDevicePlayerMap[deviceKey] &&
-                getObjectTypedValues(rawInputs?.[deviceKey] || {}).some(isFreshPress)
-            );
+    const joiningDeviceKeys = getUnclaimedDevices({
+        currentInputDevices,
+        devicePlayerMap: connectedDevicePlayerMap,
+    })
+        .filter((device) => {
+            return (joinInputs[device.deviceType] || []).some((joinInput) => {
+                const rawInput = rawInputs?.[device.deviceKey]?.[joinInput.inputName];
+
+                return filterRawInput(rawInput, joinInput) && isFreshPress(rawInput);
+            });
         })
-        .reduce<DevicePlayerMap>((claimedDevicePlayerMap, deviceKey) => {
-            const takenPositions = getObjectTypedValues(claimedDevicePlayerMap);
+        .map((device) => device.deviceKey);
+
+    const claimedDevicePlayerMap = joiningDeviceKeys.reduce<DevicePlayerMap>(
+        (devicePlayerMap, deviceKey) => {
+            const takenPositions = getObjectTypedValues(devicePlayerMap);
             const freePosition = getEnumValues(LocalPlayerPosition).find((playerPosition) => {
                 return !takenPositions.includes(playerPosition);
             });
 
             if (!freePosition) {
-                return claimedDevicePlayerMap;
+                return devicePlayerMap;
             }
 
             return {
-                ...claimedDevicePlayerMap,
+                ...devicePlayerMap,
                 [deviceKey]: freePosition,
-                ...(deviceKey === InputDeviceKey.Keyboard &&
-                !claimedDevicePlayerMap[InputDeviceKey.Mouse]
+                ...(deviceKey === InputDeviceKey.Keyboard
                     ? {
                           [InputDeviceKey.Mouse]: freePosition,
                       }
                     : {}),
             };
-        }, connectedDevicePlayerMap);
+        },
+        connectedDevicePlayerMap,
+    );
+    const claimedDeviceKeys = joiningDeviceKeys.filter(
+        (deviceKey) => !!claimedDevicePlayerMap[deviceKey],
+    );
+
+    if (rawInputs && claimedDeviceKeys.length) {
+        state.rawInputs = mapObjectValuesSync(rawInputs, (deviceKey, deviceInputs) => {
+            if (!claimedDeviceKeys.includes(deviceKey)) {
+                return deviceInputs;
+            }
+
+            return mapObjectValuesSync(deviceInputs, (inputName, rawInput) => {
+                return isFreshPress(rawInput)
+                    ? {
+                          ...rawInput,
+                          consumedBy: playerClaimInputConsumer,
+                          isIgnoredByConsumer: true,
+                      }
+                    : rawInput;
+            });
+        });
+    }
+    state.devicePlayerMap = claimedDevicePlayerMap;
+
+    return claimedDeviceKeys.map((deviceKey) => {
+        return assertWrap.isDefined(claimedDevicePlayerMap[deviceKey]);
+    });
 }
 
 /**

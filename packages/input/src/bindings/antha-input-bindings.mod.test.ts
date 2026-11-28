@@ -12,7 +12,9 @@ import {
 } from 'input-device-handler';
 import {InputDirection, type RawInput, type RawInputs} from '../raw-inputs/raw-input.js';
 import {
+    claimPlayerDevices,
     createAnthaInputBindingsMod,
+    getUnclaimedDevices,
     releasePlayerDevices,
     type AnthaInputBindingsModState,
 } from './antha-input-bindings.mod.js';
@@ -753,69 +755,130 @@ function createConnectedDevices(deviceKeys: ReadonlyArray<InputDeviceKey>) {
     });
 }
 
-describe('claimPlayerOnPress', () => {
+describe(claimPlayerDevices.name, () => {
     const allDevices = [
         InputDeviceKey.Keyboard,
         InputDeviceKey.Mouse,
         GamepadInputDeviceKey.Gamepad1,
         GamepadInputDeviceKey.Gamepad2,
     ];
-
-    async function runClaimTick(initState: Partial<AnthaInputBindingsModState>) {
-        const engine = new AnthaEngine<AnthaInputBindingsModState>({
-            initState: {
-                claimPlayerOnPress: true,
-                currentInputDevices: createConnectedDevices(allDevices),
-                ...initState,
+    const joinInputs = {
+        [InputDeviceType.Gamepad]: [
+            {
+                inputName: 'button-0',
+                direction: InputDirection.Positive,
             },
-            mods: [
-                createAnthaInputBindingsMod(),
-            ],
+        ],
+        [InputDeviceType.Keyboard]: [
+            {
+                inputName: 'button-0',
+                direction: InputDirection.Positive,
+            },
+        ],
+        [InputDeviceType.Mouse]: [
+            {
+                inputName: 'button-0',
+                direction: InputDirection.Positive,
+            },
+        ],
+    };
+
+    function claim(
+        state: Partial<
+            Pick<
+                AnthaInputBindingsModState,
+                'currentInputDevices' | 'devicePlayerMap' | 'rawInputs'
+            >
+        >,
+    ) {
+        const fullState = {
+            currentInputDevices: createConnectedDevices(allDevices),
+            ...state,
+        };
+        const claimedPlayers = claimPlayerDevices({
+            joinInputs,
+            state: fullState,
         });
 
-        await engine.runSingleTick();
-
-        return engine.state.devicePlayerMap;
+        return {
+            claimedPlayers,
+            devicePlayerMap: fullState.devicePlayerMap,
+            rawInputs: fullState.rawInputs,
+        };
     }
 
-    it('assigns the lowest free player to a freshly pressed device', async () => {
+    it('assigns the lowest free player to a freshly pressed device', () => {
         assert.deepEquals(
-            await runClaimTick({
+            selectFrom(
+                claim({
+                    devicePlayerMap: {
+                        [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                    },
+                    rawInputs: createPressedRawInputs({
+                        deviceKey: GamepadInputDeviceKey.Gamepad2,
+                        milliseconds: 0,
+                    }),
+                }),
+                {
+                    claimedPlayers: true,
+                    devicePlayerMap: true,
+                },
+            ),
+            {
+                claimedPlayers: [
+                    LocalPlayerPosition.Two,
+                ],
                 devicePlayerMap: {
                     [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                    [GamepadInputDeviceKey.Gamepad2]: LocalPlayerPosition.Two,
                 },
-                rawInputs: createPressedRawInputs({
-                    deviceKey: GamepadInputDeviceKey.Gamepad2,
-                    milliseconds: 0,
-                }),
-            }),
-            {
-                [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
-                [GamepadInputDeviceKey.Gamepad2]: LocalPlayerPosition.Two,
             },
         );
     });
 
-    it('ignores held presses', async () => {
+    it('ignores held presses', () => {
         assert.deepEquals(
-            await runClaimTick({
+            claim({
                 rawInputs: createPressedRawInputs({
                     deviceKey: GamepadInputDeviceKey.Gamepad2,
                     milliseconds: 100,
                 }),
-            }),
+            }).devicePlayerMap,
             {},
         );
     });
 
-    it('brings the mouse along with the keyboard', async () => {
+    it('ignores inputs that are not join inputs', () => {
         assert.deepEquals(
-            await runClaimTick({
+            claimPlayerDevices({
+                joinInputs: {
+                    [InputDeviceType.Gamepad]: [
+                        {
+                            inputName: 'button-1',
+                            direction: InputDirection.Positive,
+                        },
+                    ],
+                },
+                state: {
+                    currentInputDevices: createConnectedDevices(allDevices),
+                    rawInputs: createPressedRawInputs({
+                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        milliseconds: 0,
+                    }),
+                },
+            }),
+            [],
+        );
+    });
+
+    it('brings the mouse along with the keyboard', () => {
+        assert.deepEquals(
+            claim({
                 rawInputs: createPressedRawInputs({
                     deviceKey: InputDeviceKey.Keyboard,
                     milliseconds: 0,
                 }),
-            }),
+            }).devicePlayerMap,
             {
                 [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
                 [InputDeviceKey.Mouse]: LocalPlayerPosition.One,
@@ -823,21 +886,21 @@ describe('claimPlayerOnPress', () => {
         );
     });
 
-    it('does not let the mouse claim a player alone', async () => {
+    it('does not let the mouse claim a player alone', () => {
         assert.deepEquals(
-            await runClaimTick({
+            claim({
                 rawInputs: createPressedRawInputs({
                     deviceKey: InputDeviceKey.Mouse,
                     milliseconds: 0,
                 }),
-            }),
+            }).devicePlayerMap,
             {},
         );
     });
 
-    it('frees disconnected devices', async () => {
+    it('frees disconnected devices', () => {
         assert.deepEquals(
-            await runClaimTick({
+            claim({
                 currentInputDevices: createConnectedDevices([
                     InputDeviceKey.Keyboard,
                     InputDeviceKey.Mouse,
@@ -845,69 +908,53 @@ describe('claimPlayerOnPress', () => {
                 devicePlayerMap: {
                     [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
                 },
-            }),
+            }).devicePlayerMap,
             {},
         );
     });
 
-    it('leaves the map alone when claiming is disabled', async () => {
+    it('keeps every player before any devices are read', () => {
+        const state = {
+            devicePlayerMap: {
+                [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+            },
+            rawInputs: createPressedRawInputs({
+                deviceKey: GamepadInputDeviceKey.Gamepad2,
+                milliseconds: 0,
+            }),
+        };
+
         assert.deepEquals(
-            await runClaimTick({
-                claimPlayerOnPress: false,
-                devicePlayerMap: {},
-                rawInputs: createPressedRawInputs({
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
-                    milliseconds: 0,
+            {
+                claimedPlayers: claimPlayerDevices({
+                    joinInputs,
+                    state,
                 }),
-            }),
-            {},
+                devicePlayerMap: state.devicePlayerMap,
+            },
+            {
+                claimedPlayers: [],
+                devicePlayerMap: {
+                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                },
+            },
         );
     });
 
-    it('maps every device to player one when the map is unset and claiming is disabled', async () => {
+    it('ignores presses owned by another raw input consumer', () => {
         assert.deepEquals(
-            await runClaimTick({
-                claimPlayerOnPress: false,
-            }),
-            mapAllDevicesToPlayer(LocalPlayerPosition.One),
-        );
-    });
-
-    it('ignores presses owned by another raw input consumer', async () => {
-        assert.deepEquals(
-            await runClaimTick({
+            claim({
                 rawInputs: createPressedRawInputs({
                     deviceKey: InputDeviceKey.Keyboard,
                     isIgnoredByConsumer: true,
                     milliseconds: 0,
                 }),
-            }),
+            }).devicePlayerMap,
             {},
         );
     });
 
-    it('claims without connected device tracking', async () => {
-        const engine = new AnthaEngine<AnthaInputBindingsModState>({
-            initState: {
-                claimPlayerOnPress: true,
-                rawInputs: createPressedRawInputs({
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
-                    milliseconds: 0,
-                }),
-            },
-            mods: [
-                createAnthaInputBindingsMod(),
-            ],
-        });
-
-        await engine.runSingleTick();
-
-        assert.deepEquals(engine.state.devicePlayerMap, {
-            [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
-        });
-    });
-
-    it('leaves a device unclaimed when every player is taken', async () => {
+    it('leaves a device unclaimed when every player is taken', () => {
         const takenDevicePlayerMap = {
             [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
             [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.Two,
@@ -916,66 +963,63 @@ describe('claimPlayerOnPress', () => {
         };
 
         assert.deepEquals(
-            await runClaimTick({
-                currentInputDevices: createConnectedDevices([
-                    InputDeviceKey.Keyboard,
-                    GamepadInputDeviceKey.Gamepad1,
-                    GamepadInputDeviceKey.Gamepad2,
-                    GamepadInputDeviceKey.Gamepad3,
-                    GamepadInputDeviceKey.Gamepad4,
-                ]),
-                devicePlayerMap: takenDevicePlayerMap,
-                rawInputs: createPressedRawInputs({
-                    deviceKey: GamepadInputDeviceKey.Gamepad4,
-                    milliseconds: 0,
+            selectFrom(
+                claim({
+                    currentInputDevices: createConnectedDevices([
+                        InputDeviceKey.Keyboard,
+                        GamepadInputDeviceKey.Gamepad1,
+                        GamepadInputDeviceKey.Gamepad2,
+                        GamepadInputDeviceKey.Gamepad3,
+                        GamepadInputDeviceKey.Gamepad4,
+                    ]),
+                    devicePlayerMap: takenDevicePlayerMap,
+                    rawInputs: createPressedRawInputs({
+                        deviceKey: GamepadInputDeviceKey.Gamepad4,
+                        milliseconds: 0,
+                    }),
                 }),
-            }),
-            takenDevicePlayerMap,
+                {
+                    claimedPlayers: true,
+                    devicePlayerMap: true,
+                },
+            ),
+            {
+                claimedPlayers: [],
+                devicePlayerMap: takenDevicePlayerMap,
+            },
         );
     });
 
-    it('consumes only fresh presses on the claiming device', async () => {
-        const engine = new AnthaEngine<AnthaInputBindingsModState>({
-            initState: {
-                claimPlayerOnPress: true,
-                currentInputDevices: createConnectedDevices(allDevices),
-                rawInputs: {
+    it('consumes only fresh presses on the claiming device', () => {
+        const {rawInputs} = claim({
+            rawInputs: {
+                ...createPressedRawInputs({
+                    deviceKey: GamepadInputDeviceKey.Gamepad2,
+                    milliseconds: 100,
+                }),
+                [GamepadInputDeviceKey.Gamepad1]: {
                     ...createPressedRawInputs({
-                        deviceKey: GamepadInputDeviceKey.Gamepad2,
-                        milliseconds: 100,
-                    }),
-                    [GamepadInputDeviceKey.Gamepad1]: {
-                        ...createPressedRawInputs({
+                        deviceKey: GamepadInputDeviceKey.Gamepad1,
+                        milliseconds: 0,
+                    })[GamepadInputDeviceKey.Gamepad1],
+                    'button-1': assertWrap.isDefined(
+                        createPressedRawInputs({
                             deviceKey: GamepadInputDeviceKey.Gamepad1,
-                            milliseconds: 0,
-                        })[GamepadInputDeviceKey.Gamepad1],
-                        'button-1': assertWrap.isDefined(
-                            createPressedRawInputs({
-                                deviceKey: GamepadInputDeviceKey.Gamepad1,
-                                milliseconds: 100,
-                            })[GamepadInputDeviceKey.Gamepad1]?.['button-0'],
-                        ),
-                    },
+                            milliseconds: 100,
+                        })[GamepadInputDeviceKey.Gamepad1]?.['button-0'],
+                    ),
                 },
             },
-            mods: [
-                createAnthaInputBindingsMod(),
-            ],
         });
-
-        await engine.runSingleTick();
 
         assert.deepEquals(
             {
                 claimedButton:
-                    engine.state.rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-0']
-                        ?.isIgnoredByConsumer,
+                    rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-0']?.isIgnoredByConsumer,
                 heldButton:
-                    engine.state.rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-1']
-                        ?.isIgnoredByConsumer,
+                    rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-1']?.isIgnoredByConsumer,
                 otherDeviceButton:
-                    engine.state.rawInputs?.[GamepadInputDeviceKey.Gamepad2]?.['button-0']
-                        ?.isIgnoredByConsumer,
+                    rawInputs?.[GamepadInputDeviceKey.Gamepad2]?.['button-0']?.isIgnoredByConsumer,
             },
             {
                 claimedButton: true,
@@ -984,60 +1028,44 @@ describe('claimPlayerOnPress', () => {
             },
         );
     });
+});
 
-    it('consumes the press that claims a player', async () => {
-        const engine = new AnthaEngine<AnthaInputBindingsModState<'pause'>>({
-            initState: {
-                claimPlayerOnPress: true,
-                currentInputDevices: createConnectedDevices(allDevices),
-                rawInputs: createPressedRawInputs({
-                    deviceKey: GamepadInputDeviceKey.Gamepad1,
-                    milliseconds: 0,
-                }),
-                bindingAssignments: {
-                    [LocalPlayerPosition.One]: {
-                        [InputDeviceType.Gamepad]: {
-                            pause: [
-                                {
-                                    inputName: 'button-0',
-                                    direction: InputDirection.Positive,
-                                },
-                            ],
-                        },
-                    },
+describe(getUnclaimedDevices.name, () => {
+    it('lists connected devices without a player, except the mouse', () => {
+        assert.deepEquals(
+            getUnclaimedDevices({
+                currentInputDevices: createConnectedDevices([
+                    InputDeviceKey.Keyboard,
+                    InputDeviceKey.Mouse,
+                    GamepadInputDeviceKey.Gamepad1,
+                    GamepadInputDeviceKey.Gamepad2,
+                ]),
+                devicePlayerMap: {
+                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
                 },
-            },
+            }).map((device) => device.deviceKey),
+            [
+                GamepadInputDeviceKey.Gamepad2,
+                InputDeviceKey.Keyboard,
+            ],
+        );
+    });
+});
+
+describe('unset devicePlayerMap', () => {
+    it('maps every device to player one', async () => {
+        const engine = new AnthaEngine<AnthaInputBindingsModState>({
+            initState: {},
             mods: [
-                createAnthaInputBindingsMod<'pause'>(),
+                createAnthaInputBindingsMod(),
             ],
         });
 
         await engine.runSingleTick();
 
         assert.deepEquals(
-            {
-                devicePlayerMap: engine.state.devicePlayerMap,
-                activeBindings: engine.state.activeBindings,
-                claimingPress: selectFrom(
-                    assertWrap.isDefined(
-                        engine.state.rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-0'],
-                    ),
-                    {
-                        isIgnoredByConsumer: true,
-                    },
-                ),
-            },
-            {
-                devicePlayerMap: {
-                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
-                },
-                activeBindings: {
-                    [LocalPlayerPosition.One]: {},
-                },
-                claimingPress: {
-                    isIgnoredByConsumer: true,
-                },
-            },
+            engine.state.devicePlayerMap,
+            mapAllDevicesToPlayer(LocalPlayerPosition.One),
         );
     });
 });
