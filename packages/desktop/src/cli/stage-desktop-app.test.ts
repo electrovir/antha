@@ -57,6 +57,7 @@ describe(stageDesktopApp.name, () => {
             );
             const mainScript = await readFile(join(appDirPath, electronMainFileName), 'utf8');
             const cliScript = await readFile(join(resourcesDirPath, appCliFileName), 'utf8');
+            const preloadScript = await readFile(join(appDirPath, electronPreloadFileName), 'utf8');
 
             assert.deepEquals(
                 {
@@ -67,6 +68,9 @@ describe(stageDesktopApp.name, () => {
                     main: packageJson.main,
                     name: packageJson.name,
                     mainImportsOnlyElectron: importsOnly(mainScript, [
+                        'electron',
+                    ]),
+                    preloadImportsOnlyElectron: importsOnly(preloadScript, [
                         'electron',
                     ]),
                     cliImportsOnlyNode: importsOnly(cliScript, []),
@@ -96,6 +100,7 @@ describe(stageDesktopApp.name, () => {
                     main: electronMainFileName,
                     name: 'my-game-deluxe',
                     mainImportsOnlyElectron: true,
+                    preloadImportsOnlyElectron: true,
                     cliImportsOnlyNode: true,
                     cliHasLogoPosition: true,
                     startOptions: {

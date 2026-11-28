@@ -1,6 +1,6 @@
 {
     "name": "@antha/entity-3d",
-    "version": "0.30.0",
+    "version": "0.31.0",
     "description": "An Antha mod for handling 3D entities.",
     "keywords": [
         "vir",
@@ -41,12 +41,12 @@
         "date-vir": "^9.4.1"
     },
     "devDependencies": {
-        "@antha/asset": "^0.30.0",
-        "@antha/engine": "^0.30.0",
-        "@antha/entity-core": "^0.30.0",
-        "@antha/graphics-2d": "^0.30.0",
-        "@antha/graphics-3d": "^0.30.0",
-        "@antha/web-test-runner-plugin-pixi": "^0.30.0",
+        "@antha/asset": "^0.31.0",
+        "@antha/engine": "^0.31.0",
+        "@antha/entity-core": "^0.31.0",
+        "@antha/graphics-2d": "^0.31.0",
+        "@antha/graphics-3d": "^0.31.0",
+        "@antha/web-test-runner-plugin-pixi": "^0.31.0",
         "@augment-vir/test": "^32.7.0",
         "@pixi/3d": "^0.1.0",
         "@web/dev-server-esbuild": "^2.0.0",
@@ -59,11 +59,11 @@
         "typedoc": "^0.28.20"
     },
     "peerDependencies": {
-        "@antha/asset": "^0.30.0",
-        "@antha/engine": "^0.30.0",
-        "@antha/entity-core": "^0.30.0",
-        "@antha/graphics-2d": "^0.30.0",
-        "@antha/graphics-3d": "^0.30.0",
+        "@antha/asset": "^0.31.0",
+        "@antha/engine": "^0.31.0",
+        "@antha/entity-core": "^0.31.0",
+        "@antha/graphics-2d": "^0.31.0",
+        "@antha/graphics-3d": "^0.31.0",
         "@pixi/3d": "^0.1.0",
         "object-shape-tester": "^6",
         "pixi.js": "^8.23.0"

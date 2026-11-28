@@ -1,3 +1,4 @@
+export * from './antha-desktop.js';
 export * from './hash-object.js';
 export * from './listen-to-object.js';
 export * from './local-player-position.js';

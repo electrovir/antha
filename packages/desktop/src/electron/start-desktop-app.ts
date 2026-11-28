@@ -1,6 +1,7 @@
 /* node:coverage disable: this only runs inside the Electron main process. */
+import {type AnthaDesktopApi, anthaDesktopIpcChannels} from '@antha/util';
 import {check} from '@augment-vir/assert';
-import {mapObjectValues} from '@augment-vir/common';
+import {getObjectTypedEntries, mapObjectValues} from '@augment-vir/common';
 import {currentOperatingSystem, OperatingSystem} from '@augment-vir/node';
 import {app, BrowserWindow, dialog, ipcMain, net, protocol, shell} from 'electron';
 import {spawn} from 'node:child_process';
@@ -34,6 +35,13 @@ import {type StartDesktopAppOptions} from './start-desktop-app-options.js';
 import {watchSteamGamepads} from './watch-steam-gamepads.js';
 
 const bundledAppScheme = 'app';
+
+/** What the main process does for each {@link AnthaDesktopApi} call from the game page. */
+const desktopApiHandlers: Record<keyof AnthaDesktopApi, () => void> = {
+    quit() {
+        app.quit();
+    },
+};
 
 /** The path Steam shortcuts launch, known only in a packaged app. */
 const launcherPathFinders: Record<OperatingSystem, () => string | undefined> = {
@@ -323,14 +331,21 @@ async function openGameWindow({
                   icon: resolve(process.resourcesPath, windowIconPath),
               }
             : {}),
-        webPreferences: isLinux
-            ? {
-                  preload: join(app.getAppPath(), electronPreloadFileName),
-                  /** Electron only runs ES module preload scripts outside its sandbox. */
-                  sandbox: false,
-              }
-            : {},
+        webPreferences: {
+            preload: join(app.getAppPath(), electronPreloadFileName),
+            /** Electron only runs ES module preload scripts outside its sandbox. */
+            sandbox: false,
+        },
     });
+
+    getObjectTypedEntries(desktopApiHandlers).forEach(
+        ([
+            method,
+            handler,
+        ]) => {
+            ipcMain.on(anthaDesktopIpcChannels[method], handler);
+        },
+    );
 
     if (isLinux) {
         const steamGamepads = watchSteamGamepads({

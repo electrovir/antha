@@ -116,6 +116,19 @@ If the game also deploys to GitHub Pages, don't set `forGitHubPages: true` in it
 
 GitHub doesn't start workflows from a release that another workflow created with its default token. If a workflow makes your releases that way (such as `electrovir/release-vir`), add these jobs to that workflow instead, with the first one's `needs:` set to the job that creates the release and `"$GITHUB_REF_NAME"` as the tag.
 
+## Game page API
+
+Inside the desktop app, the game page gets an API from `anthaDesktop`, which `@antha/util` exports. It is `undefined` in a normal browser, so it doubles as the check for whether the game runs in the desktop app. Import it from `@antha/util`, not `@antha/desktop`: this package pulls in Electron and Node code that a browser build can't load.
+
+```TypeScript
+import {anthaDesktop} from '@antha/util';
+
+if (anthaDesktop) {
+    /** Closes the window and exits the app. */
+    anthaDesktop.quit();
+}
+```
+
 ## Error reporting
 
 Set `mainProcessModulePath` in the config to run your own module in Electron's main process. It is bundled into the app and evaluated before the app starts. Its default export's `onLog` receives every `game.log` entry.
