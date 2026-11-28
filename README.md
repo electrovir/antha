@@ -10,6 +10,7 @@ This is a mono-repo. Look in [`./packages/`](./packages/) to see where all the s
 -   [`@antha/engine`](https://www.npmjs.com/package/@antha/engine): the core web game engine.
 -   [`@antha/asset`](https://www.npmjs.com/package/@antha/asset): asset loading.
 -   [`@antha/audio`](https://www.npmjs.com/package/@antha/audio): audio loading and playback.
+-   [`@antha/desktop`](https://www.npmjs.com/package/@antha/desktop): fullscreen Electron desktop packaging (Steam Deck ready).
 -   [`@antha/entity-2d`](https://www.npmjs.com/package/@antha/entity-2d): 2D entities.
 -   [`@antha/entity-3d`](https://www.npmjs.com/package/@antha/entity-3d): 3D entities.
 -   [`@antha/fps`](https://www.npmjs.com/package/@antha/fps): an on-screen frame-rate counter.

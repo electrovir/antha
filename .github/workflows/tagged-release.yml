@@ -25,3 +25,25 @@ jobs:
                   node-version-file: '.nvmrc'
                   cache: 'npm'
             - uses: electrovir/release-vir@dev
+    desktop-builds:
+        name: 'Desktop Builds'
+        # release-vir creates the release with the workflow's own token, and GitHub never starts
+        # other workflows from events that token causes, so `on: release` would never run.
+        needs: tagged-release
+        # Only macOS can build all three platforms.
+        runs-on: 'macos-latest'
+
+        steps:
+            - uses: actions/checkout@v4.1.7
+            - uses: actions/setup-node@v4.0.3
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'npm'
+            - run: npm ci
+            - name: build
+              working-directory: packages/demos
+              run: npm run build:desktop
+            - name: upload
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh release upload "$GITHUB_REF_NAME" packages/demos/dist-desktop/*.zip packages/demos/dist-desktop/*.tar.gz --clobber

@@ -1,0 +1,72 @@
+import {OperatingSystem} from '@augment-vir/node';
+import {defineShape, nullableShape} from 'object-shape-tester';
+import {SteamImage} from './steam/steam-image.js';
+
+/** Re-exported so a game's desktop config needs no `@augment-vir/node` dependency of its own. */
+export {OperatingSystem} from '@augment-vir/node';
+
+/**
+ * Shape definition for {@link DesktopConfig}.
+ *
+ * @category Internal
+ */
+export const desktopConfigShape = defineShape({
+    /** Reverse-DNS app id, like `'io.github.my-name.my-game'`. */
+    appId: '',
+    /** The app's display name. */
+    productName: '',
+    /**
+     * The game's web build output (the directory containing its `index.html`), relative to the
+     * project directory.
+     */
+    webDir: '',
+    /** Where packaged apps are written, relative to the project directory. */
+    outputDir: '',
+    /**
+     * The game's Vite config, relative to the project directory. When set, the dev command starts a
+     * Vite dev server with it and opens the desktop window on whatever port that server gets, so
+     * hot reloading works. Otherwise the dev command loads the built `webDir`.
+     */
+    viteConfigPath: nullableShape(''),
+    /**
+     * A module bundled into the Electron main process and evaluated before the app starts, relative
+     * to the project directory. Its default export must satisfy `DesktopMainProcessModule`. Use it
+     * to forward `game.log` entries to an error tracker, or to initialize one that needs the main
+     * process, like `@sentry/electron/main`.
+     */
+    mainProcessModulePath: nullableShape(''),
+    /**
+     * The app's icon on each platform, as `.png` paths relative to the project directory. The macOS
+     * icon shows in the Dock and Finder and should be at least 512×512. macOS draws it as given,
+     * without rounding its corners. The Windows icon shows on the `.exe` and in the taskbar, and
+     * should be at least 256×256. The Linux icon is the window's icon. Steam shows its own icon
+     * image instead of any of these.
+     */
+    appIcons: nullableShape({
+        [OperatingSystem.Linux]: '',
+        [OperatingSystem.Mac]: '',
+        [OperatingSystem.Windows]: '',
+    }),
+    steam: nullableShape({
+        /**
+         * Library artwork, as `.png` or `.jpg` paths relative to the project directory. They are
+         * bundled into the app, which installs any the user's Steam lacks each time it starts from
+         * Steam. The app's `add-to-steam` command installs them up front.
+         */
+        images: {
+            [SteamImage.Cover]: nullableShape(''),
+            [SteamImage.WideCover]: nullableShape(''),
+            [SteamImage.Hero]: nullableShape(''),
+            [SteamImage.Logo]: nullableShape(''),
+            [SteamImage.Icon]: nullableShape(''),
+        },
+    }),
+});
+
+/**
+ * Config for packaging a web game as a desktop app. Config files for the `antha-desktop` CLI export
+ * this as their default export.
+ *
+ * @category Main
+ */
+export type DesktopConfig = typeof desktopConfigShape.runtimeType;

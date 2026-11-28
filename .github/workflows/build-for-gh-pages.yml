@@ -21,6 +21,8 @@ jobs:
               with:
                   node-version-file: '.nvmrc'
             - name: build
+              env:
+                  FOR_GITHUB_PAGES: true
               run: |
                   npm ci
                   npm run build

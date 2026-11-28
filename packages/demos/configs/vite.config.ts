@@ -3,13 +3,15 @@ import {join, resolve} from 'node:path';
 
 export default defineConfig(
     {
-        forGitHubPages: true,
+        forGitHubPages: !!process.env.FOR_GITHUB_PAGES,
         packageDirPath: resolve(import.meta.dirname, '..'),
     },
     (baseConfig) => {
         return {
             ...baseConfig,
-            base: process.env.CI ? join(baseConfig.base || '', 'demo') : baseConfig.base,
+            base: process.env.FOR_GITHUB_PAGES
+                ? join(baseConfig.base || '', 'demo')
+                : baseConfig.base,
         };
     },
 );

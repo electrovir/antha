@@ -7,7 +7,9 @@
     "type": "module",
     "scripts": {
         "build": "virmator frontend build",
+        "build:desktop": "virmator frontend build && tsx ../desktop/src/cli/bin.script.ts build configs/desktop.config.ts",
         "compile": "virmator compile",
+        "desktop": "tsx ../desktop/src/cli/bin.script.ts dev configs/desktop.config.ts",
         "start": "virmator frontend",
         "test": "exit 0",
         "test:coverage": "npm test"
@@ -42,6 +44,7 @@
         "vira": "^33.18.0"
     },
     "devDependencies": {
+        "@antha/desktop": "^0.29.1",
         "@augment-vir/test": "^32.7.0",
         "@pixi/3d": "^0.1.0",
         "@web/dev-server-esbuild": "^2.0.0",

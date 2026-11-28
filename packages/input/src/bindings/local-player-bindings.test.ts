@@ -24,7 +24,7 @@ const directionalBindingNames = {
 };
 
 describe(createDefaultLocalPlayerBindings.name, () => {
-    it('gives every player the same bindings', () => {
+    it('gives every player equal but separate bindings', () => {
         const bindingAssignments = createDefaultLocalPlayerBindings({
             directionalBindingNames,
         });
@@ -33,6 +33,9 @@ describe(createDefaultLocalPlayerBindings.name, () => {
             {
                 playerPositions: getObjectTypedKeys(bindingAssignments),
                 playerFourBindings: bindingAssignments[LocalPlayerPosition.Four],
+                isSeparate:
+                    bindingAssignments[LocalPlayerPosition.Four] !==
+                    bindingAssignments[LocalPlayerPosition.One],
             },
             {
                 playerPositions: [
@@ -42,6 +45,7 @@ describe(createDefaultLocalPlayerBindings.name, () => {
                     LocalPlayerPosition.Four,
                 ],
                 playerFourBindings: bindingAssignments[LocalPlayerPosition.One],
+                isSeparate: true,
             },
         );
     });

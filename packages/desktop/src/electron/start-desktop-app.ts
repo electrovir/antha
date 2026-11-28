@@ -1,0 +1,341 @@
+/* node:coverage disable: this only runs inside the Electron main process. */
+import {check} from '@augment-vir/assert';
+import {extractErrorMessage, mapObjectValues} from '@augment-vir/common';
+import {currentOperatingSystem, OperatingSystem} from '@augment-vir/node';
+import {app, BrowserWindow, dialog, ipcMain, net, protocol} from 'electron';
+import {spawn} from 'node:child_process';
+import {homedir} from 'node:os';
+import {join, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {assertWrapValidShape} from 'object-shape-tester';
+import {appCliFileName} from '../app-cli/app-cli-file-name.js';
+import {AppCliCommand} from '../app-cli/app-cli.js';
+import {launcherPathEnvKey} from '../cli/launcher-path-env-key.js';
+import {steamClients} from '../steam/steam-client.js';
+import {installSteamImages} from '../steam/steam-shortcut.js';
+import {
+    steamGamepadRumbleIpcChannel,
+    steamGamepadRumbleShape,
+    steamGamepadsIpcChannel,
+} from '../steam/steam-virtual-gamepad.js';
+import {
+    type AppLog,
+    AppLogLevel,
+    AppLogSource,
+    createAppLog,
+    type DesktopMainProcessModule,
+} from './app-log.js';
+import {electronPreloadFileName} from './electron-preload-file-name.js';
+import {findBundledFilePath} from './find-bundled-file.js';
+import {type StartDesktopAppOptions} from './start-desktop-app-options.js';
+import {watchSteamGamepads} from './watch-steam-gamepads.js';
+
+const bundledAppScheme = 'app';
+
+function toErrorText(error: unknown) {
+    return error instanceof Error ? error.stack || error.message : extractErrorMessage(error);
+}
+
+/** The path Steam shortcuts launch, known only in a packaged app. */
+const launcherPathFinders: Record<OperatingSystem, () => string | undefined> = {
+    /** The launcher script exports it. */
+    [OperatingSystem.Linux]() {
+        return process.env[launcherPathEnvKey];
+    },
+    /** Steam fails to start a shortcut that points at the `.app` itself. */
+    [OperatingSystem.Mac]() {
+        return app.isPackaged ? process.execPath : undefined;
+    },
+    [OperatingSystem.Windows]() {
+        return app.isPackaged ? process.execPath : undefined;
+    },
+};
+
+/**
+ * Runs the packaged app's CLI script in Electron's Node mode, the way the Linux launcher script
+ * does, then quits.
+ */
+function runAppCliInNodeMode(launcherPath: string) {
+    app.dock?.hide();
+    spawn(
+        process.execPath,
+        [
+            join(process.resourcesPath, appCliFileName),
+            ...process.argv.slice(1),
+        ],
+        {
+            env: {
+                ...process.env,
+                ELECTRON_RUN_AS_NODE: '1',
+                [launcherPathEnvKey]: launcherPath,
+            },
+            stdio: 'inherit',
+        },
+    ).on('exit', (exitCode) => {
+        app.exit(exitCode ?? 1);
+    });
+}
+
+/**
+ * Logs what Chromium and the game report about failures, which otherwise only reach a terminal that
+ * a game launched from Steam does not have.
+ */
+function logAppFailures(appLog: AppLog) {
+    process.on('uncaughtException', (error) => {
+        appLog.write({
+            level: AppLogLevel.Error,
+            source: AppLogSource.MainProcess,
+            message: 'Uncaught exception',
+            error,
+        });
+    });
+    process.on('unhandledRejection', (reason) => {
+        appLog.write({
+            level: AppLogLevel.Error,
+            source: AppLogSource.MainProcess,
+            message: 'Unhandled rejection',
+            error: reason,
+        });
+    });
+    app.on('child-process-gone', (event, details) => {
+        appLog.write({
+            level: details.reason === 'clean-exit' ? AppLogLevel.Info : AppLogLevel.Error,
+            source: AppLogSource.ProcessExit,
+            message: `${details.type} process exited: ${details.reason} (code ${details.exitCode}).`,
+        });
+    });
+    app.on('web-contents-created', (event, webContents) => {
+        webContents.on('render-process-gone', (renderEvent, details) => {
+            appLog.write({
+                level: AppLogLevel.Error,
+                source: AppLogSource.ProcessExit,
+                message: `Game page process exited: ${details.reason} (code ${details.exitCode}).`,
+            });
+        });
+        webContents.on('did-fail-load', (loadEvent, errorCode, errorDescription, url) => {
+            appLog.write({
+                level: AppLogLevel.Error,
+                source: AppLogSource.GamePage,
+                message: `Failed to load '${url}': ${errorDescription} (${errorCode}).`,
+            });
+        });
+        webContents.on('preload-error', (preloadEvent, preloadPath, error) => {
+            appLog.write({
+                level: AppLogLevel.Error,
+                source: AppLogSource.GamePage,
+                message: `Preload '${preloadPath}' failed`,
+                error,
+            });
+        });
+        webContents.on('unresponsive', () => {
+            appLog.write({
+                level: AppLogLevel.Warning,
+                source: AppLogSource.GamePage,
+                message: 'The game page stopped responding.',
+            });
+        });
+        webContents.on('console-message', ({level, lineNumber, message, sourceId}) => {
+            /** Info and debug output is skipped: games can log every frame. */
+            if (level === 'warning' || level === 'error') {
+                appLog.write({
+                    level: level === 'error' ? AppLogLevel.Error : AppLogLevel.Warning,
+                    source: AppLogSource.GameConsole,
+                    message: `Game console: ${message} (${sourceId}:${lineNumber})`,
+                });
+            }
+        });
+    });
+    app.on('will-quit', () => {
+        appLog.write({
+            level: AppLogLevel.Info,
+            source: AppLogSource.Desktop,
+            message: 'Quitting.',
+        });
+    });
+}
+
+/**
+ * Opens the game in a fullscreen window. Must be called from the Electron main process before the
+ * app is ready. Startup failures are shown in an error dialog, then the app exits.
+ *
+ * Failures are logged to `game.log` in Electron's logs directory (`~/.config/<package name>/logs`
+ * on Linux, `~/Library/Logs/<package name>` on macOS, `%APPDATA%\<package name>\logs` on Windows),
+ * and Chromium's own log goes to `chromium.log` beside it.
+ *
+ * This is synchronous on purpose: Electron never emits `ready` while an ESM main script's top-level
+ * `await` is pending, so awaiting startup from the main script would hang forever.
+ *
+ * @category Internal
+ */
+export function startDesktopApp(
+    options: Readonly<StartDesktopAppOptions>,
+    mainProcessModule?: Readonly<DesktopMainProcessModule> | undefined,
+) {
+    const launcherPath = launcherPathFinders[currentOperatingSystem]();
+
+    /** On Linux the launcher script runs these commands before Electron starts. */
+    if (launcherPath && process.argv.some((arg) => check.isEnumValue(arg, AppCliCommand))) {
+        runAppCliInNodeMode(launcherPath);
+        return;
+    }
+
+    const logDirPath = app.getPath('logs');
+    const appLog = createAppLog({
+        logFilePath: join(logDirPath, 'game.log'),
+        maxSize: {
+            megabytes: 5,
+        },
+        onLog: mainProcessModule?.onLog,
+    });
+    /** Chromium reads these switches only before the app is ready. */
+    app.commandLine.appendSwitch('enable-logging', 'file');
+    app.commandLine.appendSwitch('log-file', join(logDirPath, 'chromium.log'));
+    appLog.write({
+        level: AppLogLevel.Info,
+        source: AppLogSource.Desktop,
+        message: `Starting version ${app.getVersion()} with args: ${process.argv.join(' ')}`,
+    });
+    logAppFailures(appLog);
+
+    /**
+     * Web builds reference files by absolute path (`/assets/...`) and single-page-app routes need
+     * to fall back to `index.html`. Neither works from `file://`, so the game gets its own origin.
+     */
+    protocol.registerSchemesAsPrivileged([
+        {
+            scheme: bundledAppScheme,
+            privileges: {
+                standard: true,
+                secure: true,
+                supportFetchAPI: true,
+                stream: true,
+                codeCache: true,
+            },
+        },
+    ]);
+
+    app.on('window-all-closed', () => {
+        app.quit();
+    });
+
+    if (launcherPath && options.steamImagePaths) {
+        installSteamImages({
+            exePath: launcherPath,
+            steamClient: steamClients[currentOperatingSystem],
+            homeDirPath: homedir(),
+            imagePaths: mapObjectValues(options.steamImagePaths, (image, imagePath) => {
+                return resolve(process.resourcesPath, imagePath);
+            }),
+        }).catch((error: unknown) => {
+            /** Missing artwork must never stop the game from starting. */
+            appLog.write({
+                level: AppLogLevel.Warning,
+                source: AppLogSource.Desktop,
+                message: 'Failed to install Steam images',
+                error,
+            });
+        });
+    }
+
+    openGameWindow({
+        ...options,
+        appLog,
+    }).catch((error: unknown) => {
+        appLog.write({
+            level: AppLogLevel.Error,
+            source: AppLogSource.Desktop,
+            message: 'Failed to start',
+            error,
+        });
+        dialog.showErrorBox(
+            'The game failed to start.',
+            [
+                toErrorText(error),
+                `Log: ${appLog.logFilePath}`,
+            ].join('\n\n'),
+        );
+        app.exit(1);
+    });
+}
+
+async function openGameWindow({
+    appLog,
+    devServerUrl,
+    dockIconPath,
+    webDirPath,
+    windowIconPath,
+}: Readonly<StartDesktopAppOptions & {appLog: AppLog}>) {
+    await app.whenReady();
+
+    if (dockIconPath) {
+        app.dock?.setIcon(dockIconPath);
+    }
+
+    const resolvedWebDirPath = resolve(app.getAppPath(), webDirPath);
+
+    protocol.handle(bundledAppScheme, async (request) => {
+        const filePath = await findBundledFilePath({
+            requestUrl: request.url,
+            webDirPath: resolvedWebDirPath,
+        });
+
+        if (!filePath) {
+            appLog.write({
+                level: AppLogLevel.Warning,
+                source: AppLogSource.GamePage,
+                message: `No bundled file for '${request.url}'.`,
+            });
+            return new Response(undefined, {
+                status: 404,
+            });
+        }
+
+        return await net.fetch(pathToFileURL(filePath).href);
+    });
+
+    /** Only Linux has Steam Input virtual gamepads. */
+    const isLinux = process.platform === 'linux';
+    const window = new BrowserWindow({
+        autoHideMenuBar: true,
+        fullscreen: true,
+        ...(windowIconPath
+            ? {
+                  icon: resolve(process.resourcesPath, windowIconPath),
+              }
+            : {}),
+        webPreferences: isLinux
+            ? {
+                  preload: join(app.getAppPath(), electronPreloadFileName),
+                  /** Electron only runs ES module preload scripts outside its sandbox. */
+                  sandbox: false,
+              }
+            : {},
+    });
+
+    if (isLinux) {
+        const steamGamepads = watchSteamGamepads({
+            appLog,
+            onChange(gamepads) {
+                window.webContents.send(steamGamepadsIpcChannel, gamepads);
+            },
+        });
+        /** A reloaded page starts with no gamepads and only hears about later changes. */
+        window.webContents.on('dom-ready', () => {
+            window.webContents.send(steamGamepadsIpcChannel, steamGamepads.readSnapshot());
+        });
+        ipcMain.on(steamGamepadRumbleIpcChannel, async (event, rumble: unknown) => {
+            await steamGamepads.rumble(assertWrapValidShape(rumble, steamGamepadRumbleShape));
+        });
+        window.on('closed', () => {
+            ipcMain.removeAllListeners(steamGamepadRumbleIpcChannel);
+            steamGamepads.stop();
+        });
+    }
+
+    await window.loadURL(devServerUrl || `${bundledAppScheme}://game/`);
+    appLog.write({
+        level: AppLogLevel.Info,
+        source: AppLogSource.Desktop,
+        message: 'Game page loaded.',
+    });
+}

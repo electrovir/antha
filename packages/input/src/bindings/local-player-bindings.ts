@@ -163,35 +163,29 @@ export type DefaultButtonBindingInputs = {
     keyboardInputNames: ReadonlyArray<string>;
 };
 
+const buttonInputNamesKeys = {
+    [InputDeviceType.Gamepad]: 'gamepadInputNames',
+    [InputDeviceType.Keyboard]: 'keyboardInputNames',
+} as const satisfies Record<
+    InputDeviceType.Gamepad | InputDeviceType.Keyboard,
+    keyof DefaultButtonBindingInputs
+>;
+
 function createButtonBindings(
     buttonBindings:
         | Readonly<Record<string, Readonly<DefaultButtonBindingInputs> | undefined>>
         | undefined,
 ): Record<InputDeviceType.Gamepad | InputDeviceType.Keyboard, BindingAssignments> {
-    return {
-        [InputDeviceType.Gamepad]: mapObjectValues(
-            buttonBindings || {},
-            (_bindingName, buttonBindingInputs) => {
-                return (buttonBindingInputs?.gamepadInputNames || []).map((inputName) => {
-                    return {
-                        direction: InputDirection.Positive,
-                        inputName,
-                    } satisfies BindingAssignment;
-                });
-            },
-        ),
-        [InputDeviceType.Keyboard]: mapObjectValues(
-            buttonBindings || {},
-            (_bindingName, buttonBindingInputs) => {
-                return (buttonBindingInputs?.keyboardInputNames || []).map((inputName) => {
-                    return {
-                        direction: InputDirection.Positive,
-                        inputName,
-                    } satisfies BindingAssignment;
-                });
-            },
-        ),
-    };
+    return mapObjectValues(buttonInputNamesKeys, (_deviceType, inputNamesKey) => {
+        return mapObjectValues(buttonBindings || {}, (_bindingName, buttonBindingInputs) => {
+            return (buttonBindingInputs?.[inputNamesKey] || []).map((inputName) => {
+                return {
+                    direction: InputDirection.Positive,
+                    inputName,
+                } satisfies BindingAssignment;
+            });
+        });
+    });
 }
 
 /**
@@ -212,25 +206,20 @@ export function createDefaultLocalPlayerBindings<BindingName extends string>({
 }>) {
     const directionalBindings = createDirectionalBindings(directionalBindingNames);
     const buttonBindingAssignments = createButtonBindings(buttonBindings);
-    const playerBindings = {
-        [InputDeviceType.Gamepad]: {
-            ...directionalBindings[InputDeviceType.Gamepad],
-            ...buttonBindingAssignments[InputDeviceType.Gamepad],
-            ...defaultMenuNavBindings[InputDeviceType.Gamepad],
-        },
-        [InputDeviceType.Keyboard]: {
-            ...directionalBindings[InputDeviceType.Keyboard],
-            ...buttonBindingAssignments[InputDeviceType.Keyboard],
-            ...defaultMenuNavBindings[InputDeviceType.Keyboard],
-        },
-    } satisfies DeviceTypeBindingAssignments as DeviceTypeBindingAssignments<
-        BindingName | MenuNavBinding
-    >;
 
     return arrayToObject(getEnumValues(LocalPlayerPosition), (playerPosition) => {
         return {
             key: playerPosition,
-            value: playerBindings,
+            /** A fresh object per player, so rebinding one player leaves the others alone. */
+            value: mapObjectValues(buttonInputNamesKeys, (deviceType) => {
+                return {
+                    ...directionalBindings[deviceType],
+                    ...buttonBindingAssignments[deviceType],
+                    ...defaultMenuNavBindings[deviceType],
+                };
+            }) satisfies DeviceTypeBindingAssignments as DeviceTypeBindingAssignments<
+                BindingName | MenuNavBinding
+            >,
         };
     }) satisfies PlayersBindingAssignments<BindingName | MenuNavBinding>;
 }

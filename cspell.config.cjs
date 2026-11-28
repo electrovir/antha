@@ -20,6 +20,7 @@ module.exports = {
         'heapf',
         'heapu',
         'kenney',
+        'koffi',
         'lerp',
         'numlock',
         'steamdeck',
