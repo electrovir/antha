@@ -1,7 +1,7 @@
 import {AnthaEngine, createEngineTime} from '@antha/engine';
 import {LocalPlayerPosition} from '@antha/util';
 import {assert, assertWrap} from '@augment-vir/assert';
-import {arrayToObject, type PartialWithUndefined} from '@augment-vir/common';
+import {arrayToObject, selectFrom, type PartialWithUndefined} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {
     createButtonName,
@@ -16,6 +16,7 @@ import {
     releasePlayerDevices,
     type AnthaInputBindingsModState,
 } from './antha-input-bindings.mod.js';
+import {mapAllDevicesToPlayer} from './player-bindings.js';
 
 describe(createAnthaInputBindingsMod.name, () => {
     it('creates a mod with the correct name', () => {
@@ -703,14 +704,19 @@ describe(createAnthaInputBindingsMod.name, () => {
 
 function createPressedRawInputs({
     deviceKey,
+    isIgnoredByConsumer,
     milliseconds,
-}: Readonly<{
-    deviceKey: InputDeviceKey;
-    milliseconds: number;
-}>): RawInputs {
+}: Readonly<
+    {
+        deviceKey: InputDeviceKey;
+        milliseconds: number;
+    } & PartialWithUndefined<{
+        isIgnoredByConsumer: boolean;
+    }>
+>): RawInputs {
     const rawInput: RawInput = {
         consumedBy: undefined,
-        isIgnoredByConsumer: false,
+        isIgnoredByConsumer: !!isIgnoredByConsumer,
         inputName: 'button-0',
         inputValue: 1,
         direction: InputDirection.Positive,
@@ -857,6 +863,183 @@ describe('claimPlayerOnPress', () => {
             {},
         );
     });
+
+    it('maps every device to player one when the map is unset and claiming is disabled', async () => {
+        assert.deepEquals(
+            await runClaimTick({
+                claimPlayerOnPress: false,
+            }),
+            mapAllDevicesToPlayer(LocalPlayerPosition.One),
+        );
+    });
+
+    it('ignores presses owned by another raw input consumer', async () => {
+        assert.deepEquals(
+            await runClaimTick({
+                rawInputs: createPressedRawInputs({
+                    deviceKey: InputDeviceKey.Keyboard,
+                    isIgnoredByConsumer: true,
+                    milliseconds: 0,
+                }),
+            }),
+            {},
+        );
+    });
+
+    it('claims without connected device tracking', async () => {
+        const engine = new AnthaEngine<AnthaInputBindingsModState>({
+            initState: {
+                claimPlayerOnPress: true,
+                rawInputs: createPressedRawInputs({
+                    deviceKey: GamepadInputDeviceKey.Gamepad1,
+                    milliseconds: 0,
+                }),
+            },
+            mods: [
+                createAnthaInputBindingsMod(),
+            ],
+        });
+
+        await engine.runSingleTick();
+
+        assert.deepEquals(engine.state.devicePlayerMap, {
+            [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+        });
+    });
+
+    it('leaves a device unclaimed when every player is taken', async () => {
+        const takenDevicePlayerMap = {
+            [InputDeviceKey.Keyboard]: LocalPlayerPosition.One,
+            [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.Two,
+            [GamepadInputDeviceKey.Gamepad2]: LocalPlayerPosition.Three,
+            [GamepadInputDeviceKey.Gamepad3]: LocalPlayerPosition.Four,
+        };
+
+        assert.deepEquals(
+            await runClaimTick({
+                currentInputDevices: createConnectedDevices([
+                    InputDeviceKey.Keyboard,
+                    GamepadInputDeviceKey.Gamepad1,
+                    GamepadInputDeviceKey.Gamepad2,
+                    GamepadInputDeviceKey.Gamepad3,
+                    GamepadInputDeviceKey.Gamepad4,
+                ]),
+                devicePlayerMap: takenDevicePlayerMap,
+                rawInputs: createPressedRawInputs({
+                    deviceKey: GamepadInputDeviceKey.Gamepad4,
+                    milliseconds: 0,
+                }),
+            }),
+            takenDevicePlayerMap,
+        );
+    });
+
+    it('consumes only fresh presses on the claiming device', async () => {
+        const engine = new AnthaEngine<AnthaInputBindingsModState>({
+            initState: {
+                claimPlayerOnPress: true,
+                currentInputDevices: createConnectedDevices(allDevices),
+                rawInputs: {
+                    ...createPressedRawInputs({
+                        deviceKey: GamepadInputDeviceKey.Gamepad2,
+                        milliseconds: 100,
+                    }),
+                    [GamepadInputDeviceKey.Gamepad1]: {
+                        ...createPressedRawInputs({
+                            deviceKey: GamepadInputDeviceKey.Gamepad1,
+                            milliseconds: 0,
+                        })[GamepadInputDeviceKey.Gamepad1],
+                        'button-1': assertWrap.isDefined(
+                            createPressedRawInputs({
+                                deviceKey: GamepadInputDeviceKey.Gamepad1,
+                                milliseconds: 100,
+                            })[GamepadInputDeviceKey.Gamepad1]?.['button-0'],
+                        ),
+                    },
+                },
+            },
+            mods: [
+                createAnthaInputBindingsMod(),
+            ],
+        });
+
+        await engine.runSingleTick();
+
+        assert.deepEquals(
+            {
+                claimedButton:
+                    engine.state.rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-0']
+                        ?.isIgnoredByConsumer,
+                heldButton:
+                    engine.state.rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-1']
+                        ?.isIgnoredByConsumer,
+                otherDeviceButton:
+                    engine.state.rawInputs?.[GamepadInputDeviceKey.Gamepad2]?.['button-0']
+                        ?.isIgnoredByConsumer,
+            },
+            {
+                claimedButton: true,
+                heldButton: false,
+                otherDeviceButton: false,
+            },
+        );
+    });
+
+    it('consumes the press that claims a player', async () => {
+        const engine = new AnthaEngine<AnthaInputBindingsModState<'pause'>>({
+            initState: {
+                claimPlayerOnPress: true,
+                currentInputDevices: createConnectedDevices(allDevices),
+                rawInputs: createPressedRawInputs({
+                    deviceKey: GamepadInputDeviceKey.Gamepad1,
+                    milliseconds: 0,
+                }),
+                bindingAssignments: {
+                    [LocalPlayerPosition.One]: {
+                        [InputDeviceType.Gamepad]: {
+                            pause: [
+                                {
+                                    inputName: 'button-0',
+                                    direction: InputDirection.Positive,
+                                },
+                            ],
+                        },
+                    },
+                },
+            },
+            mods: [
+                createAnthaInputBindingsMod<'pause'>(),
+            ],
+        });
+
+        await engine.runSingleTick();
+
+        assert.deepEquals(
+            {
+                devicePlayerMap: engine.state.devicePlayerMap,
+                activeBindings: engine.state.activeBindings,
+                claimingPress: selectFrom(
+                    assertWrap.isDefined(
+                        engine.state.rawInputs?.[GamepadInputDeviceKey.Gamepad1]?.['button-0'],
+                    ),
+                    {
+                        isIgnoredByConsumer: true,
+                    },
+                ),
+            },
+            {
+                devicePlayerMap: {
+                    [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.One,
+                },
+                activeBindings: {
+                    [LocalPlayerPosition.One]: {},
+                },
+                claimingPress: {
+                    isIgnoredByConsumer: true,
+                },
+            },
+        );
+    });
 });
 
 describe(releasePlayerDevices.name, () => {
@@ -879,6 +1062,19 @@ describe(releasePlayerDevices.name, () => {
         assert.deepEquals(state.devicePlayerMap, {
             [GamepadInputDeviceKey.Gamepad1]: LocalPlayerPosition.Two,
         });
+    });
+
+    it('leaves an empty map when none was set', () => {
+        const state: Partial<Pick<AnthaInputBindingsModState, 'devicePlayerMap'>> = {};
+
+        releasePlayerDevices({
+            playerPositions: [
+                LocalPlayerPosition.One,
+            ],
+            state,
+        });
+
+        assert.deepEquals(state.devicePlayerMap, {});
     });
 });
 

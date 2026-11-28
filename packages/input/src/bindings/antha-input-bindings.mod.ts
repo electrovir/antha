@@ -1,11 +1,12 @@
 import {defineAnthaMod, type EngineTime} from '@antha/engine';
 import {LocalPlayerPosition} from '@antha/util';
 import {
+    filterObject,
     getEnumValues,
     getObjectTypedEntries,
+    getObjectTypedKeys,
     getObjectTypedValues,
     mapObjectValuesSync,
-    omitObjectKeys,
     type EmptyFunction,
     type SelectFrom,
 } from '@augment-vir/common';
@@ -25,13 +26,13 @@ import {InputDirection, type RawInput, type RawInputs} from '../raw-inputs/raw-i
 import {AnthaActiveBindingsDebug} from './antha-active-bindings-debug.element.js';
 import {AnthaBindingAssignmentsDebug} from './antha-binding-assignments-debug.element.js';
 import {
+    mapAllDevicesToPlayer,
     type ActiveBinding,
     type ActiveBindings,
     type BindingAssignment,
     type BindingAssignments,
     type DevicePlayerMap,
     type DeviceTypeBindingAssignments,
-    type mapAllDevicesToPlayer,
     type PlayersActiveBindings,
     type PlayersBindingAssignments,
 } from './player-bindings.js';
@@ -69,14 +70,16 @@ export type AnthaInputBindingsModState<BindingNames extends string = string> = P
     bindingAssignments: PlayersBindingAssignments<BindingNames>;
     /**
      * Which player each device controls. A player's bindings for a device type only read the
-     * devices mapped to that player. Single player games can use {@link mapAllDevicesToPlayer}.
+     * devices mapped to that player. When unset and `claimPlayerOnPress` is off, every device maps
+     * to `LocalPlayerPosition.One`.
      */
     devicePlayerMap: DevicePlayerMap;
     /**
      * When `true`, a device that isn't in `devicePlayerMap` joins as the lowest free player
-     * position the first time one of its inputs is pressed. A keyboard press brings the mouse along
-     * to the same player. The mouse never claims a player on its own. A device that disconnects is
-     * removed from `devicePlayerMap`. See {@link releasePlayerDevices} for players that leave.
+     * position the first time one of its inputs is pressed. That press triggers none of the
+     * player's bindings until it's released. A keyboard press brings the mouse along to the same
+     * player. The mouse never claims a player on its own. A device that disconnects is removed from
+     * `devicePlayerMap`. See `releasePlayerDevices` for players that leave.
      */
     claimPlayerOnPress: boolean;
     /** All active bindings for all players. */
@@ -121,17 +124,29 @@ export function createAnthaInputBindingsMod<const BindingNames extends string = 
             }
 
             if (state.claimPlayerOnPress) {
-                state.devicePlayerMap = claimPressedDevices({
+                const claimedDevicePlayerMap = claimPressedDevices({
                     currentInputDevices: state.currentInputDevices,
                     devicePlayerMap: state.devicePlayerMap || {},
                     rawInputs: state.rawInputs,
                 });
+                const claimedDeviceKeys = getObjectTypedKeys(claimedDevicePlayerMap).filter(
+                    (deviceKey) => !state.devicePlayerMap?.[deviceKey],
+                );
+
+                if (state.rawInputs && claimedDeviceKeys.length) {
+                    state.rawInputs = consumeClaimingPresses({
+                        claimedDeviceKeys,
+                        rawInputs: state.rawInputs,
+                    });
+                }
+                state.devicePlayerMap = claimedDevicePlayerMap;
+            } else if (!state.devicePlayerMap) {
+                state.devicePlayerMap = mapAllDevicesToPlayer(LocalPlayerPosition.One);
             }
 
             if (
                 state.inputDisableEndsAt == undefined &&
                 state.bindingAssignments &&
-                state.devicePlayerMap &&
                 state.rawInputs
             ) {
                 const devicePlayerEntries = getObjectTypedEntries(state.devicePlayerMap);
@@ -203,16 +218,11 @@ export function releasePlayerDevices({
     playerPositions: ReadonlyArray<LocalPlayerPosition>;
     state: Partial<Pick<AnthaInputBindingsModState, 'devicePlayerMap'>>;
 }>) {
-    state.devicePlayerMap = omitObjectKeys(
+    state.devicePlayerMap = filterObject(
         state.devicePlayerMap || {},
-        getObjectTypedEntries(state.devicePlayerMap || {})
-            .filter(
-                ([
-                    ,
-                    playerPosition,
-                ]) => playerPositions.includes(playerPosition),
-            )
-            .map(([deviceKey]) => deviceKey),
+        (_deviceKey, playerPosition) => {
+            return !playerPositions.includes(playerPosition);
+        },
     );
 }
 
@@ -220,6 +230,45 @@ export function releasePlayerDevices({
 const claimingDeviceKeys = getEnumValues(InputDeviceKey).filter((deviceKey) => {
     return deviceKey !== InputDeviceKey.Mouse;
 });
+
+function isFreshPress(rawInput: Readonly<RawInput>) {
+    return (
+        rawInput.direction !== InputDirection.Flat &&
+        !rawInput.isIgnoredByConsumer &&
+        !rawInput.duration.milliseconds
+    );
+}
+
+/**
+ * The raw input consumer given to presses that claim a player. The raw input reader keeps an
+ * input's consumer for as long as it's held, so the claiming press triggers none of that player's
+ * bindings until it's released.
+ */
+const playerClaimInputConsumer = 'antha-player-claim';
+
+function consumeClaimingPresses({
+    claimedDeviceKeys,
+    rawInputs,
+}: Readonly<{
+    claimedDeviceKeys: ReadonlyArray<InputDeviceKey>;
+    rawInputs: Readonly<RawInputs>;
+}>) {
+    return mapObjectValuesSync(rawInputs, (deviceKey, deviceInputs) => {
+        if (!claimedDeviceKeys.includes(deviceKey)) {
+            return deviceInputs;
+        }
+
+        return mapObjectValuesSync(deviceInputs, (inputName, rawInput) => {
+            return isFreshPress(rawInput)
+                ? {
+                      ...rawInput,
+                      consumedBy: playerClaimInputConsumer,
+                      isIgnoredByConsumer: true,
+                  }
+                : rawInput;
+        });
+    });
+}
 
 /**
  * Only a press that starts this frame counts, so the press that drops a player out doesn't claim a
@@ -235,24 +284,14 @@ function claimPressedDevices({
     rawInputs: Readonly<RawInputs> | undefined;
 }>) {
     const connectedDevicePlayerMap: DevicePlayerMap = currentInputDevices
-        ? omitObjectKeys(
-              devicePlayerMap,
-              getObjectTypedEntries(devicePlayerMap)
-                  .filter(([deviceKey]) => !currentInputDevices[deviceKey])
-                  .map(([deviceKey]) => deviceKey),
-          )
+        ? filterObject(devicePlayerMap, (deviceKey) => !!currentInputDevices[deviceKey])
         : devicePlayerMap;
 
     return claimingDeviceKeys
         .filter((deviceKey) => {
             return (
                 !connectedDevicePlayerMap[deviceKey] &&
-                getObjectTypedValues(rawInputs?.[deviceKey] || {}).some((rawInput) => {
-                    return (
-                        rawInput.direction !== InputDirection.Flat &&
-                        !rawInput.duration.milliseconds
-                    );
-                })
+                getObjectTypedValues(rawInputs?.[deviceKey] || {}).some(isFreshPress)
             );
         })
         .reduce<DevicePlayerMap>((claimedDevicePlayerMap, deviceKey) => {
