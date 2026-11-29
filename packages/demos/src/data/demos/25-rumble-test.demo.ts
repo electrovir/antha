@@ -34,10 +34,20 @@ const rumbleTests: ReadonlyArray<
         strongMagnitude: 0,
         weakMagnitude: 1,
     },
+    {
+        motors: 'Both motors',
+        strongMagnitude: 0.75,
+        weakMagnitude: 0.75,
+    },
+    {
+        motors: 'Both motors',
+        strongMagnitude: 0.5,
+        weakMagnitude: 0.5,
+    },
 ];
 
 const rumbleTestLabels = rumbleTests.map((test) => {
-    return `${test.motors}, ${rumbleDuration.seconds}s`;
+    return `${test.motors} ${Math.max(test.strongMagnitude, test.weakMagnitude) * 100}%`;
 });
 
 const pauseDuration = {
@@ -51,19 +61,25 @@ enum RunPhase {
 }
 
 async function playTest(test: (typeof rumbleTests)[number]) {
-    const actuator = navigator
+    const actuators = navigator
         .getGamepads()
-        .find((gamepad) => !!gamepad?.vibrationActuator)?.vibrationActuator;
-    if (!actuator) {
+        .flatMap((gamepad) => (gamepad?.vibrationActuator ? [gamepad.vibrationActuator] : []));
+
+    if (!actuators.length) {
         throw new Error('No gamepad with rumble found. Press a button on the controller first.');
     }
-    await actuator.playEffect('dual-rumble', {
-        duration: convertDuration(rumbleDuration, {
-            milliseconds: true,
-        }).milliseconds,
-        strongMagnitude: test.strongMagnitude,
-        weakMagnitude: test.weakMagnitude,
-    });
+
+    await Promise.all(
+        actuators.map(async (actuator) => {
+            await actuator.playEffect('dual-rumble', {
+                duration: convertDuration(rumbleDuration, {
+                    milliseconds: true,
+                }).milliseconds,
+                strongMagnitude: test.strongMagnitude,
+                weakMagnitude: test.weakMagnitude,
+            });
+        }),
+    );
 }
 
 const DemoRumbleTest = defineElement()({
@@ -142,12 +158,12 @@ const DemoRumbleTest = defineElement()({
         button {
             display: flex;
             align-items: center;
-            gap: 16px;
-            padding: 16px 20px;
+            gap: 12px;
+            padding: 8px 16px;
             border: 6px solid transparent;
             border-radius: 16px;
             font-family: inherit;
-            font-size: 26px;
+            font-size: 32px;
             text-align: left;
             ${colorCss(darkColors['vira-grey-on-self-body'])}
             cursor: pointer;
@@ -276,7 +292,9 @@ const DemoRumbleTest = defineElement()({
                 <div class="phase">${phaseText[state.phase]}</div>
                 ${activeTestLabel && isBusy
                     ? html`
-                          <div class="test-name">${activeTestLabel}</div>
+                          <div class="test-name">
+                              ${activeTestLabel}, ${rumbleDuration.seconds}s
+                          </div>
                           <div class="countdown">${secondsLeft.toFixed(1)}s</div>
                           <div class="bar">
                               <div

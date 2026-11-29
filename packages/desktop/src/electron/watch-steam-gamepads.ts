@@ -1,5 +1,5 @@
 /* node:coverage disable: this reads Linux input devices in the Electron main process. */
-// cspell:word joydev trackpad
+// cspell:word hidraw joydev trackpad
 import {type AnyDuration, convertDuration} from 'date-vir';
 import {closeSync, constants, openSync, readdirSync, readSync} from 'node:fs';
 import {readdir, readFile} from 'node:fs/promises';
@@ -17,6 +17,8 @@ import {
 } from '../steam/steam-virtual-gamepad.js';
 import {type AppLog, AppLogLevel, AppLogSource} from './app-log.js';
 import {createLinuxRumble} from './linux-rumble.js';
+import {openSteamDeckController, type SteamDeckController} from './steam-deck-controller.js';
+import {matchSteamDeckPress} from './steam-deck-pairing.js';
 
 const inputClassDirPath = '/sys/class/input';
 const pollInterval = {
@@ -29,14 +31,13 @@ const scanInterval = {
  * Steam's virtual gamepads only pass a rumble on when its strength changes, and then rumble for
  * about half a second. To hold a rumble, it is resent faster than that, alternating between the
  * requested strength and a slightly weaker one. Measured on a Steam Deck.
- *
- * On a Steam Deck, Steam plays this rumble on the trackpad haptics. The grip motors are stronger,
- * but only reachable through the Deck controller's own HID device (`ID_TRIGGER_RUMBLE_CMD`, as SDL
- * sends it), and nothing ties that device to the virtual gamepad Steam made for it. Sending there
- * would buzz the Deck in its dock while the player uses another controller.
  */
 const rumbleResendInterval = {
     milliseconds: 250,
+} as const satisfies AnyDuration;
+/** The Deck controller stops its grip motors about 50ms after the last rumble report. */
+const steamDeckRumbleResendInterval = {
+    milliseconds: 40,
 } as const satisfies AnyDuration;
 const rumbleAlternateOffset = 0.02;
 
@@ -57,6 +58,8 @@ type OpenGamepad = {
     id: string;
     slot: number;
     raw: RawJoydevState;
+    /** When a button on this gamepad was last pressed down, from `Date.now()`. */
+    lastPressTime: number | undefined;
     forceFeedback:
         | {
               fileDescriptor: number;
@@ -156,14 +159,29 @@ export function watchSteamGamepads({
     const rumbleResendTimers = new Map<string, ReturnType<typeof setInterval>>();
     const state: {
         hasLoggedRumbleFailure: boolean;
+        hasLoggedSteamDeckFailure: boolean;
         isStopped: boolean;
         linuxRumble: ReturnType<typeof createLinuxRumble> | undefined;
         scanTimeout: ReturnType<typeof setTimeout> | undefined;
+        steamDeck:
+            | {
+                  controller: SteamDeckController;
+                  /** When a button on the Deck controller was last pressed down. */
+                  lastPressTime: number | undefined;
+                  /**
+                   * The virtual gamepad Steam made for the Deck controller. Nothing in either
+                   * device names the other, so this is learned from a press that shows up on both.
+                   */
+                  joydevName: string | undefined;
+              }
+            | undefined;
     } = {
         hasLoggedRumbleFailure: false,
+        hasLoggedSteamDeckFailure: false,
         isStopped: false,
         linuxRumble: undefined,
         scanTimeout: undefined,
+        steamDeck: undefined,
     };
 
     function readSnapshot() {
@@ -188,6 +206,9 @@ export function watchSteamGamepads({
             closeSync(gamepad.forceFeedback.fileDescriptor);
         }
         gamepads.delete(joydevName);
+        if (state.steamDeck?.joydevName === joydevName) {
+            state.steamDeck.joydevName = undefined;
+        }
         appLog.write({
             level: AppLogLevel.Info,
             source: AppLogSource.Desktop,
@@ -225,6 +246,7 @@ export function watchSteamGamepads({
                  * zeros would show both triggers half pressed until the next poll.
                  */
                 raw: applyJoydevEvents(createRawJoydevState(), readWaitingBytes(fileDescriptor)),
+                lastPressTime: undefined,
                 forceFeedback:
                     forceFeedbackFileDescriptor == undefined
                         ? undefined
@@ -297,8 +319,31 @@ export function watchSteamGamepads({
                 value: 0,
             };
 
-            /** Returns whether the rumble is still playing. */
-            function sendRumble() {
+            /**
+             * Each sender returns whether the rumble is still playing.
+             *
+             * Steam plays a Deck controller rumble on its trackpad haptics. The grip motors are far
+             * stronger, and only reachable through the Deck controller itself.
+             */
+            function sendSteamDeckRumble() {
+                const steamDeck = state.steamDeck;
+
+                if (!steamDeck || steamDeck.joydevName !== joydevName) {
+                    return false;
+                }
+
+                const isStopping =
+                    Date.now() >= endTime || (strongMagnitude <= 0 && weakMagnitude <= 0);
+
+                steamDeck.controller.sendRumble({
+                    linuxRumble,
+                    strongMagnitude: isStopping ? 0 : strongMagnitude,
+                    weakMagnitude: isStopping ? 0 : weakMagnitude,
+                });
+                return !isStopping;
+            }
+
+            function sendVirtualGamepadRumble() {
                 const gamepad = joydevName ? gamepads.get(joydevName) : undefined;
                 const forceFeedback = gamepad?.forceFeedback;
 
@@ -353,19 +398,27 @@ export function watchSteamGamepads({
                 return !isStopping;
             }
 
+            const isSteamDeck = state.steamDeck?.joydevName === joydevName;
+            const sendRumble = isSteamDeck ? sendSteamDeckRumble : sendVirtualGamepadRumble;
+
             if (sendRumble()) {
                 rumbleResendTimers.set(
                     joydevName,
-                    setInterval(() => {
-                        try {
-                            if (!sendRumble()) {
+                    setInterval(
+                        () => {
+                            try {
+                                if (!sendRumble()) {
+                                    stopResendingRumble(joydevName);
+                                }
+                            } catch (error) {
                                 stopResendingRumble(joydevName);
+                                logRumbleFailure(error);
                             }
-                        } catch (error) {
-                            stopResendingRumble(joydevName);
-                            logRumbleFailure(error);
-                        }
-                    }, rumbleResendInterval.milliseconds),
+                        },
+                        isSteamDeck
+                            ? steamDeckRumbleResendInterval.milliseconds
+                            : rumbleResendInterval.milliseconds,
+                    ),
                 );
             }
         } catch (error) {
@@ -373,7 +426,44 @@ export function watchSteamGamepads({
         }
     }
 
+    async function openSteamDeck() {
+        try {
+            const controller = await openSteamDeckController();
+
+            if (!controller || state.isStopped) {
+                controller?.close();
+                return;
+            }
+
+            state.steamDeck = {
+                controller,
+                lastPressTime: undefined,
+                joydevName: undefined,
+            };
+            appLog.write({
+                level: AppLogLevel.Info,
+                source: AppLogSource.Desktop,
+                message: `Steam Deck controller opened: ${controller.hidrawName}`,
+            });
+        } catch (error) {
+            /** Udev grants access shortly after the device appears, so later scans retry. */
+            if (!state.hasLoggedSteamDeckFailure) {
+                state.hasLoggedSteamDeckFailure = true;
+                appLog.write({
+                    level: AppLogLevel.Warning,
+                    source: AppLogSource.Desktop,
+                    message: 'Failed to open the Steam Deck controller',
+                    error,
+                });
+            }
+        }
+    }
+
     async function scan() {
+        if (!state.steamDeck) {
+            await openSteamDeck();
+        }
+
         try {
             const joydevNames = (await readdir(inputClassDirPath)).filter((name) => {
                 return /^js\d+$/.test(name);
@@ -413,7 +503,69 @@ export function watchSteamGamepads({
         }
     }
 
+    function closeSteamDeck() {
+        if (state.steamDeck?.joydevName) {
+            stopResendingRumble(state.steamDeck.joydevName);
+        }
+        state.steamDeck?.controller.close();
+        state.steamDeck = undefined;
+    }
+
+    /** Links the Deck controller to the one virtual gamepad pressed at about the same time. */
+    function matchSteamDeckGamepad(now: number) {
+        const steamDeck = state.steamDeck;
+
+        if (!steamDeck) {
+            return;
+        }
+
+        try {
+            if (steamDeck.controller.readHasNewPress()) {
+                steamDeck.lastPressTime = now;
+            }
+        } catch {
+            closeSteamDeck();
+            return;
+        }
+
+        if (steamDeck.lastPressTime == undefined) {
+            return;
+        }
+
+        const match = matchSteamDeckPress({
+            deckPressTime: steamDeck.lastPressTime,
+            now,
+            gamepads: [...gamepads.entries()].map(
+                ([
+                    joydevName,
+                    gamepad,
+                ]) => {
+                    return {
+                        joydevName,
+                        lastPressTime: gamepad.lastPressTime,
+                    };
+                },
+            ),
+        });
+
+        if (!match.isSettled) {
+            return;
+        }
+
+        steamDeck.lastPressTime = undefined;
+
+        if (match.joydevName && match.joydevName !== steamDeck.joydevName) {
+            steamDeck.joydevName = match.joydevName;
+            appLog.write({
+                level: AppLogLevel.Info,
+                source: AppLogSource.Desktop,
+                message: `Steam Deck controller is gamepad ${gamepads.get(match.joydevName)?.id || ''}`,
+            });
+        }
+    }
+
     function poll() {
+        const now = Date.now();
         const changes = [...gamepads.entries()].map(
             ([
                 joydevName,
@@ -423,9 +575,15 @@ export function watchSteamGamepads({
                     const bytes = readWaitingBytes(gamepad.fileDescriptor);
 
                     if (bytes.byteLength) {
+                        const raw = applyJoydevEvents(gamepad.raw, bytes);
+                        const hasNewPress = raw.buttons.some((value, index) => {
+                            return value && !gamepad.raw.buttons[index];
+                        });
+
                         gamepads.set(joydevName, {
                             ...gamepad,
-                            raw: applyJoydevEvents(gamepad.raw, bytes),
+                            raw,
+                            lastPressTime: hasNewPress ? now : gamepad.lastPressTime,
                         });
                         return true;
                     }
@@ -437,6 +595,8 @@ export function watchSteamGamepads({
                 }
             },
         );
+
+        matchSteamDeckGamepad(now);
 
         if (changes.includes(true)) {
             onChange(readSnapshot());
@@ -456,6 +616,7 @@ export function watchSteamGamepads({
             state.isStopped = true;
             clearTimeout(state.scanTimeout);
             clearInterval(pollIntervalId);
+            closeSteamDeck();
             [...gamepads.entries()].forEach(
                 ([
                     joydevName,

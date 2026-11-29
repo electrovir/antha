@@ -1,5 +1,5 @@
 /* node:coverage disable: this calls libc on Linux through koffi. */
-// cspell:words ioctl eviocsff koffi libc
+// cspell:words hidiocsfeature hidraw ioctl eviocsff koffi libc
 import {type AnyDuration, convertDuration} from 'date-vir';
 import {writeSync} from 'node:fs';
 
@@ -19,6 +19,11 @@ const maxMagnitude = 0xff_ff;
 const maxReplayDuration = {
     milliseconds: 0xff_ff,
 } as const satisfies AnyDuration;
+
+/** `HIDIOCSFEATURE(length)` from `linux/hidraw.h`. */
+function toSendFeatureReportRequest(reportByteSize: number) {
+    return (0xc0_00_48_06 | (reportByteSize << 16)) >>> 0;
+}
 
 function writeEffectEvent({
     effectId,
@@ -44,8 +49,8 @@ function toMagnitude(value: number) {
 
 /**
  * Loads libc through koffi and returns functions that play rumble on a Linux input event device
- * (`/dev/input/eventN`) opened for writing. Rejects when koffi's native module or libc cannot be
- * loaded.
+ * (`/dev/input/eventN`) or send HID reports to one (`/dev/hidrawN`), opened for writing. Rejects
+ * when koffi's native module or libc cannot be loaded.
  *
  * @category Internal
  */
@@ -111,6 +116,30 @@ export async function createLinuxRumble() {
             });
 
             return uploadedEffectId;
+        },
+        /**
+         * Sends a feature report to a Linux HID device (`/dev/hidrawN`) opened for writing. The
+         * report's first byte is its report id.
+         */
+        sendFeatureReport({
+            fileDescriptor,
+            report,
+        }: Readonly<{
+            fileDescriptor: number;
+            report: Buffer;
+        }>) {
+            if (
+                Number(
+                    ioctl(
+                        fileDescriptor,
+                        toSendFeatureReportRequest(report.byteLength),
+                        'void *',
+                        report,
+                    ),
+                ) < 0
+            ) {
+                throw new Error(`Failed to send a HID feature report (errno ${koffi.errno()}).`);
+            }
         },
         /** Stops the effect in the `effectId` slot. The effect stays uploaded. */
         stopRumble({
