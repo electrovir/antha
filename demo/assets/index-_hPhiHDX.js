@@ -5210,7 +5210,7 @@ fn mainFragment(
                                 `))}</tbody></table>
                         </section>
                     `)}
-                `})}}),X=function(e){return e.SwitchPro=`switch-pro`,e.PlaystationDualShock=`playstation-dual-shock`,e.PlaystationDualShock4=`playstation-dual-shock-4`,e.PlaystationDualSense=`playstation-dual-sense`,e.SteamDeck=`steam-deck`,e.Xbox360=`xbox-360`,e.XboxWireless=`xbox-wireless`,e}({}),MH={"switch-pro":`Switch Pro Controller`,"playstation-dual-shock":`PlayStation DualShock`,"playstation-dual-shock-4":`PlayStation DualShock 4`,"playstation-dual-sense":`PlayStation DualSense`,"steam-deck":`Steam Deck`,"xbox-360":`Xbox 360`,"xbox-wireless":`Xbox Wireless`},NH=function(e){return e.Microsoft=`microsoft`,e.Nintendo=`nintendo`,e.Sony=`sony`,e.Valve=`valve`,e}({}),PH={"switch-pro":`Nintendo Switch Pro gamepad for the Nintendo Switch console.`,"playstation-dual-sense":`Sony PlayStation DualSense gamepad for the Sony PlayStation 5 console.`,"playstation-dual-shock":`Sony PlayStation DualShock gamepad for the Sony PlayStation 1 through Sony PlayStation 3 consoles.`,"playstation-dual-shock-4":`Sony PlayStation DualShock 4 gamepad for the Sony PlayStation 4 console.`,"steam-deck":`Gamepad for the Valve Steam Deck handheld console.`,"xbox-360":`Microsoft Xbox 360 gamepad for the Microsoft Xbox 360 console. Can be wired or wireless.`,"xbox-wireless":`Microsoft Xbox Wireless gamepad for Microsoft Xbox One through Xbox Series X/S consoles.`},Z=function(e){return e.FaceAccept=`face-accept`,e.FaceCancel=`face-cancel`,e.FaceAlt1=`face-alt-1`,e.FaceAlt2=`face-alt-2`,e.L1=`L1`,e.L2=`L2`,e.L3=`L3`,e.R1=`R1`,e.R2=`R2`,e.R3=`R3`,e.LeftStickX=`left-stick-x`,e.LeftStickY=`left-stick-y`,e.RightStickX=`right-stick-x`,e.RightStickY=`right-stick-y`,e.DPad=`d-pad`,e.DPadDown=`d-pad-down`,e.DPadLeft=`d-pad-left`,e.DPadRight=`d-pad-right`,e.DPadUp=`d-pad-up`,e.Select=`select`,e.Logo=`logo`,e.Start=`start`,e.Capture=`capture`,e.Home=`home`,e.Mute=`mute`,e.Share=`share`,e.TouchPad=`touch-pad`,e}({}),FH={[X.SwitchPro]:{L1:`L`,R1:`R`,L2:`ZL`,R2:`ZR`,"face-accept":`A`,"face-cancel":`B`,"face-alt-1":`X`,"face-alt-2":`Y`,select:`minus`,start:`plus`},[X.PlaystationDualShock]:{"face-accept":`X`,"face-cancel":`O`,"face-alt-1":`square`,"face-alt-2":`triangle`},[X.PlaystationDualShock4]:{"face-accept":`X`,"face-cancel":`O`,"face-alt-1":`square`,"face-alt-2":`triangle`,select:`share`},[X.PlaystationDualSense]:{"face-accept":`X`,"face-cancel":`O`,"face-alt-1":`square`,"face-alt-2":`triangle`,select:`create`,start:`options`},[X.SteamDeck]:{"face-accept":`A`,"face-cancel":`B`,"face-alt-1":`X`,"face-alt-2":`Y`,select:`view`,start:`menu`},[X.Xbox360]:{L1:`LB`,R1:`RB`,L2:`LT`,R2:`RT`,"face-accept":`A`,"face-cancel":`B`,"face-alt-1":`X`,"face-alt-2":`Y`,select:`back`},[X.XboxWireless]:{L1:`LB`,R1:`RB`,L2:`LT`,R2:`RT`,"face-accept":`A`,"face-cancel":`B`,"face-alt-1":`X`,"face-alt-2":`Y`,select:`view`,start:`menu`}},IH=[{gamepadModels:[X.SwitchPro],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Home},systemVersions:[{browserVersion:`17.2.1`,browserName:`Safari`,osName:`macOS`,osVersion:`10.15.7`}],notes:{info:`The capture / screenshot button is not detected by this browser.`}},{gamepadModels:[X.XboxWireless],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo},systemVersions:[{browserVersion:`17.2.1`,browserName:`Safari`,osName:`macOS`,osVersion:`10.15.7`}],notes:{info:`The share button is not detected by this browser.`}},{gamepadModels:[X.SwitchPro],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceCancel,"button-1":Z.FaceAccept,"button-2":Z.FaceAlt2,"button-3":Z.FaceAlt1,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Home,"button-17":Z.Capture},systemVersions:[{browserVersion:`117.0.0.0`,browserName:`Chrome`,osName:`macOS`,osVersion:`10.15.7`}],notes:void 0},{inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo,"button-17":Z.TouchPad},gamepadModels:[X.PlaystationDualSense],systemVersions:[{browserVersion:`117.0.0.0`,browserName:`Chrome`,osName:`macOS`,osVersion:`10.15.7`}],notes:{info:`Touch pad navigation and the mute button are not detected by this browser.`}},{inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo},gamepadModels:[X.PlaystationDualSense],systemVersions:[{browserVersion:`17.2.1`,browserName:`Safari`,osName:`macOS`,osVersion:`10.15.7`}],notes:{info:`Touch pad navigation, the touch pad button, and the mute button are not detected by this browser.`}},{inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"axe-4":Z.L2,"axe-5":Z.R2,"axe-6":Z.DPad,"button-0":Z.FaceAlt1,"button-1":Z.FaceAccept,"button-2":Z.FaceCancel,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.Logo,"button-13":Z.TouchPad,"button-14":Z.Mute,"button-15":Z.DPadRight,"button-16":Z.Logo,"button-17":Z.TouchPad},gamepadModels:[X.PlaystationDualSense],systemVersions:[{browserVersion:`109.0`,browserName:`Firefox`,osName:`macOS`,osVersion:`10.15`}],notes:{warning:`This browser has major issues reading this gamepad.`}},{gamepadModels:[X.XboxWireless],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"axe-4":Z.DPad,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":`unknown`,"button-3":Z.FaceAlt1,"button-4":Z.FaceAlt2,"button-5":`unknown`,"button-6":Z.L1,"button-7":Z.R1,"button-8":`unknown`,"button-9":`unknown`,"button-10":Z.Select,"button-11":Z.Start,"button-12":Z.Logo,"button-13":Z.L3,"button-14":Z.R3,"button-15":Z.L2,"button-16":Z.R2},systemVersions:[{browserVersion:`109.0`,browserName:`Firefox`,osName:`macOS`,osVersion:`10.15`}],notes:{warning:`This browser has major issues reading this gamepad.`}},{gamepadModels:[X.XboxWireless],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-17":Z.Share},systemVersions:[{browserVersion:`117.0.0.0`,browserName:`Chrome`,osName:`macOS`,osVersion:`10.15.7`}],notes:void 0},{gamepadModels:[X.Xbox360],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo},systemVersions:[{browserVersion:`unknown`,browserName:`Chrome`,osName:`Linux`,osVersion:``}],notes:void 0},{gamepadModels:[X.Xbox360],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo},systemVersions:[{browserVersion:`154.0`,browserName:`Firefox`,osName:`Linux`,osVersion:``}],notes:void 0},{gamepadModels:[X.SteamDeck],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight},systemVersions:[{browserVersion:`unknown`,browserName:`Chrome`,osName:`Linux`,osVersion:``}],notes:void 0},{gamepadModels:[X.SteamDeck],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt2,"button-3":Z.FaceAlt1,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight},systemVersions:[{browserVersion:`154.0`,browserName:`Firefox`,osName:`Linux`,osVersion:``}],notes:{info:`Button 16 exists but can't be triggered. Back bumpers do not show up. Start / Menu button cannot be held.`,warning:`This gamepad only registers on Firefox.`}}],LH={"Pro Controller Extended Gamepad":X.SwitchPro,"Xbox Wireless Controller Extended Gamepad":X.XboxWireless,"DualSense Wireless Controller Extended Gamepad":X.PlaystationDualSense,"Wireless Controller Extended Gamepad":X.PlaystationDualSense,"54c-ce6-Wireless Controller":X.PlaystationDualSense,"45e-b13-Xbox Wireless Controller":X.XboxWireless,"045e-02a1-Xbox 360 Wireless Receiver":X.Xbox360,"28de-11ff-Microsoft X-Box 360 pad 0":X.SteamDeck,"Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)":X.SwitchPro,"Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)":X.PlaystationDualSense,"Xbox Series X Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b12)":X.XboxWireless,"Microsoft X-Box 360 pad 0 (STANDARD GAMEPAD Vendor: 28de Product: 11ff)":X.SteamDeck,"Xbox 360 Wireless Receiver (STANDARD GAMEPAD Vendor: 045e Product: 02a1)":X.Xbox360,"DUALSHOCK 4 Wireless Controller Extended Gamepad":X.PlaystationDualShock4,"DUALSHOCK 4 Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)":X.PlaystationDualShock4,"54c-9cc-DUALSHOCK 4 Wireless Controller":X.PlaystationDualShock4,"HID-compliant game controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)":X.XboxWireless},RH={[X.SwitchPro]:NH.Nintendo,[X.Xbox360]:NH.Microsoft,[X.XboxWireless]:NH.Microsoft,[X.PlaystationDualSense]:NH.Sony,[X.PlaystationDualShock]:NH.Sony,[X.PlaystationDualShock4]:NH.Sony,[X.SteamDeck]:NH.Valve},zH={AmazonBot:`amazonbot`,"Amazon Silk":`amazon_silk`,"Android Browser":`android`,BaiduSpider:`baiduspider`,Bada:`bada`,"Bertina Browser":`bertina`,BingCrawler:`bingcrawler`,Brave:`brave`,BlackBerry:`blackberry`,"ChatGPT-User":`chatgpt_user`,Chrome:`chrome`,ClaudeBot:`claudebot`,Chromium:`chromium`,Diffbot:`diffbot`,DuckDuckBot:`duckduckbot`,DuckDuckGo:`duckduckgo`,Electron:`electron`,Epiphany:`epiphany`,FacebookExternalHit:`facebookexternalhit`,Firefox:`firefox`,Freebox:`freebox`,Focus:`focus`,Generic:`generic`,"Google Search":`google_search`,Googlebot:`googlebot`,GPTBot:`gptbot`,"HeyTap Browser":`heytap`,"Internet Explorer":`ie`,InternetArchiveCrawler:`internetarchivecrawler`,"K-Meleon":`k_meleon`,Ladybird:`ladybird`,LibreWolf:`librewolf`,Linespider:`linespider`,Maxthon:`maxthon`,"Meta-ExternalAds":`meta_externalads`,"Meta-ExternalAgent":`meta_externalagent`,"Meta-ExternalFetcher":`meta_externalfetcher`,"Meta-WebIndexer":`meta_webindexer`,"Microsoft Edge":`edge`,"MZ Browser":`mz`,"NAVER Whale Browser":`naver`,"OAI-SearchBot":`oai_searchbot`,Omgilibot:`omgilibot`,Opera:`opera`,"Opera Coast":`opera_coast`,"Pale Moon":`pale_moon`,PerplexityBot:`perplexitybot`,"Perplexity-User":`perplexity_user`,PhantomJS:`phantomjs`,PingdomBot:`pingdombot`,Puffin:`puffin`,QQ:`qq`,QQLite:`qqlite`,QupZilla:`qupzilla`,Roku:`roku`,Safari:`safari`,Sailfish:`sailfish`,"Samsung Internet for Android":`samsung_internet`,SlackBot:`slackbot`,SeaMonkey:`seamonkey`,Sleipnir:`sleipnir`,"Sogou Browser":`sogou`,Swing:`swing`,Tizen:`tizen`,"UC Browser":`uc`,"Vivo Browser":`vivo`,Vivaldi:`vivaldi`,"WebOS Browser":`webos`,WeChat:`wechat`,YahooSlurp:`yahooslurp`,"Yandex Browser":`yandex`,YandexBot:`yandexbot`,YouBot:`youbot`},BH={amazonbot:`AmazonBot`,amazon_silk:`Amazon Silk`,android:`Android Browser`,baiduspider:`BaiduSpider`,bada:`Bada`,bertina:`Bertina Browser`,bingcrawler:`BingCrawler`,blackberry:`BlackBerry`,brave:`Brave`,chatgpt_user:`ChatGPT-User`,chrome:`Chrome`,claudebot:`ClaudeBot`,chromium:`Chromium`,diffbot:`Diffbot`,duckduckbot:`DuckDuckBot`,duckduckgo:`DuckDuckGo`,edge:`Microsoft Edge`,electron:`Electron`,epiphany:`Epiphany`,facebookexternalhit:`FacebookExternalHit`,firefox:`Firefox`,freebox:`Freebox`,focus:`Focus`,generic:`Generic`,google_search:`Google Search`,googlebot:`Googlebot`,gptbot:`GPTBot`,heytap:`HeyTap Browser`,ie:`Internet Explorer`,internetarchivecrawler:`InternetArchiveCrawler`,k_meleon:`K-Meleon`,ladybird:`Ladybird`,librewolf:`LibreWolf`,linespider:`Linespider`,maxthon:`Maxthon`,meta_externalads:`Meta-ExternalAds`,meta_externalagent:`Meta-ExternalAgent`,meta_externalfetcher:`Meta-ExternalFetcher`,meta_webindexer:`Meta-WebIndexer`,mz:`MZ Browser`,naver:`NAVER Whale Browser`,oai_searchbot:`OAI-SearchBot`,omgilibot:`Omgilibot`,opera:`Opera`,opera_coast:`Opera Coast`,pale_moon:`Pale Moon`,perplexitybot:`PerplexityBot`,perplexity_user:`Perplexity-User`,phantomjs:`PhantomJS`,pingdombot:`PingdomBot`,puffin:`Puffin`,qq:`QQ Browser`,qqlite:`QQ Browser Lite`,qupzilla:`QupZilla`,roku:`Roku`,safari:`Safari`,sailfish:`Sailfish`,samsung_internet:`Samsung Internet for Android`,seamonkey:`SeaMonkey`,slackbot:`SlackBot`,sleipnir:`Sleipnir`,sogou:`Sogou Browser`,swing:`Swing`,tizen:`Tizen`,uc:`UC Browser`,vivo:`Vivo Browser`,vivaldi:`Vivaldi`,webos:`WebOS Browser`,wechat:`WeChat`,yahooslurp:`YahooSlurp`,yandex:`Yandex Browser`,yandexbot:`YandexBot`,youbot:`YouBot`},VH={bot:`bot`,desktop:`desktop`,mobile:`mobile`,tablet:`tablet`,tv:`tv`},HH={Android:`Android`,Bada:`Bada`,BlackBerry:`BlackBerry`,ChromeOS:`Chrome OS`,HarmonyOS:`HarmonyOS`,iOS:`iOS`,Linux:`Linux`,MacOS:`macOS`,PlayStation4:`PlayStation 4`,Roku:`Roku`,Tizen:`Tizen`,WebOS:`WebOS`,Windows:`Windows`,WindowsPhone:`Windows Phone`},UH={Blink:`Blink`,EdgeHTML:`EdgeHTML`,Gecko:`Gecko`,LibWeb:`LibWeb`,Presto:`Presto`,Trident:`Trident`,WebKit:`WebKit`},Q=function(){function e(){}return e.getFirstMatch=function(e,t){var n=t.match(e);return n&&n.length>0&&n[1]||``},e.getSecondMatch=function(e,t){var n=t.match(e);return n&&n.length>1&&n[2]||``},e.matchAndReturnConst=function(e,t,n){if(e.test(t))return n},e.isFirefoxOnIpad=function(e){var t=e.indexOf(`Macintosh`);if(t===-1)return!1;var n=e.indexOf(` FxiOS`,t+9);return n!==-1&&e.indexOf(`/`,n+6)!==-1},e.getWindowsVersionName=function(e){switch(e){case`NT`:return`NT`;case`XP`:return`XP`;case`NT 5.0`:return`2000`;case`NT 5.1`:return`XP`;case`NT 5.2`:return`2003`;case`NT 6.0`:return`Vista`;case`NT 6.1`:return`7`;case`NT 6.2`:return`8`;case`NT 6.3`:return`8.1`;case`NT 10.0`:return`10`;default:return}},e.getMacOSVersionName=function(e){var t=e.split(`.`).splice(0,2).map(function(e){return parseInt(e,10)||0});t.push(0);var n=t[0],r=t[1];if(n===10)switch(r){case 5:return`Leopard`;case 6:return`Snow Leopard`;case 7:return`Lion`;case 8:return`Mountain Lion`;case 9:return`Mavericks`;case 10:return`Yosemite`;case 11:return`El Capitan`;case 12:return`Sierra`;case 13:return`High Sierra`;case 14:return`Mojave`;case 15:return`Catalina`;default:return}switch(n){case 11:return`Big Sur`;case 12:return`Monterey`;case 13:return`Ventura`;case 14:return`Sonoma`;case 15:return`Sequoia`;default:return}},e.getAndroidVersionName=function(e){var t=e.split(`.`).splice(0,2).map(function(e){return parseInt(e,10)||0});if(t.push(0),!(t[0]===1&&t[1]<5)){if(t[0]===1&&t[1]<6)return`Cupcake`;if(t[0]===1&&t[1]>=6)return`Donut`;if(t[0]===2&&t[1]<2)return`Eclair`;if(t[0]===2&&t[1]===2)return`Froyo`;if(t[0]===2&&t[1]>2)return`Gingerbread`;if(t[0]===3)return`Honeycomb`;if(t[0]===4&&t[1]<1)return`Ice Cream Sandwich`;if(t[0]===4&&t[1]<4)return`Jelly Bean`;if(t[0]===4&&t[1]>=4)return`KitKat`;if(t[0]===5)return`Lollipop`;if(t[0]===6)return`Marshmallow`;if(t[0]===7)return`Nougat`;if(t[0]===8)return`Oreo`;if(t[0]===9)return`Pie`}},e.getVersionPrecision=function(e){return e.split(`.`).length},e.compareVersions=function(t,n,r){r===void 0&&(r=!1);var i=e.getVersionPrecision(t),a=e.getVersionPrecision(n),o=Math.max(i,a),s=0,c=e.map([t,n],function(t){var n=o-e.getVersionPrecision(t),r=t+Array(n+1).join(`.0`);return e.map(r.split(`.`),function(e){return Array(20-e.length).join(`0`)+e}).reverse()});for(r&&(s=o-Math.min(i,a)),--o;o>=s;){if(c[0][o]>c[1][o])return 1;if(c[0][o]===c[1][o]){if(o===s)return 0;--o}else if(c[0][o]<c[1][o])return-1}},e.map=function(e,t){var n=[],r;if(Array.prototype.map)return Array.prototype.map.call(e,t);for(r=0;r<e.length;r+=1)n.push(t(e[r]));return n},e.find=function(e,t){var n,r;if(Array.prototype.find)return Array.prototype.find.call(e,t);for(n=0,r=e.length;n<r;n+=1){var i=e[n];if(t(i,n))return i}},e.assign=function(e){var t=e,n,r,i=[...arguments].slice(1);if(Object.assign)return Object.assign.apply(Object,[e].concat(i));var a=function(){var e=i[n];typeof e==`object`&&e&&Object.keys(e).forEach(function(n){t[n]=e[n]})};for(n=0,r=i.length;n<r;n+=1)a();return e},e.getBrowserAlias=function(e){return zH[e]},e.getBrowserTypeByAlias=function(e){return BH[e]||``},e}(),WH=/version\/(\d+(\.?_?\d+)+)/i,GH=[{test:[/gptbot/i],describe:function(e){var t={name:`GPTBot`},n=Q.getFirstMatch(/gptbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/chatgpt-user/i],describe:function(e){var t={name:`ChatGPT-User`},n=Q.getFirstMatch(/chatgpt-user\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/oai-searchbot/i],describe:function(e){var t={name:`OAI-SearchBot`},n=Q.getFirstMatch(/oai-searchbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/claudebot/i,/claude-web/i,/claude-user/i,/claude-searchbot/i],describe:function(e){var t={name:`ClaudeBot`},n=Q.getFirstMatch(/(?:claudebot|claude-web|claude-user|claude-searchbot)\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/omgilibot/i,/webzio-extended/i],describe:function(e){var t={name:`Omgilibot`},n=Q.getFirstMatch(/(?:omgilibot|webzio-extended)\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/diffbot/i],describe:function(e){var t={name:`Diffbot`},n=Q.getFirstMatch(/diffbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/perplexitybot/i],describe:function(e){var t={name:`PerplexityBot`},n=Q.getFirstMatch(/perplexitybot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/perplexity-user/i],describe:function(e){var t={name:`Perplexity-User`},n=Q.getFirstMatch(/perplexity-user\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/youbot/i],describe:function(e){var t={name:`YouBot`},n=Q.getFirstMatch(/youbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/meta-webindexer/i],describe:function(e){var t={name:`Meta-WebIndexer`},n=Q.getFirstMatch(/meta-webindexer\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/meta-externalads/i],describe:function(e){var t={name:`Meta-ExternalAds`},n=Q.getFirstMatch(/meta-externalads\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/meta-externalagent/i],describe:function(e){var t={name:`Meta-ExternalAgent`},n=Q.getFirstMatch(/meta-externalagent\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/meta-externalfetcher/i],describe:function(e){var t={name:`Meta-ExternalFetcher`},n=Q.getFirstMatch(/meta-externalfetcher\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/googlebot/i],describe:function(e){var t={name:`Googlebot`},n=Q.getFirstMatch(/googlebot\/(\d+(\.\d+))/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/linespider/i],describe:function(e){var t={name:`Linespider`},n=Q.getFirstMatch(/(?:linespider)(?:-[-\w]{1,64})?[\s/](\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/amazonbot/i],describe:function(e){var t={name:`AmazonBot`},n=Q.getFirstMatch(/amazonbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/bingbot/i],describe:function(e){var t={name:`BingCrawler`},n=Q.getFirstMatch(/bingbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/baiduspider/i],describe:function(e){var t={name:`BaiduSpider`},n=Q.getFirstMatch(/baiduspider\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/duckduckbot/i],describe:function(e){var t={name:`DuckDuckBot`},n=Q.getFirstMatch(/duckduckbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/ia_archiver/i],describe:function(e){var t={name:`InternetArchiveCrawler`},n=Q.getFirstMatch(/ia_archiver\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/facebookexternalhit/i,/facebookcatalog/i],describe:function(){return{name:`FacebookExternalHit`}}},{test:[/slackbot/i,/slack-imgProxy/i],describe:function(e){var t={name:`SlackBot`},n=Q.getFirstMatch(/(?:slackbot|slack-imgproxy)(?:-[-\w]{1,64})?[\s/](\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/yahoo!?[\s/]*slurp/i],describe:function(){return{name:`YahooSlurp`}}},{test:[/yandexbot/i,/yandexmobilebot/i],describe:function(){return{name:`YandexBot`}}},{test:[/pingdom/i],describe:function(){return{name:`PingdomBot`}}},{test:[/opera/i],describe:function(e){var t={name:`Opera`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:opera)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/opr\/|opios/i],describe:function(e){var t={name:`Opera`},n=Q.getFirstMatch(/(?:opr|opios)[\s/](\d+(?:\.\d+)*)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/SamsungBrowser/i],describe:function(e){var t={name:`Samsung Internet for Android`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:SamsungBrowser)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/Whale/i],describe:function(e){var t={name:`NAVER Whale Browser`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:whale)[\s/](\d+(?:\.\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/PaleMoon/i],describe:function(e){var t={name:`Pale Moon`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:PaleMoon)[\s/](\d+(?:\.\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/HeyTapBrowser/i],describe:function(e){var t={name:`HeyTap Browser`},n=Q.getFirstMatch(/(?:HeyTapBrowser)[\s/](\d+(?:\.\d+)*)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/VivoBrowser/i],describe:function(e){var t={name:`Vivo Browser`},n=Q.getFirstMatch(/(?:VivoBrowser)[\s/](\d+(?:\.\d+)*)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/MZBrowser/i],describe:function(e){var t={name:`MZ Browser`},n=Q.getFirstMatch(/(?:MZBrowser)[\s/](\d+(?:\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/focus/i],describe:function(e){var t={name:`Focus`},n=Q.getFirstMatch(/(?:focus)[\s/](\d+(?:\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/swing/i],describe:function(e){var t={name:`Swing`},n=Q.getFirstMatch(/(?:swing)[\s/](\d+(?:\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/coast/i],describe:function(e){var t={name:`Opera Coast`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:coast)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/opt\/\d+(?:.?_?\d+)+/i],describe:function(e){var t={name:`Opera Touch`},n=Q.getFirstMatch(/(?:opt)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/\sbertina\//i],describe:function(e){var t={name:`Bertina Browser`},n=Q.getFirstMatch(/(?:bertina)\/(\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/yabrowser/i],describe:function(e){var t={name:`Yandex Browser`},n=Q.getFirstMatch(/(?:yabrowser)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/ucbrowser|ucmobile\//i,/\bucpc\//i,/\bubrowser\//i],describe:function(e){var t={name:`UC Browser`},n=Q.getFirstMatch(/(?:ucbrowser[\s/]?|ucmobile\/|\bucpc\/|\bubrowser\/)(\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/Maxthon|mxios/i],describe:function(e){var t={name:`Maxthon`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:Maxthon|mxios)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/epiphany/i],describe:function(e){var t={name:`Epiphany`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:epiphany)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/puffin/i],describe:function(e){var t={name:`Puffin`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:puffin)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/sleipnir/i],describe:function(e){var t={name:`Sleipnir`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:sleipnir)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/k-meleon/i],describe:function(e){var t={name:`K-Meleon`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:k-meleon)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/micromessenger/i],describe:function(e){var t={name:`WeChat`},n=Q.getFirstMatch(/(?:micromessenger)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/qqbrowser/i],describe:function(e){var t={name:/qqbrowserlite/i.test(e)?`QQ Browser Lite`:`QQ Browser`},n=Q.getFirstMatch(/(?:qqbrowserlite|qqbrowser)[/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/msie|trident/i],describe:function(e){var t={name:`Internet Explorer`},n=Q.getFirstMatch(/(?:msie |rv:)(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/\sedg\//i],describe:function(e){var t={name:`Microsoft Edge`},n=Q.getFirstMatch(/\sedg\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/edg([ea]|ios)\//i],describe:function(e){var t={name:`Microsoft Edge`},n=Q.getSecondMatch(/edg([ea]|ios)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){return e.hasBrand(`Vivaldi`)?!0:e.test(/vivaldi/i)},describe:function(e,t){var n={name:`Vivaldi`};if(t){var r=t.getBrandVersion(`Vivaldi`);if(r)return n.version=r,n}var i=Q.getFirstMatch(/vivaldi\/(\d+(\.?_?\d+)+)/i,e);return i&&(n.version=i),n}},{test:[/seamonkey/i],describe:function(e){var t={name:`SeaMonkey`},n=Q.getFirstMatch(/seamonkey\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/sailfish/i],describe:function(e){var t={name:`Sailfish`},n=Q.getFirstMatch(/sailfish\s?browser\/(\d+(\.\d+)?)/i,e);return n&&(t.version=n),t}},{test:[/silk/i],describe:function(e){var t={name:`Amazon Silk`},n=Q.getFirstMatch(/silk\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/phantom/i],describe:function(e){var t={name:`PhantomJS`},n=Q.getFirstMatch(/phantomjs\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/slimerjs/i],describe:function(e){var t={name:`SlimerJS`},n=Q.getFirstMatch(/slimerjs\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/blackberry|\bbb\d+/i,/rim\stablet/i],describe:function(e){var t={name:`BlackBerry`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/blackberry[\d]+\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/(web|hpw)[o0]s/i],describe:function(e){var t={name:`WebOS Browser`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/w(?:eb)?[o0]sbrowser\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/bada/i],describe:function(e){var t={name:`Bada`},n=Q.getFirstMatch(/dolfin\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/tizen/i],describe:function(e){var t={name:`Tizen`},n=Q.getFirstMatch(/(?:tizen\s?)?browser\/(\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/qupzilla/i],describe:function(e){var t={name:`QupZilla`},n=Q.getFirstMatch(/(?:qupzilla)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/librewolf/i],describe:function(e){var t={name:`LibreWolf`},n=Q.getFirstMatch(/(?:librewolf)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/firefox|iceweasel|fxios/i],describe:function(e){var t={name:`Firefox`},n=Q.getFirstMatch(/(?:firefox|iceweasel|fxios)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/electron/i],describe:function(e){var t={name:`Electron`},n=Q.getFirstMatch(/(?:electron)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/sogoumobilebrowser/i,/metasr/i,/se 2\.[x]/i],describe:function(e){var t={name:`Sogou Browser`},n=Q.getFirstMatch(/(?:sogoumobilebrowser)[\s/](\d+(\.?_?\d+)+)/i,e),r=Q.getFirstMatch(/(?:chrome|crios|crmo)\/(\d+(\.?_?\d+)+)/i,e),i=Q.getFirstMatch(/se ([\d.]+)x/i,e),a=n||r||i;return a&&(t.version=a),t}},{test:[/MiuiBrowser/i],describe:function(e){var t={name:`Miui`},n=Q.getFirstMatch(/(?:MiuiBrowser)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){return e.hasBrand(`DuckDuckGo`)?!0:e.test(/\sDdg\/[\d.]+$/i)},describe:function(e,t){var n={name:`DuckDuckGo`};if(t){var r=t.getBrandVersion(`DuckDuckGo`);if(r)return n.version=r,n}var i=Q.getFirstMatch(/\sDdg\/([\d.]+)$/i,e);return i&&(n.version=i),n}},{test:function(e){return e.hasBrand(`Brave`)},describe:function(e,t){var n={name:`Brave`};if(t){var r=t.getBrandVersion(`Brave`);if(r)return n.version=r,n}return n}},{test:[/chromium/i],describe:function(e){var t={name:`Chromium`},n=Q.getFirstMatch(/(?:chromium)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:chrome)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/ladybird/i],describe:function(e){var t={name:`Ladybird`},n=Q.getFirstMatch(/ladybird\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/chrome|crios|crmo/i],describe:function(e){var t={name:`Chrome`},n=Q.getFirstMatch(/(?:chrome|crios|crmo)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/\bGSA\//i],describe:function(e){var t={name:`Google Search`},n=Q.getFirstMatch(/(?:GSA)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){var t=!e.test(/like android/i),n=e.test(/android/i);return t&&n},describe:function(e){var t={name:`Android Browser`},n=Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/playstation 4/i],describe:function(e){var t={name:`PlayStation 4`},n=Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/freebox/i],describe:function(e){var t={name:`Freebox`},n=Q.getFirstMatch(/navigateur web\/(\d+(\.\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/safari|applewebkit/i],describe:function(e){var t={name:`Safari`},n=Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/.*/i],describe:function(e){var t=e.search(`\\(`)===-1?/^(.*)\/([^/]*) /:/^(.*)\/([^/]*)[ \t]\((.*)/;return{name:Q.getFirstMatch(t,e),version:Q.getSecondMatch(t,e)}}}],KH=[{test:[/Roku\/DVP/],describe:function(e){var t=Q.getFirstMatch(/Roku\/DVP-(\d+\.\d+)/i,e);return{name:HH.Roku,version:t}}},{test:[/windows phone/i],describe:function(e){var t=Q.getFirstMatch(/windows phone (?:os)?\s?(\d+(\.\d+)*)/i,e);return{name:HH.WindowsPhone,version:t}}},{test:[/windows /i],describe:function(e){var t=Q.getFirstMatch(/Windows ((NT|XP)( \d\d?.\d)?)/i,e),n=Q.getWindowsVersionName(t);return{name:HH.Windows,version:t,versionName:n}}},{test:function(e){return Q.isFirefoxOnIpad(e.getUA())},describe:function(e){var t={name:HH.iOS},n=Q.getSecondMatch(/(Version\/)(\d[\d.]+)/,e);return n&&(t.version=n),t}},{test:[/macintosh/i],describe:function(e){var t=Q.getFirstMatch(/mac os x (\d+(\.?_?\d+)+)/i,e).replace(/[_\s]/g,`.`),n=Q.getMacOSVersionName(t),r={name:HH.MacOS,version:t};return n&&(r.versionName=n),r}},{test:[/(ipod|iphone|ipad)/i],describe:function(e){var t=Q.getFirstMatch(/os (\d+([_\s]\d+)*) like mac os x/i,e).replace(/[_\s]/g,`.`),n=Q.getFirstMatch(/version\/(\d+(\.\d+)*) mobile\/\w+ safari\//i,e);return/^18(\.|$)/.test(t)&&parseInt(n,10)>=26&&(t=n),{name:HH.iOS,version:t}}},{test:[/OpenHarmony/i],describe:function(e){var t=Q.getFirstMatch(/OpenHarmony\s+(\d+(\.\d+)*)/i,e);return{name:HH.HarmonyOS,version:t}}},{test:function(e){var t=!e.test(/like android/i),n=e.test(/android/i);return t&&n},describe:function(e){var t=Q.getFirstMatch(/android[\s/-](\d+(\.\d+)*)/i,e),n=Q.getAndroidVersionName(t),r={name:HH.Android,version:t};return n&&(r.versionName=n),r}},{test:[/(web|hpw)[o0]s/i],describe:function(e){var t=Q.getFirstMatch(/(?:web|hpw)[o0]s\/(\d+(\.\d+)*)/i,e),n={name:HH.WebOS};return t&&t.length&&(n.version=t),n}},{test:[/blackberry|\bbb\d+/i,/rim\stablet/i],describe:function(e){var t=Q.getFirstMatch(/rim\stablet\sos\s(\d+(\.\d+)*)/i,e)||Q.getFirstMatch(/blackberry\d+\/(\d+([_\s]\d+)*)/i,e)||Q.getFirstMatch(/\bbb(\d+)/i,e);return{name:HH.BlackBerry,version:t}}},{test:[/bada/i],describe:function(e){var t=Q.getFirstMatch(/bada\/(\d+(\.\d+)*)/i,e);return{name:HH.Bada,version:t}}},{test:[/tizen/i],describe:function(e){var t=Q.getFirstMatch(/tizen[/\s](\d+(\.\d+)*)/i,e);return{name:HH.Tizen,version:t}}},{test:[/linux/i],describe:function(){return{name:HH.Linux}}},{test:[/CrOS/],describe:function(){return{name:HH.ChromeOS}}},{test:[/PlayStation 4/],describe:function(e){var t=Q.getFirstMatch(/PlayStation 4[/\s](\d+(\.\d+)*)/i,e);return{name:HH.PlayStation4,version:t}}}],qH=[{test:[/googlebot/i],describe:function(){return{type:VH.bot,vendor:`Google`}}},{test:[/linespider/i],describe:function(){return{type:VH.bot,vendor:`Line`}}},{test:[/amazonbot/i],describe:function(){return{type:VH.bot,vendor:`Amazon`}}},{test:[/gptbot/i],describe:function(){return{type:VH.bot,vendor:`OpenAI`}}},{test:[/chatgpt-user/i],describe:function(){return{type:VH.bot,vendor:`OpenAI`}}},{test:[/oai-searchbot/i],describe:function(){return{type:VH.bot,vendor:`OpenAI`}}},{test:[/baiduspider/i],describe:function(){return{type:VH.bot,vendor:`Baidu`}}},{test:[/bingbot/i],describe:function(){return{type:VH.bot,vendor:`Bing`}}},{test:[/duckduckbot/i],describe:function(){return{type:VH.bot,vendor:`DuckDuckGo`}}},{test:[/claudebot/i,/claude-web/i,/claude-user/i,/claude-searchbot/i],describe:function(){return{type:VH.bot,vendor:`Anthropic`}}},{test:[/omgilibot/i,/webzio-extended/i],describe:function(){return{type:VH.bot,vendor:`Webz.io`}}},{test:[/diffbot/i],describe:function(){return{type:VH.bot,vendor:`Diffbot`}}},{test:[/perplexitybot/i],describe:function(){return{type:VH.bot,vendor:`Perplexity AI`}}},{test:[/perplexity-user/i],describe:function(){return{type:VH.bot,vendor:`Perplexity AI`}}},{test:[/youbot/i],describe:function(){return{type:VH.bot,vendor:`You.com`}}},{test:[/ia_archiver/i],describe:function(){return{type:VH.bot,vendor:`Internet Archive`}}},{test:[/meta-webindexer/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/meta-externalads/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/meta-externalagent/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/meta-externalfetcher/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/facebookexternalhit/i,/facebookcatalog/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/slackbot/i,/slack-imgProxy/i],describe:function(){return{type:VH.bot,vendor:`Slack`}}},{test:[/yahoo/i],describe:function(){return{type:VH.bot,vendor:`Yahoo`}}},{test:[/yandexbot/i,/yandexmobilebot/i],describe:function(){return{type:VH.bot,vendor:`Yandex`}}},{test:[/pingdom/i],describe:function(){return{type:VH.bot,vendor:`Pingdom`}}},{test:[/huawei/i],describe:function(e){var t=Q.getFirstMatch(/(can-l01)/i,e)&&`Nova`,n={type:VH.mobile,vendor:`Huawei`};return t&&(n.model=t),n}},{test:[/nexus\s*(?:7|8|9|10).*/i],describe:function(){return{type:VH.tablet,vendor:`Nexus`}}},{test:[/ipad/i],describe:function(){return{type:VH.tablet,vendor:`Apple`,model:`iPad`}}},{test:function(e){return Q.isFirefoxOnIpad(e.getUA())},describe:function(){return{type:VH.tablet,vendor:`Apple`,model:`iPad`}}},{test:[/kftt build/i],describe:function(){return{type:VH.tablet,vendor:`Amazon`,model:`Kindle Fire HD 7`}}},{test:[/silk/i],describe:function(){return{type:VH.tablet,vendor:`Amazon`}}},{test:[/tablet(?! pc)/i],describe:function(){return{type:VH.tablet}}},{test:function(e){var t=e.test(/ipod|iphone/i),n=e.test(/like (ipod|iphone)/i);return t&&!n},describe:function(e){var t=Q.getFirstMatch(/(ipod|iphone)/i,e);return{type:VH.mobile,vendor:`Apple`,model:t}}},{test:[/nexus\s*[0-6].*/i,/galaxy nexus/i],describe:function(){return{type:VH.mobile,vendor:`Nexus`}}},{test:[/Nokia/i],describe:function(e){var t=Q.getFirstMatch(/Nokia\s+([0-9]+(\.[0-9]+)?)/i,e),n={type:VH.mobile,vendor:`Nokia`};return t&&(n.model=t),n}},{test:[/[^-]mobi/i],describe:function(){return{type:VH.mobile}}},{test:function(e){return e.getBrowserName(!0)===`blackberry`},describe:function(){return{type:VH.mobile,vendor:`BlackBerry`}}},{test:function(e){return e.getBrowserName(!0)===`bada`},describe:function(){return{type:VH.mobile}}},{test:function(e){return e.getBrowserName()===`windows phone`},describe:function(){return{type:VH.mobile,vendor:`Microsoft`}}},{test:function(e){var t=Number(String(e.getOSVersion()).split(`.`)[0]);return e.getOSName(!0)===`android`&&t>=3},describe:function(){return{type:VH.tablet}}},{test:function(e){return e.getOSName(!0)===`android`},describe:function(){return{type:VH.mobile}}},{test:[/smart-?tv|smarttv/i],describe:function(){return{type:VH.tv}}},{test:[/netcast/i],describe:function(){return{type:VH.tv}}},{test:function(e){return e.getOSName(!0)===`macos`},describe:function(){return{type:VH.desktop,vendor:`Apple`}}},{test:function(e){return e.getOSName(!0)===`windows`},describe:function(){return{type:VH.desktop}}},{test:function(e){return e.getOSName(!0)===`linux`},describe:function(){return{type:VH.desktop}}},{test:function(e){return e.getOSName(!0)===`chrome os`},describe:function(){return{type:VH.desktop}}},{test:function(e){return e.getOSName(!0)===`playstation 4`},describe:function(){return{type:VH.tv}}},{test:function(e){return e.getOSName(!0)===`roku`},describe:function(){return{type:VH.tv}}}],JH=[{test:function(e){return e.getBrowserName(!0)===`microsoft edge`},describe:function(e){if(/\sedgios\//i.test(e)){var t={name:UH.WebKit},n=Q.getFirstMatch(/webkit\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}if(/\sedga?\//i.test(e))return{name:UH.Blink};var r=Q.getFirstMatch(/edge\/(\d+(\.?_?\d+)+)/i,e);return{name:UH.EdgeHTML,version:r}}},{test:function(e){return e.getBrowserName(!0)===`ladybird`},describe:function(){return{name:UH.LibWeb}}},{test:[/trident/i],describe:function(e){var t={name:UH.Trident},n=Q.getFirstMatch(/trident\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){return e.test(/presto/i)},describe:function(e){var t={name:UH.Presto},n=Q.getFirstMatch(/presto\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){var t=e.test(/gecko/i),n=e.test(/like gecko/i);return t&&!n},describe:function(e){var t={name:UH.Gecko},n=Q.getFirstMatch(/gecko\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/(apple)?webkit\/537\.36/i],describe:function(){return{name:UH.Blink}}},{test:[/(apple)?webkit/i],describe:function(e){var t={name:UH.WebKit},n=Q.getFirstMatch(/webkit\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}}],YH=function(){function e(e,t,n){if(t===void 0&&(t=!1),n===void 0&&(n=null),e==null||e===``)throw Error(`UserAgent parameter can't be empty`);this._ua=e;var r=!1;typeof t==`boolean`?(r=t,this._hints=n):this._hints=typeof t==`object`&&t?t:null,this.parsedResult={},r!==!0&&this.parse()}var t=e.prototype;return t.getHints=function(){return this._hints},t.hasBrand=function(e){if(!this._hints||!Array.isArray(this._hints.brands))return!1;var t=e.toLowerCase();return this._hints.brands.some(function(e){return e.brand&&e.brand.toLowerCase()===t})},t.getBrandVersion=function(e){if(this._hints&&Array.isArray(this._hints.brands)){var t=e.toLowerCase(),n=Q.find(this._hints.brands,function(e){return e.brand&&e.brand.toLowerCase()===t});return n?n.version:void 0}},t.getUA=function(){return this._ua},t.test=function(e){return e.test(this._ua)},t.parseBrowser=function(){var e=this;this.parsedResult.browser={};var t=Q.find(GH,function(t){if(typeof t.test==`function`)return t.test(e);if(Array.isArray(t.test))return t.test.some(function(t){return e.test(t)});throw Error(`Browser's test function is not valid`)});return t&&(this.parsedResult.browser=t.describe(this.getUA(),this)),this.parsedResult.browser},t.getBrowser=function(){return this.parsedResult.browser?this.parsedResult.browser:this.parseBrowser()},t.getBrowserName=function(e){return e?String(this.getBrowser().name).toLowerCase()||``:this.getBrowser().name||``},t.getBrowserVersion=function(){return this.getBrowser().version},t.getOS=function(){return this.parsedResult.os?this.parsedResult.os:this.parseOS()},t.parseOS=function(){var e=this;this.parsedResult.os={};var t=Q.find(KH,function(t){if(typeof t.test==`function`)return t.test(e);if(Array.isArray(t.test))return t.test.some(function(t){return e.test(t)});throw Error(`Browser's test function is not valid`)});return t&&(this.parsedResult.os=t.describe(this.getUA())),this.parsedResult.os},t.getOSName=function(e){var t=this.getOS().name;return e?String(t).toLowerCase()||``:t||``},t.getOSVersion=function(){return this.getOS().version},t.getPlatform=function(){return this.parsedResult.platform?this.parsedResult.platform:this.parsePlatform()},t.getPlatformType=function(e){e===void 0&&(e=!1);var t=this.getPlatform().type;return e?String(t).toLowerCase()||``:t||``},t.parsePlatform=function(){var e=this;this.parsedResult.platform={};var t=Q.find(qH,function(t){if(typeof t.test==`function`)return t.test(e);if(Array.isArray(t.test))return t.test.some(function(t){return e.test(t)});throw Error(`Browser's test function is not valid`)});return t&&(this.parsedResult.platform=t.describe(this.getUA())),this.parsedResult.platform},t.getEngine=function(){return this.parsedResult.engine?this.parsedResult.engine:this.parseEngine()},t.getEngineName=function(e){return e?String(this.getEngine().name).toLowerCase()||``:this.getEngine().name||``},t.parseEngine=function(){var e=this;this.parsedResult.engine={};var t=Q.find(JH,function(t){if(typeof t.test==`function`)return t.test(e);if(Array.isArray(t.test))return t.test.some(function(t){return e.test(t)});throw Error(`Browser's test function is not valid`)});return t&&(this.parsedResult.engine=t.describe(this.getUA())),this.parsedResult.engine},t.parse=function(){return this.parseBrowser(),this.parseOS(),this.parsePlatform(),this.parseEngine(),this},t.getResult=function(){return Q.assign({},this.parsedResult)},t.satisfies=function(e){var t=this,n={},r=0,i={},a=0;if(Object.keys(e).forEach(function(t){var o=e[t];typeof o==`string`||Array.isArray(o)?(i[t]=o,a+=1):typeof o==`object`&&(n[t]=o,r+=1)}),r>0){var o=Object.keys(n),s=Q.find(o,function(e){return t.isOS(e)});if(s){var c=this.satisfies(n[s]);if(c!==void 0)return c}var l=Q.find(o,function(e){return t.isPlatform(e)});if(l){var u=this.satisfies(n[l]);if(u!==void 0)return u}}if(a>0){var d=Object.keys(i),f=Q.find(d,function(e){return t.isBrowser(e,!0)});if(f!==void 0)return this.compareVersions(i[f])}},t.isBrowser=function(e,t){t===void 0&&(t=!1);var n=this.getBrowserName().toLowerCase(),r=e.toLowerCase(),i=Q.getBrowserTypeByAlias(r);return t&&i&&(r=i.toLowerCase()),r===n},t.compareVersions=function(e){var t=this;return typeof e==`string`?this.compareVersion(e):e.some(function(e){return t.compareVersion(e)})},t.compareVersion=function(e){var t=[0],n=e,r=!1,i=this.getBrowserVersion();if(typeof i==`string`)return e[0]===`>`||e[0]===`<`?(n=e.substr(1),e[1]===`=`?(r=!0,n=e.substr(2)):t=[],e[0]===`>`?t.push(1):t.push(-1)):e[0]===`=`?n=e.substr(1):e[0]===`~`&&(r=!0,n=e.substr(1)),t.indexOf(Q.compareVersions(i,n,r))>-1},t.isOS=function(e){return this.getOSName(!0)===String(e).toLowerCase()},t.isPlatform=function(e){return this.getPlatformType(!0)===String(e).toLowerCase()},t.isEngine=function(e){return this.getEngineName(!0)===String(e).toLowerCase()},t.is=function(e,t){return t===void 0&&(t=!1),this.isBrowser(e,t)||this.isOS(e)||this.isPlatform(e)},t.some=function(e){var t=this;return e===void 0&&(e=[]),e.some(function(e){return t.is(e)})},e}();function XH(e,t){for(var n=0;n<t.length;n++){var r=t[n];r.enumerable=r.enumerable||!1,r.configurable=!0,`value`in r&&(r.writable=!0),Object.defineProperty(e,QH(r.key),r)}}function ZH(e,t,n){return t&&XH(e.prototype,t),n&&XH(e,n),Object.defineProperty(e,"prototype",{writable:!1}),e}function QH(e){var t=$H(e,`string`);return typeof t==`symbol`?t:t+``}function $H(e,t){if(typeof e!=`object`||!e)return e;var n=e[Symbol.toPrimitive];if(n!==void 0){var r=n.call(e,t||`default`);if(typeof r!=`object`)return r;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(t===`string`?String:Number)(e)}var eU=function(){function e(){}return e.getParser=function(e,t,n){if(t===void 0&&(t=!1),n===void 0&&(n=null),typeof e!=`string`)throw Error(`UserAgent should be a string`);return new YH(e,t,n)},e.parse=function(e,t){return t===void 0&&(t=null),new YH(e,t).getResult()},ZH(e,null,[{key:`BROWSER_MAP`,get:function(){return BH}},{key:`ENGINE_MAP`,get:function(){return UH}},{key:`OS_MAP`,get:function(){return HH}},{key:`PLATFORMS_MAP`,get:function(){return VH}}])}();eU.parse,eU.getParser;var tU=eU.getParser(navigator.userAgent);function nU(){let e=tU.getOSVersion();return{browserVersion:tU.getBrowserVersion()||`unknown`,browserName:tU.getBrowserName(),osName:tU.getOSName(),osVersion:e||``}}function rU(e){return gf(e,(e,t)=>({key:P.isString(e)?e.toLowerCase():e,value:t}))}function iU({gamepad:e,layouts:t=IH,gamepadModelMap:n=LH,systemVersions:r=nU()}){let{gamepadModel:i}=oU({gamepad:(P.isString(e)?e:e?.deviceName)||``,gamepadModelMap:n}),a=i?t.filter(e=>e.gamepadModels.includes(i)):[];return a.length<=1?a[0]:a.reduce((e,t)=>{let n=aU(r,t);return n>e.score?{score:n,layout:t}:e},{layout:void 0,score:-1}).layout}function aU(e,t){let n=t.systemVersions.map(t=>Object.values(bp(e,(e,n)=>t[e].toLowerCase()===n.toLowerCase())).reduce((e,t)=>e+ +!!t,0));return Math.max(...n)}function oU({gamepad:e,gamepadModelMap:t=LH,gamepadBrandMap:n=RH}){let r=(typeof e==`string`?e:e?.deviceName)||void 0,i=r&&rU(t)[r.toLowerCase()]||void 0;return{gamepadModel:i,gamepadBrand:i&&rU(n)[i]||void 0,gamepadModelDescription:i&&PH[i]||void 0}}var sU=nt({ButtonAIcon:()=>cU,ButtonBIcon:()=>lU,ButtonBackIcon:()=>eW,ButtonHomeIcon:()=>JU,ButtonL1Icon:()=>ZU,ButtonL2Icon:()=>rW,ButtonLIcon:()=>zU,ButtonMinusIcon:()=>KU,ButtonOptionsIcon:()=>tW,ButtonPlusIcon:()=>qU,ButtonR1Icon:()=>QU,ButtonR2Icon:()=>iW,ButtonRIcon:()=>BU,ButtonStartIcon:()=>nW,ButtonViewIcon:()=>$U,ButtonXIcon:()=>uU,ButtonYIcon:()=>dU,ButtonsDownIcon:()=>HU,ButtonsLeftIcon:()=>UU,ButtonsNoneIcon:()=>VU,ButtonsRightIcon:()=>WU,ButtonsUpIcon:()=>GU,DpadDownIcon:()=>oW,DpadLeftIcon:()=>sW,DpadNoneIcon:()=>aW,DpadRightIcon:()=>cW,DpadUpIcon:()=>lW,GamecubeDpadDownIcon:()=>FU,GamecubeDpadLeftIcon:()=>IU,GamecubeDpadNoneIcon:()=>PU,GamecubeDpadRightIcon:()=>LU,GamecubeDpadUpIcon:()=>RU,StickDownIcon:()=>NU,StickHorizontalIcon:()=>OU,StickLDownIcon:()=>yU,StickLHorizontalIcon:()=>mU,StickLLeftIcon:()=>hU,StickLPressIcon:()=>fU,StickLRightIcon:()=>gU,StickLUpIcon:()=>vU,StickLVerticalIcon:()=>_U,StickLeftIcon:()=>kU,StickRDownIcon:()=>TU,StickRHorizontalIcon:()=>bU,StickRLeftIcon:()=>xU,StickRPressIcon:()=>pU,StickRRightIcon:()=>SU,StickRUpIcon:()=>wU,StickRVerticalIcon:()=>CU,StickRightIcon:()=>AU,StickUpIcon:()=>MU,StickVerticalIcon:()=>jU,XboxButtonAIcon:()=>EU,XboxButtonBIcon:()=>DU,XboxButtonXIcon:()=>YU,XboxButtonYIcon:()=>XU}),cU=Y({name:`ButtonAIcon`,svgTemplate:K`
+                `})}}),X=function(e){return e.SwitchPro=`switch-pro`,e.PlaystationDualShock=`playstation-dual-shock`,e.PlaystationDualShock4=`playstation-dual-shock-4`,e.PlaystationDualSense=`playstation-dual-sense`,e.SteamDeck=`steam-deck`,e.Xbox360=`xbox-360`,e.XboxWireless=`xbox-wireless`,e}({}),MH={"switch-pro":`Switch Pro Controller`,"playstation-dual-shock":`PlayStation DualShock`,"playstation-dual-shock-4":`PlayStation DualShock 4`,"playstation-dual-sense":`PlayStation DualSense`,"steam-deck":`Steam Deck`,"xbox-360":`Xbox 360`,"xbox-wireless":`Xbox Wireless`},NH=function(e){return e.Microsoft=`microsoft`,e.Nintendo=`nintendo`,e.Sony=`sony`,e.Valve=`valve`,e}({}),PH={"switch-pro":`Nintendo Switch Pro gamepad for the Nintendo Switch console.`,"playstation-dual-sense":`Sony PlayStation DualSense gamepad for the Sony PlayStation 5 console.`,"playstation-dual-shock":`Sony PlayStation DualShock gamepad for the Sony PlayStation 1 through Sony PlayStation 3 consoles.`,"playstation-dual-shock-4":`Sony PlayStation DualShock 4 gamepad for the Sony PlayStation 4 console.`,"steam-deck":`Gamepad for the Valve Steam Deck handheld console.`,"xbox-360":`Microsoft Xbox 360 gamepad for the Microsoft Xbox 360 console. Can be wired or wireless.`,"xbox-wireless":`Microsoft Xbox Wireless gamepad for Microsoft Xbox One through Xbox Series X/S consoles.`},Z=function(e){return e.FaceAccept=`face-accept`,e.FaceCancel=`face-cancel`,e.FaceAlt1=`face-alt-1`,e.FaceAlt2=`face-alt-2`,e.L1=`L1`,e.L2=`L2`,e.L3=`L3`,e.R1=`R1`,e.R2=`R2`,e.R3=`R3`,e.LeftStickX=`left-stick-x`,e.LeftStickY=`left-stick-y`,e.RightStickX=`right-stick-x`,e.RightStickY=`right-stick-y`,e.DPad=`d-pad`,e.DPadDown=`d-pad-down`,e.DPadLeft=`d-pad-left`,e.DPadRight=`d-pad-right`,e.DPadUp=`d-pad-up`,e.Select=`select`,e.Logo=`logo`,e.Start=`start`,e.Capture=`capture`,e.Home=`home`,e.Mute=`mute`,e.Share=`share`,e.TouchPad=`touch-pad`,e}({}),FH={[X.SwitchPro]:{L1:`L`,R1:`R`,L2:`ZL`,R2:`ZR`,"face-accept":`A`,"face-cancel":`B`,"face-alt-1":`X`,"face-alt-2":`Y`,select:`minus`,start:`plus`},[X.PlaystationDualShock]:{"face-accept":`X`,"face-cancel":`O`,"face-alt-1":`square`,"face-alt-2":`triangle`},[X.PlaystationDualShock4]:{"face-accept":`X`,"face-cancel":`O`,"face-alt-1":`square`,"face-alt-2":`triangle`,select:`share`},[X.PlaystationDualSense]:{"face-accept":`X`,"face-cancel":`O`,"face-alt-1":`square`,"face-alt-2":`triangle`,select:`create`,start:`options`},[X.SteamDeck]:{"face-accept":`A`,"face-cancel":`B`,"face-alt-1":`X`,"face-alt-2":`Y`,select:`view`,start:`menu`},[X.Xbox360]:{L1:`LB`,R1:`RB`,L2:`LT`,R2:`RT`,"face-accept":`A`,"face-cancel":`B`,"face-alt-1":`X`,"face-alt-2":`Y`,select:`back`},[X.XboxWireless]:{L1:`LB`,R1:`RB`,L2:`LT`,R2:`RT`,"face-accept":`A`,"face-cancel":`B`,"face-alt-1":`X`,"face-alt-2":`Y`,select:`view`,start:`menu`}},IH=[{gamepadModels:[X.SwitchPro],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Home},systemVersions:[{browserVersion:`17.2.1`,browserName:`Safari`,osName:`macOS`,osVersion:`10.15.7`}],notes:{info:`The capture / screenshot button is not detected by this browser.`}},{gamepadModels:[X.XboxWireless],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo},systemVersions:[{browserVersion:`17.2.1`,browserName:`Safari`,osName:`macOS`,osVersion:`10.15.7`}],notes:{info:`The share button is not detected by this browser.`}},{gamepadModels:[X.SwitchPro],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceCancel,"button-1":Z.FaceAccept,"button-2":Z.FaceAlt2,"button-3":Z.FaceAlt1,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Home,"button-17":Z.Capture},systemVersions:[{browserVersion:`117.0.0.0`,browserName:`Chrome`,osName:`macOS`,osVersion:`10.15.7`}],notes:void 0},{inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo,"button-17":Z.TouchPad},gamepadModels:[X.PlaystationDualSense],systemVersions:[{browserVersion:`117.0.0.0`,browserName:`Chrome`,osName:`macOS`,osVersion:`10.15.7`}],notes:{info:`Touch pad navigation and the mute button are not detected by this browser.`}},{inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo},gamepadModels:[X.PlaystationDualSense],systemVersions:[{browserVersion:`17.2.1`,browserName:`Safari`,osName:`macOS`,osVersion:`10.15.7`}],notes:{info:`Touch pad navigation, the touch pad button, and the mute button are not detected by this browser.`}},{inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"axe-4":Z.L2,"axe-5":Z.R2,"axe-6":Z.DPad,"button-0":Z.FaceAlt1,"button-1":Z.FaceAccept,"button-2":Z.FaceCancel,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.Logo,"button-13":Z.TouchPad,"button-14":Z.Mute,"button-15":Z.DPadRight,"button-16":Z.Logo,"button-17":Z.TouchPad},gamepadModels:[X.PlaystationDualSense],systemVersions:[{browserVersion:`109.0`,browserName:`Firefox`,osName:`macOS`,osVersion:`10.15`}],notes:{warning:`This browser has major issues reading this gamepad.`}},{gamepadModels:[X.XboxWireless],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"axe-4":Z.DPad,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":`unknown`,"button-3":Z.FaceAlt1,"button-4":Z.FaceAlt2,"button-5":`unknown`,"button-6":Z.L1,"button-7":Z.R1,"button-8":`unknown`,"button-9":`unknown`,"button-10":Z.Select,"button-11":Z.Start,"button-12":Z.Logo,"button-13":Z.L3,"button-14":Z.R3,"button-15":Z.L2,"button-16":Z.R2},systemVersions:[{browserVersion:`109.0`,browserName:`Firefox`,osName:`macOS`,osVersion:`10.15`}],notes:{warning:`This browser has major issues reading this gamepad.`}},{gamepadModels:[X.XboxWireless],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-17":Z.Share},systemVersions:[{browserVersion:`117.0.0.0`,browserName:`Chrome`,osName:`macOS`,osVersion:`10.15.7`}],notes:void 0},{gamepadModels:[X.Xbox360],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo},systemVersions:[{browserVersion:`unknown`,browserName:`Chrome`,osName:`Linux`,osVersion:``}],notes:void 0},{gamepadModels:[X.Xbox360],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight,"button-16":Z.Logo},systemVersions:[{browserVersion:`154.0`,browserName:`Firefox`,osName:`Linux`,osVersion:``}],notes:void 0},{gamepadModels:[X.SteamDeck],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt1,"button-3":Z.FaceAlt2,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight},systemVersions:[{browserVersion:`unknown`,browserName:`Chrome`,osName:`Linux`,osVersion:``}],notes:void 0},{gamepadModels:[X.SteamDeck],inputMappings:{"axe-0":Z.LeftStickX,"axe-1":Z.LeftStickY,"axe-2":Z.RightStickX,"axe-3":Z.RightStickY,"button-0":Z.FaceAccept,"button-1":Z.FaceCancel,"button-2":Z.FaceAlt2,"button-3":Z.FaceAlt1,"button-4":Z.L1,"button-5":Z.R1,"button-6":Z.L2,"button-7":Z.R2,"button-8":Z.Select,"button-9":Z.Start,"button-10":Z.L3,"button-11":Z.R3,"button-12":Z.DPadUp,"button-13":Z.DPadDown,"button-14":Z.DPadLeft,"button-15":Z.DPadRight},systemVersions:[{browserVersion:`154.0`,browserName:`Firefox`,osName:`Linux`,osVersion:``}],notes:{info:`Button 16 exists but can't be triggered. Back bumpers do not show up. Start / Menu button cannot be held.`,warning:`This gamepad only registers on Firefox.`}}],LH=[{match:`Pro Controller Extended Gamepad`,gamepadModel:X.SwitchPro},{match:`Xbox Wireless Controller Extended Gamepad`,gamepadModel:X.XboxWireless},{match:`DualSense Wireless Controller Extended Gamepad`,gamepadModel:X.PlaystationDualSense},{match:`Wireless Controller Extended Gamepad`,gamepadModel:X.PlaystationDualSense},{match:`54c-ce6-Wireless Controller`,gamepadModel:X.PlaystationDualSense},{match:`45e-b13-Xbox Wireless Controller`,gamepadModel:X.XboxWireless},{match:`045e-02a1-Xbox 360 Wireless Receiver`,gamepadModel:X.Xbox360},{match:/^28de-11ff-Microsoft X-Box 360 pad \d+$/i,gamepadModel:X.SteamDeck},{match:`Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)`,gamepadModel:X.SwitchPro},{match:`Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)`,gamepadModel:X.PlaystationDualSense},{match:`Xbox Series X Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b12)`,gamepadModel:X.XboxWireless},{match:/^Microsoft X-Box 360 pad \d+ \(STANDARD GAMEPAD Vendor: 28de Product: 11ff\)$/i,gamepadModel:X.SteamDeck},{match:`Xbox 360 Wireless Receiver (STANDARD GAMEPAD Vendor: 045e Product: 02a1)`,gamepadModel:X.Xbox360},{match:`DUALSHOCK 4 Wireless Controller Extended Gamepad`,gamepadModel:X.PlaystationDualShock4},{match:`DUALSHOCK 4 Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)`,gamepadModel:X.PlaystationDualShock4},{match:`54c-9cc-DUALSHOCK 4 Wireless Controller`,gamepadModel:X.PlaystationDualShock4},{match:`HID-compliant game controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)`,gamepadModel:X.XboxWireless}],RH={[X.SwitchPro]:NH.Nintendo,[X.Xbox360]:NH.Microsoft,[X.XboxWireless]:NH.Microsoft,[X.PlaystationDualSense]:NH.Sony,[X.PlaystationDualShock]:NH.Sony,[X.PlaystationDualShock4]:NH.Sony,[X.SteamDeck]:NH.Valve},zH={AmazonBot:`amazonbot`,"Amazon Silk":`amazon_silk`,"Android Browser":`android`,BaiduSpider:`baiduspider`,Bada:`bada`,"Bertina Browser":`bertina`,BingCrawler:`bingcrawler`,Brave:`brave`,BlackBerry:`blackberry`,"ChatGPT-User":`chatgpt_user`,Chrome:`chrome`,ClaudeBot:`claudebot`,Chromium:`chromium`,Diffbot:`diffbot`,DuckDuckBot:`duckduckbot`,DuckDuckGo:`duckduckgo`,Electron:`electron`,Epiphany:`epiphany`,FacebookExternalHit:`facebookexternalhit`,Firefox:`firefox`,Freebox:`freebox`,Focus:`focus`,Generic:`generic`,"Google Search":`google_search`,Googlebot:`googlebot`,GPTBot:`gptbot`,"HeyTap Browser":`heytap`,"Internet Explorer":`ie`,InternetArchiveCrawler:`internetarchivecrawler`,"K-Meleon":`k_meleon`,Ladybird:`ladybird`,LibreWolf:`librewolf`,Linespider:`linespider`,Maxthon:`maxthon`,"Meta-ExternalAds":`meta_externalads`,"Meta-ExternalAgent":`meta_externalagent`,"Meta-ExternalFetcher":`meta_externalfetcher`,"Meta-WebIndexer":`meta_webindexer`,"Microsoft Edge":`edge`,"MZ Browser":`mz`,"NAVER Whale Browser":`naver`,"OAI-SearchBot":`oai_searchbot`,Omgilibot:`omgilibot`,Opera:`opera`,"Opera Coast":`opera_coast`,"Pale Moon":`pale_moon`,PerplexityBot:`perplexitybot`,"Perplexity-User":`perplexity_user`,PhantomJS:`phantomjs`,PingdomBot:`pingdombot`,Puffin:`puffin`,QQ:`qq`,QQLite:`qqlite`,QupZilla:`qupzilla`,Roku:`roku`,Safari:`safari`,Sailfish:`sailfish`,"Samsung Internet for Android":`samsung_internet`,SlackBot:`slackbot`,SeaMonkey:`seamonkey`,Sleipnir:`sleipnir`,"Sogou Browser":`sogou`,Swing:`swing`,Tizen:`tizen`,"UC Browser":`uc`,"Vivo Browser":`vivo`,Vivaldi:`vivaldi`,"WebOS Browser":`webos`,WeChat:`wechat`,YahooSlurp:`yahooslurp`,"Yandex Browser":`yandex`,YandexBot:`yandexbot`,YouBot:`youbot`},BH={amazonbot:`AmazonBot`,amazon_silk:`Amazon Silk`,android:`Android Browser`,baiduspider:`BaiduSpider`,bada:`Bada`,bertina:`Bertina Browser`,bingcrawler:`BingCrawler`,blackberry:`BlackBerry`,brave:`Brave`,chatgpt_user:`ChatGPT-User`,chrome:`Chrome`,claudebot:`ClaudeBot`,chromium:`Chromium`,diffbot:`Diffbot`,duckduckbot:`DuckDuckBot`,duckduckgo:`DuckDuckGo`,edge:`Microsoft Edge`,electron:`Electron`,epiphany:`Epiphany`,facebookexternalhit:`FacebookExternalHit`,firefox:`Firefox`,freebox:`Freebox`,focus:`Focus`,generic:`Generic`,google_search:`Google Search`,googlebot:`Googlebot`,gptbot:`GPTBot`,heytap:`HeyTap Browser`,ie:`Internet Explorer`,internetarchivecrawler:`InternetArchiveCrawler`,k_meleon:`K-Meleon`,ladybird:`Ladybird`,librewolf:`LibreWolf`,linespider:`Linespider`,maxthon:`Maxthon`,meta_externalads:`Meta-ExternalAds`,meta_externalagent:`Meta-ExternalAgent`,meta_externalfetcher:`Meta-ExternalFetcher`,meta_webindexer:`Meta-WebIndexer`,mz:`MZ Browser`,naver:`NAVER Whale Browser`,oai_searchbot:`OAI-SearchBot`,omgilibot:`Omgilibot`,opera:`Opera`,opera_coast:`Opera Coast`,pale_moon:`Pale Moon`,perplexitybot:`PerplexityBot`,perplexity_user:`Perplexity-User`,phantomjs:`PhantomJS`,pingdombot:`PingdomBot`,puffin:`Puffin`,qq:`QQ Browser`,qqlite:`QQ Browser Lite`,qupzilla:`QupZilla`,roku:`Roku`,safari:`Safari`,sailfish:`Sailfish`,samsung_internet:`Samsung Internet for Android`,seamonkey:`SeaMonkey`,slackbot:`SlackBot`,sleipnir:`Sleipnir`,sogou:`Sogou Browser`,swing:`Swing`,tizen:`Tizen`,uc:`UC Browser`,vivo:`Vivo Browser`,vivaldi:`Vivaldi`,webos:`WebOS Browser`,wechat:`WeChat`,yahooslurp:`YahooSlurp`,yandex:`Yandex Browser`,yandexbot:`YandexBot`,youbot:`YouBot`},VH={bot:`bot`,desktop:`desktop`,mobile:`mobile`,tablet:`tablet`,tv:`tv`},HH={Android:`Android`,Bada:`Bada`,BlackBerry:`BlackBerry`,ChromeOS:`Chrome OS`,HarmonyOS:`HarmonyOS`,iOS:`iOS`,Linux:`Linux`,MacOS:`macOS`,PlayStation4:`PlayStation 4`,Roku:`Roku`,Tizen:`Tizen`,WebOS:`WebOS`,Windows:`Windows`,WindowsPhone:`Windows Phone`},UH={Blink:`Blink`,EdgeHTML:`EdgeHTML`,Gecko:`Gecko`,LibWeb:`LibWeb`,Presto:`Presto`,Trident:`Trident`,WebKit:`WebKit`},Q=function(){function e(){}return e.getFirstMatch=function(e,t){var n=t.match(e);return n&&n.length>0&&n[1]||``},e.getSecondMatch=function(e,t){var n=t.match(e);return n&&n.length>1&&n[2]||``},e.matchAndReturnConst=function(e,t,n){if(e.test(t))return n},e.isFirefoxOnIpad=function(e){var t=e.indexOf(`Macintosh`);if(t===-1)return!1;var n=e.indexOf(` FxiOS`,t+9);return n!==-1&&e.indexOf(`/`,n+6)!==-1},e.getWindowsVersionName=function(e){switch(e){case`NT`:return`NT`;case`XP`:return`XP`;case`NT 5.0`:return`2000`;case`NT 5.1`:return`XP`;case`NT 5.2`:return`2003`;case`NT 6.0`:return`Vista`;case`NT 6.1`:return`7`;case`NT 6.2`:return`8`;case`NT 6.3`:return`8.1`;case`NT 10.0`:return`10`;default:return}},e.getMacOSVersionName=function(e){var t=e.split(`.`).splice(0,2).map(function(e){return parseInt(e,10)||0});t.push(0);var n=t[0],r=t[1];if(n===10)switch(r){case 5:return`Leopard`;case 6:return`Snow Leopard`;case 7:return`Lion`;case 8:return`Mountain Lion`;case 9:return`Mavericks`;case 10:return`Yosemite`;case 11:return`El Capitan`;case 12:return`Sierra`;case 13:return`High Sierra`;case 14:return`Mojave`;case 15:return`Catalina`;default:return}switch(n){case 11:return`Big Sur`;case 12:return`Monterey`;case 13:return`Ventura`;case 14:return`Sonoma`;case 15:return`Sequoia`;default:return}},e.getAndroidVersionName=function(e){var t=e.split(`.`).splice(0,2).map(function(e){return parseInt(e,10)||0});if(t.push(0),!(t[0]===1&&t[1]<5)){if(t[0]===1&&t[1]<6)return`Cupcake`;if(t[0]===1&&t[1]>=6)return`Donut`;if(t[0]===2&&t[1]<2)return`Eclair`;if(t[0]===2&&t[1]===2)return`Froyo`;if(t[0]===2&&t[1]>2)return`Gingerbread`;if(t[0]===3)return`Honeycomb`;if(t[0]===4&&t[1]<1)return`Ice Cream Sandwich`;if(t[0]===4&&t[1]<4)return`Jelly Bean`;if(t[0]===4&&t[1]>=4)return`KitKat`;if(t[0]===5)return`Lollipop`;if(t[0]===6)return`Marshmallow`;if(t[0]===7)return`Nougat`;if(t[0]===8)return`Oreo`;if(t[0]===9)return`Pie`}},e.getVersionPrecision=function(e){return e.split(`.`).length},e.compareVersions=function(t,n,r){r===void 0&&(r=!1);var i=e.getVersionPrecision(t),a=e.getVersionPrecision(n),o=Math.max(i,a),s=0,c=e.map([t,n],function(t){var n=o-e.getVersionPrecision(t),r=t+Array(n+1).join(`.0`);return e.map(r.split(`.`),function(e){return Array(20-e.length).join(`0`)+e}).reverse()});for(r&&(s=o-Math.min(i,a)),--o;o>=s;){if(c[0][o]>c[1][o])return 1;if(c[0][o]===c[1][o]){if(o===s)return 0;--o}else if(c[0][o]<c[1][o])return-1}},e.map=function(e,t){var n=[],r;if(Array.prototype.map)return Array.prototype.map.call(e,t);for(r=0;r<e.length;r+=1)n.push(t(e[r]));return n},e.find=function(e,t){var n,r;if(Array.prototype.find)return Array.prototype.find.call(e,t);for(n=0,r=e.length;n<r;n+=1){var i=e[n];if(t(i,n))return i}},e.assign=function(e){var t=e,n,r,i=[...arguments].slice(1);if(Object.assign)return Object.assign.apply(Object,[e].concat(i));var a=function(){var e=i[n];typeof e==`object`&&e&&Object.keys(e).forEach(function(n){t[n]=e[n]})};for(n=0,r=i.length;n<r;n+=1)a();return e},e.getBrowserAlias=function(e){return zH[e]},e.getBrowserTypeByAlias=function(e){return BH[e]||``},e}(),WH=/version\/(\d+(\.?_?\d+)+)/i,GH=[{test:[/gptbot/i],describe:function(e){var t={name:`GPTBot`},n=Q.getFirstMatch(/gptbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/chatgpt-user/i],describe:function(e){var t={name:`ChatGPT-User`},n=Q.getFirstMatch(/chatgpt-user\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/oai-searchbot/i],describe:function(e){var t={name:`OAI-SearchBot`},n=Q.getFirstMatch(/oai-searchbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/claudebot/i,/claude-web/i,/claude-user/i,/claude-searchbot/i],describe:function(e){var t={name:`ClaudeBot`},n=Q.getFirstMatch(/(?:claudebot|claude-web|claude-user|claude-searchbot)\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/omgilibot/i,/webzio-extended/i],describe:function(e){var t={name:`Omgilibot`},n=Q.getFirstMatch(/(?:omgilibot|webzio-extended)\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/diffbot/i],describe:function(e){var t={name:`Diffbot`},n=Q.getFirstMatch(/diffbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/perplexitybot/i],describe:function(e){var t={name:`PerplexityBot`},n=Q.getFirstMatch(/perplexitybot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/perplexity-user/i],describe:function(e){var t={name:`Perplexity-User`},n=Q.getFirstMatch(/perplexity-user\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/youbot/i],describe:function(e){var t={name:`YouBot`},n=Q.getFirstMatch(/youbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/meta-webindexer/i],describe:function(e){var t={name:`Meta-WebIndexer`},n=Q.getFirstMatch(/meta-webindexer\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/meta-externalads/i],describe:function(e){var t={name:`Meta-ExternalAds`},n=Q.getFirstMatch(/meta-externalads\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/meta-externalagent/i],describe:function(e){var t={name:`Meta-ExternalAgent`},n=Q.getFirstMatch(/meta-externalagent\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/meta-externalfetcher/i],describe:function(e){var t={name:`Meta-ExternalFetcher`},n=Q.getFirstMatch(/meta-externalfetcher\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/googlebot/i],describe:function(e){var t={name:`Googlebot`},n=Q.getFirstMatch(/googlebot\/(\d+(\.\d+))/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/linespider/i],describe:function(e){var t={name:`Linespider`},n=Q.getFirstMatch(/(?:linespider)(?:-[-\w]{1,64})?[\s/](\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/amazonbot/i],describe:function(e){var t={name:`AmazonBot`},n=Q.getFirstMatch(/amazonbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/bingbot/i],describe:function(e){var t={name:`BingCrawler`},n=Q.getFirstMatch(/bingbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/baiduspider/i],describe:function(e){var t={name:`BaiduSpider`},n=Q.getFirstMatch(/baiduspider\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/duckduckbot/i],describe:function(e){var t={name:`DuckDuckBot`},n=Q.getFirstMatch(/duckduckbot\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/ia_archiver/i],describe:function(e){var t={name:`InternetArchiveCrawler`},n=Q.getFirstMatch(/ia_archiver\/(\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/facebookexternalhit/i,/facebookcatalog/i],describe:function(){return{name:`FacebookExternalHit`}}},{test:[/slackbot/i,/slack-imgProxy/i],describe:function(e){var t={name:`SlackBot`},n=Q.getFirstMatch(/(?:slackbot|slack-imgproxy)(?:-[-\w]{1,64})?[\s/](\d+(\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/yahoo!?[\s/]*slurp/i],describe:function(){return{name:`YahooSlurp`}}},{test:[/yandexbot/i,/yandexmobilebot/i],describe:function(){return{name:`YandexBot`}}},{test:[/pingdom/i],describe:function(){return{name:`PingdomBot`}}},{test:[/opera/i],describe:function(e){var t={name:`Opera`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:opera)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/opr\/|opios/i],describe:function(e){var t={name:`Opera`},n=Q.getFirstMatch(/(?:opr|opios)[\s/](\d+(?:\.\d+)*)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/SamsungBrowser/i],describe:function(e){var t={name:`Samsung Internet for Android`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:SamsungBrowser)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/Whale/i],describe:function(e){var t={name:`NAVER Whale Browser`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:whale)[\s/](\d+(?:\.\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/PaleMoon/i],describe:function(e){var t={name:`Pale Moon`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:PaleMoon)[\s/](\d+(?:\.\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/HeyTapBrowser/i],describe:function(e){var t={name:`HeyTap Browser`},n=Q.getFirstMatch(/(?:HeyTapBrowser)[\s/](\d+(?:\.\d+)*)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/VivoBrowser/i],describe:function(e){var t={name:`Vivo Browser`},n=Q.getFirstMatch(/(?:VivoBrowser)[\s/](\d+(?:\.\d+)*)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/MZBrowser/i],describe:function(e){var t={name:`MZ Browser`},n=Q.getFirstMatch(/(?:MZBrowser)[\s/](\d+(?:\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/focus/i],describe:function(e){var t={name:`Focus`},n=Q.getFirstMatch(/(?:focus)[\s/](\d+(?:\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/swing/i],describe:function(e){var t={name:`Swing`},n=Q.getFirstMatch(/(?:swing)[\s/](\d+(?:\.\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/coast/i],describe:function(e){var t={name:`Opera Coast`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:coast)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/opt\/\d+(?:.?_?\d+)+/i],describe:function(e){var t={name:`Opera Touch`},n=Q.getFirstMatch(/(?:opt)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/\sbertina\//i],describe:function(e){var t={name:`Bertina Browser`},n=Q.getFirstMatch(/(?:bertina)\/(\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/yabrowser/i],describe:function(e){var t={name:`Yandex Browser`},n=Q.getFirstMatch(/(?:yabrowser)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/ucbrowser|ucmobile\//i,/\bucpc\//i,/\bubrowser\//i],describe:function(e){var t={name:`UC Browser`},n=Q.getFirstMatch(/(?:ucbrowser[\s/]?|ucmobile\/|\bucpc\/|\bubrowser\/)(\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/Maxthon|mxios/i],describe:function(e){var t={name:`Maxthon`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:Maxthon|mxios)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/epiphany/i],describe:function(e){var t={name:`Epiphany`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:epiphany)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/puffin/i],describe:function(e){var t={name:`Puffin`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:puffin)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/sleipnir/i],describe:function(e){var t={name:`Sleipnir`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:sleipnir)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/k-meleon/i],describe:function(e){var t={name:`K-Meleon`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:k-meleon)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/micromessenger/i],describe:function(e){var t={name:`WeChat`},n=Q.getFirstMatch(/(?:micromessenger)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/qqbrowser/i],describe:function(e){var t={name:/qqbrowserlite/i.test(e)?`QQ Browser Lite`:`QQ Browser`},n=Q.getFirstMatch(/(?:qqbrowserlite|qqbrowser)[/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/msie|trident/i],describe:function(e){var t={name:`Internet Explorer`},n=Q.getFirstMatch(/(?:msie |rv:)(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/\sedg\//i],describe:function(e){var t={name:`Microsoft Edge`},n=Q.getFirstMatch(/\sedg\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/edg([ea]|ios)\//i],describe:function(e){var t={name:`Microsoft Edge`},n=Q.getSecondMatch(/edg([ea]|ios)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){return e.hasBrand(`Vivaldi`)?!0:e.test(/vivaldi/i)},describe:function(e,t){var n={name:`Vivaldi`};if(t){var r=t.getBrandVersion(`Vivaldi`);if(r)return n.version=r,n}var i=Q.getFirstMatch(/vivaldi\/(\d+(\.?_?\d+)+)/i,e);return i&&(n.version=i),n}},{test:[/seamonkey/i],describe:function(e){var t={name:`SeaMonkey`},n=Q.getFirstMatch(/seamonkey\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/sailfish/i],describe:function(e){var t={name:`Sailfish`},n=Q.getFirstMatch(/sailfish\s?browser\/(\d+(\.\d+)?)/i,e);return n&&(t.version=n),t}},{test:[/silk/i],describe:function(e){var t={name:`Amazon Silk`},n=Q.getFirstMatch(/silk\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/phantom/i],describe:function(e){var t={name:`PhantomJS`},n=Q.getFirstMatch(/phantomjs\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/slimerjs/i],describe:function(e){var t={name:`SlimerJS`},n=Q.getFirstMatch(/slimerjs\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/blackberry|\bbb\d+/i,/rim\stablet/i],describe:function(e){var t={name:`BlackBerry`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/blackberry[\d]+\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/(web|hpw)[o0]s/i],describe:function(e){var t={name:`WebOS Browser`},n=Q.getFirstMatch(WH,e)||Q.getFirstMatch(/w(?:eb)?[o0]sbrowser\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/bada/i],describe:function(e){var t={name:`Bada`},n=Q.getFirstMatch(/dolfin\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/tizen/i],describe:function(e){var t={name:`Tizen`},n=Q.getFirstMatch(/(?:tizen\s?)?browser\/(\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/qupzilla/i],describe:function(e){var t={name:`QupZilla`},n=Q.getFirstMatch(/(?:qupzilla)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/librewolf/i],describe:function(e){var t={name:`LibreWolf`},n=Q.getFirstMatch(/(?:librewolf)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/firefox|iceweasel|fxios/i],describe:function(e){var t={name:`Firefox`},n=Q.getFirstMatch(/(?:firefox|iceweasel|fxios)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/electron/i],describe:function(e){var t={name:`Electron`},n=Q.getFirstMatch(/(?:electron)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/sogoumobilebrowser/i,/metasr/i,/se 2\.[x]/i],describe:function(e){var t={name:`Sogou Browser`},n=Q.getFirstMatch(/(?:sogoumobilebrowser)[\s/](\d+(\.?_?\d+)+)/i,e),r=Q.getFirstMatch(/(?:chrome|crios|crmo)\/(\d+(\.?_?\d+)+)/i,e),i=Q.getFirstMatch(/se ([\d.]+)x/i,e),a=n||r||i;return a&&(t.version=a),t}},{test:[/MiuiBrowser/i],describe:function(e){var t={name:`Miui`},n=Q.getFirstMatch(/(?:MiuiBrowser)[\s/](\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){return e.hasBrand(`DuckDuckGo`)?!0:e.test(/\sDdg\/[\d.]+$/i)},describe:function(e,t){var n={name:`DuckDuckGo`};if(t){var r=t.getBrandVersion(`DuckDuckGo`);if(r)return n.version=r,n}var i=Q.getFirstMatch(/\sDdg\/([\d.]+)$/i,e);return i&&(n.version=i),n}},{test:function(e){return e.hasBrand(`Brave`)},describe:function(e,t){var n={name:`Brave`};if(t){var r=t.getBrandVersion(`Brave`);if(r)return n.version=r,n}return n}},{test:[/chromium/i],describe:function(e){var t={name:`Chromium`},n=Q.getFirstMatch(/(?:chromium)[\s/](\d+(\.?_?\d+)+)/i,e)||Q.getFirstMatch(WH,e)||Q.getFirstMatch(/(?:chrome)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/ladybird/i],describe:function(e){var t={name:`Ladybird`},n=Q.getFirstMatch(/ladybird\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/chrome|crios|crmo/i],describe:function(e){var t={name:`Chrome`},n=Q.getFirstMatch(/(?:chrome|crios|crmo)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/\bGSA\//i],describe:function(e){var t={name:`Google Search`},n=Q.getFirstMatch(/(?:GSA)\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){var t=!e.test(/like android/i),n=e.test(/android/i);return t&&n},describe:function(e){var t={name:`Android Browser`},n=Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/playstation 4/i],describe:function(e){var t={name:`PlayStation 4`},n=Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/freebox/i],describe:function(e){var t={name:`Freebox`},n=Q.getFirstMatch(/navigateur web\/(\d+(\.\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/safari|applewebkit/i],describe:function(e){var t={name:`Safari`},n=Q.getFirstMatch(WH,e);return n&&(t.version=n),t}},{test:[/.*/i],describe:function(e){var t=e.search(`\\(`)===-1?/^(.*)\/([^/]*) /:/^(.*)\/([^/]*)[ \t]\((.*)/;return{name:Q.getFirstMatch(t,e),version:Q.getSecondMatch(t,e)}}}],KH=[{test:[/Roku\/DVP/],describe:function(e){var t=Q.getFirstMatch(/Roku\/DVP-(\d+\.\d+)/i,e);return{name:HH.Roku,version:t}}},{test:[/windows phone/i],describe:function(e){var t=Q.getFirstMatch(/windows phone (?:os)?\s?(\d+(\.\d+)*)/i,e);return{name:HH.WindowsPhone,version:t}}},{test:[/windows /i],describe:function(e){var t=Q.getFirstMatch(/Windows ((NT|XP)( \d\d?.\d)?)/i,e),n=Q.getWindowsVersionName(t);return{name:HH.Windows,version:t,versionName:n}}},{test:function(e){return Q.isFirefoxOnIpad(e.getUA())},describe:function(e){var t={name:HH.iOS},n=Q.getSecondMatch(/(Version\/)(\d[\d.]+)/,e);return n&&(t.version=n),t}},{test:[/macintosh/i],describe:function(e){var t=Q.getFirstMatch(/mac os x (\d+(\.?_?\d+)+)/i,e).replace(/[_\s]/g,`.`),n=Q.getMacOSVersionName(t),r={name:HH.MacOS,version:t};return n&&(r.versionName=n),r}},{test:[/(ipod|iphone|ipad)/i],describe:function(e){var t=Q.getFirstMatch(/os (\d+([_\s]\d+)*) like mac os x/i,e).replace(/[_\s]/g,`.`),n=Q.getFirstMatch(/version\/(\d+(\.\d+)*) mobile\/\w+ safari\//i,e);return/^18(\.|$)/.test(t)&&parseInt(n,10)>=26&&(t=n),{name:HH.iOS,version:t}}},{test:[/OpenHarmony/i],describe:function(e){var t=Q.getFirstMatch(/OpenHarmony\s+(\d+(\.\d+)*)/i,e);return{name:HH.HarmonyOS,version:t}}},{test:function(e){var t=!e.test(/like android/i),n=e.test(/android/i);return t&&n},describe:function(e){var t=Q.getFirstMatch(/android[\s/-](\d+(\.\d+)*)/i,e),n=Q.getAndroidVersionName(t),r={name:HH.Android,version:t};return n&&(r.versionName=n),r}},{test:[/(web|hpw)[o0]s/i],describe:function(e){var t=Q.getFirstMatch(/(?:web|hpw)[o0]s\/(\d+(\.\d+)*)/i,e),n={name:HH.WebOS};return t&&t.length&&(n.version=t),n}},{test:[/blackberry|\bbb\d+/i,/rim\stablet/i],describe:function(e){var t=Q.getFirstMatch(/rim\stablet\sos\s(\d+(\.\d+)*)/i,e)||Q.getFirstMatch(/blackberry\d+\/(\d+([_\s]\d+)*)/i,e)||Q.getFirstMatch(/\bbb(\d+)/i,e);return{name:HH.BlackBerry,version:t}}},{test:[/bada/i],describe:function(e){var t=Q.getFirstMatch(/bada\/(\d+(\.\d+)*)/i,e);return{name:HH.Bada,version:t}}},{test:[/tizen/i],describe:function(e){var t=Q.getFirstMatch(/tizen[/\s](\d+(\.\d+)*)/i,e);return{name:HH.Tizen,version:t}}},{test:[/linux/i],describe:function(){return{name:HH.Linux}}},{test:[/CrOS/],describe:function(){return{name:HH.ChromeOS}}},{test:[/PlayStation 4/],describe:function(e){var t=Q.getFirstMatch(/PlayStation 4[/\s](\d+(\.\d+)*)/i,e);return{name:HH.PlayStation4,version:t}}}],qH=[{test:[/googlebot/i],describe:function(){return{type:VH.bot,vendor:`Google`}}},{test:[/linespider/i],describe:function(){return{type:VH.bot,vendor:`Line`}}},{test:[/amazonbot/i],describe:function(){return{type:VH.bot,vendor:`Amazon`}}},{test:[/gptbot/i],describe:function(){return{type:VH.bot,vendor:`OpenAI`}}},{test:[/chatgpt-user/i],describe:function(){return{type:VH.bot,vendor:`OpenAI`}}},{test:[/oai-searchbot/i],describe:function(){return{type:VH.bot,vendor:`OpenAI`}}},{test:[/baiduspider/i],describe:function(){return{type:VH.bot,vendor:`Baidu`}}},{test:[/bingbot/i],describe:function(){return{type:VH.bot,vendor:`Bing`}}},{test:[/duckduckbot/i],describe:function(){return{type:VH.bot,vendor:`DuckDuckGo`}}},{test:[/claudebot/i,/claude-web/i,/claude-user/i,/claude-searchbot/i],describe:function(){return{type:VH.bot,vendor:`Anthropic`}}},{test:[/omgilibot/i,/webzio-extended/i],describe:function(){return{type:VH.bot,vendor:`Webz.io`}}},{test:[/diffbot/i],describe:function(){return{type:VH.bot,vendor:`Diffbot`}}},{test:[/perplexitybot/i],describe:function(){return{type:VH.bot,vendor:`Perplexity AI`}}},{test:[/perplexity-user/i],describe:function(){return{type:VH.bot,vendor:`Perplexity AI`}}},{test:[/youbot/i],describe:function(){return{type:VH.bot,vendor:`You.com`}}},{test:[/ia_archiver/i],describe:function(){return{type:VH.bot,vendor:`Internet Archive`}}},{test:[/meta-webindexer/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/meta-externalads/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/meta-externalagent/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/meta-externalfetcher/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/facebookexternalhit/i,/facebookcatalog/i],describe:function(){return{type:VH.bot,vendor:`Meta`}}},{test:[/slackbot/i,/slack-imgProxy/i],describe:function(){return{type:VH.bot,vendor:`Slack`}}},{test:[/yahoo/i],describe:function(){return{type:VH.bot,vendor:`Yahoo`}}},{test:[/yandexbot/i,/yandexmobilebot/i],describe:function(){return{type:VH.bot,vendor:`Yandex`}}},{test:[/pingdom/i],describe:function(){return{type:VH.bot,vendor:`Pingdom`}}},{test:[/huawei/i],describe:function(e){var t=Q.getFirstMatch(/(can-l01)/i,e)&&`Nova`,n={type:VH.mobile,vendor:`Huawei`};return t&&(n.model=t),n}},{test:[/nexus\s*(?:7|8|9|10).*/i],describe:function(){return{type:VH.tablet,vendor:`Nexus`}}},{test:[/ipad/i],describe:function(){return{type:VH.tablet,vendor:`Apple`,model:`iPad`}}},{test:function(e){return Q.isFirefoxOnIpad(e.getUA())},describe:function(){return{type:VH.tablet,vendor:`Apple`,model:`iPad`}}},{test:[/kftt build/i],describe:function(){return{type:VH.tablet,vendor:`Amazon`,model:`Kindle Fire HD 7`}}},{test:[/silk/i],describe:function(){return{type:VH.tablet,vendor:`Amazon`}}},{test:[/tablet(?! pc)/i],describe:function(){return{type:VH.tablet}}},{test:function(e){var t=e.test(/ipod|iphone/i),n=e.test(/like (ipod|iphone)/i);return t&&!n},describe:function(e){var t=Q.getFirstMatch(/(ipod|iphone)/i,e);return{type:VH.mobile,vendor:`Apple`,model:t}}},{test:[/nexus\s*[0-6].*/i,/galaxy nexus/i],describe:function(){return{type:VH.mobile,vendor:`Nexus`}}},{test:[/Nokia/i],describe:function(e){var t=Q.getFirstMatch(/Nokia\s+([0-9]+(\.[0-9]+)?)/i,e),n={type:VH.mobile,vendor:`Nokia`};return t&&(n.model=t),n}},{test:[/[^-]mobi/i],describe:function(){return{type:VH.mobile}}},{test:function(e){return e.getBrowserName(!0)===`blackberry`},describe:function(){return{type:VH.mobile,vendor:`BlackBerry`}}},{test:function(e){return e.getBrowserName(!0)===`bada`},describe:function(){return{type:VH.mobile}}},{test:function(e){return e.getBrowserName()===`windows phone`},describe:function(){return{type:VH.mobile,vendor:`Microsoft`}}},{test:function(e){var t=Number(String(e.getOSVersion()).split(`.`)[0]);return e.getOSName(!0)===`android`&&t>=3},describe:function(){return{type:VH.tablet}}},{test:function(e){return e.getOSName(!0)===`android`},describe:function(){return{type:VH.mobile}}},{test:[/smart-?tv|smarttv/i],describe:function(){return{type:VH.tv}}},{test:[/netcast/i],describe:function(){return{type:VH.tv}}},{test:function(e){return e.getOSName(!0)===`macos`},describe:function(){return{type:VH.desktop,vendor:`Apple`}}},{test:function(e){return e.getOSName(!0)===`windows`},describe:function(){return{type:VH.desktop}}},{test:function(e){return e.getOSName(!0)===`linux`},describe:function(){return{type:VH.desktop}}},{test:function(e){return e.getOSName(!0)===`chrome os`},describe:function(){return{type:VH.desktop}}},{test:function(e){return e.getOSName(!0)===`playstation 4`},describe:function(){return{type:VH.tv}}},{test:function(e){return e.getOSName(!0)===`roku`},describe:function(){return{type:VH.tv}}}],JH=[{test:function(e){return e.getBrowserName(!0)===`microsoft edge`},describe:function(e){if(/\sedgios\//i.test(e)){var t={name:UH.WebKit},n=Q.getFirstMatch(/webkit\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}if(/\sedga?\//i.test(e))return{name:UH.Blink};var r=Q.getFirstMatch(/edge\/(\d+(\.?_?\d+)+)/i,e);return{name:UH.EdgeHTML,version:r}}},{test:function(e){return e.getBrowserName(!0)===`ladybird`},describe:function(){return{name:UH.LibWeb}}},{test:[/trident/i],describe:function(e){var t={name:UH.Trident},n=Q.getFirstMatch(/trident\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){return e.test(/presto/i)},describe:function(e){var t={name:UH.Presto},n=Q.getFirstMatch(/presto\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:function(e){var t=e.test(/gecko/i),n=e.test(/like gecko/i);return t&&!n},describe:function(e){var t={name:UH.Gecko},n=Q.getFirstMatch(/gecko\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}},{test:[/(apple)?webkit\/537\.36/i],describe:function(){return{name:UH.Blink}}},{test:[/(apple)?webkit/i],describe:function(e){var t={name:UH.WebKit},n=Q.getFirstMatch(/webkit\/(\d+(\.?_?\d+)+)/i,e);return n&&(t.version=n),t}}],YH=function(){function e(e,t,n){if(t===void 0&&(t=!1),n===void 0&&(n=null),e==null||e===``)throw Error(`UserAgent parameter can't be empty`);this._ua=e;var r=!1;typeof t==`boolean`?(r=t,this._hints=n):this._hints=typeof t==`object`&&t?t:null,this.parsedResult={},r!==!0&&this.parse()}var t=e.prototype;return t.getHints=function(){return this._hints},t.hasBrand=function(e){if(!this._hints||!Array.isArray(this._hints.brands))return!1;var t=e.toLowerCase();return this._hints.brands.some(function(e){return e.brand&&e.brand.toLowerCase()===t})},t.getBrandVersion=function(e){if(this._hints&&Array.isArray(this._hints.brands)){var t=e.toLowerCase(),n=Q.find(this._hints.brands,function(e){return e.brand&&e.brand.toLowerCase()===t});return n?n.version:void 0}},t.getUA=function(){return this._ua},t.test=function(e){return e.test(this._ua)},t.parseBrowser=function(){var e=this;this.parsedResult.browser={};var t=Q.find(GH,function(t){if(typeof t.test==`function`)return t.test(e);if(Array.isArray(t.test))return t.test.some(function(t){return e.test(t)});throw Error(`Browser's test function is not valid`)});return t&&(this.parsedResult.browser=t.describe(this.getUA(),this)),this.parsedResult.browser},t.getBrowser=function(){return this.parsedResult.browser?this.parsedResult.browser:this.parseBrowser()},t.getBrowserName=function(e){return e?String(this.getBrowser().name).toLowerCase()||``:this.getBrowser().name||``},t.getBrowserVersion=function(){return this.getBrowser().version},t.getOS=function(){return this.parsedResult.os?this.parsedResult.os:this.parseOS()},t.parseOS=function(){var e=this;this.parsedResult.os={};var t=Q.find(KH,function(t){if(typeof t.test==`function`)return t.test(e);if(Array.isArray(t.test))return t.test.some(function(t){return e.test(t)});throw Error(`Browser's test function is not valid`)});return t&&(this.parsedResult.os=t.describe(this.getUA())),this.parsedResult.os},t.getOSName=function(e){var t=this.getOS().name;return e?String(t).toLowerCase()||``:t||``},t.getOSVersion=function(){return this.getOS().version},t.getPlatform=function(){return this.parsedResult.platform?this.parsedResult.platform:this.parsePlatform()},t.getPlatformType=function(e){e===void 0&&(e=!1);var t=this.getPlatform().type;return e?String(t).toLowerCase()||``:t||``},t.parsePlatform=function(){var e=this;this.parsedResult.platform={};var t=Q.find(qH,function(t){if(typeof t.test==`function`)return t.test(e);if(Array.isArray(t.test))return t.test.some(function(t){return e.test(t)});throw Error(`Browser's test function is not valid`)});return t&&(this.parsedResult.platform=t.describe(this.getUA())),this.parsedResult.platform},t.getEngine=function(){return this.parsedResult.engine?this.parsedResult.engine:this.parseEngine()},t.getEngineName=function(e){return e?String(this.getEngine().name).toLowerCase()||``:this.getEngine().name||``},t.parseEngine=function(){var e=this;this.parsedResult.engine={};var t=Q.find(JH,function(t){if(typeof t.test==`function`)return t.test(e);if(Array.isArray(t.test))return t.test.some(function(t){return e.test(t)});throw Error(`Browser's test function is not valid`)});return t&&(this.parsedResult.engine=t.describe(this.getUA())),this.parsedResult.engine},t.parse=function(){return this.parseBrowser(),this.parseOS(),this.parsePlatform(),this.parseEngine(),this},t.getResult=function(){return Q.assign({},this.parsedResult)},t.satisfies=function(e){var t=this,n={},r=0,i={},a=0;if(Object.keys(e).forEach(function(t){var o=e[t];typeof o==`string`||Array.isArray(o)?(i[t]=o,a+=1):typeof o==`object`&&(n[t]=o,r+=1)}),r>0){var o=Object.keys(n),s=Q.find(o,function(e){return t.isOS(e)});if(s){var c=this.satisfies(n[s]);if(c!==void 0)return c}var l=Q.find(o,function(e){return t.isPlatform(e)});if(l){var u=this.satisfies(n[l]);if(u!==void 0)return u}}if(a>0){var d=Object.keys(i),f=Q.find(d,function(e){return t.isBrowser(e,!0)});if(f!==void 0)return this.compareVersions(i[f])}},t.isBrowser=function(e,t){t===void 0&&(t=!1);var n=this.getBrowserName().toLowerCase(),r=e.toLowerCase(),i=Q.getBrowserTypeByAlias(r);return t&&i&&(r=i.toLowerCase()),r===n},t.compareVersions=function(e){var t=this;return typeof e==`string`?this.compareVersion(e):e.some(function(e){return t.compareVersion(e)})},t.compareVersion=function(e){var t=[0],n=e,r=!1,i=this.getBrowserVersion();if(typeof i==`string`)return e[0]===`>`||e[0]===`<`?(n=e.substr(1),e[1]===`=`?(r=!0,n=e.substr(2)):t=[],e[0]===`>`?t.push(1):t.push(-1)):e[0]===`=`?n=e.substr(1):e[0]===`~`&&(r=!0,n=e.substr(1)),t.indexOf(Q.compareVersions(i,n,r))>-1},t.isOS=function(e){return this.getOSName(!0)===String(e).toLowerCase()},t.isPlatform=function(e){return this.getPlatformType(!0)===String(e).toLowerCase()},t.isEngine=function(e){return this.getEngineName(!0)===String(e).toLowerCase()},t.is=function(e,t){return t===void 0&&(t=!1),this.isBrowser(e,t)||this.isOS(e)||this.isPlatform(e)},t.some=function(e){var t=this;return e===void 0&&(e=[]),e.some(function(e){return t.is(e)})},e}();function XH(e,t){for(var n=0;n<t.length;n++){var r=t[n];r.enumerable=r.enumerable||!1,r.configurable=!0,`value`in r&&(r.writable=!0),Object.defineProperty(e,QH(r.key),r)}}function ZH(e,t,n){return t&&XH(e.prototype,t),n&&XH(e,n),Object.defineProperty(e,"prototype",{writable:!1}),e}function QH(e){var t=$H(e,`string`);return typeof t==`symbol`?t:t+``}function $H(e,t){if(typeof e!=`object`||!e)return e;var n=e[Symbol.toPrimitive];if(n!==void 0){var r=n.call(e,t||`default`);if(typeof r!=`object`)return r;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(t===`string`?String:Number)(e)}var eU=function(){function e(){}return e.getParser=function(e,t,n){if(t===void 0&&(t=!1),n===void 0&&(n=null),typeof e!=`string`)throw Error(`UserAgent should be a string`);return new YH(e,t,n)},e.parse=function(e,t){return t===void 0&&(t=null),new YH(e,t).getResult()},ZH(e,null,[{key:`BROWSER_MAP`,get:function(){return BH}},{key:`ENGINE_MAP`,get:function(){return UH}},{key:`OS_MAP`,get:function(){return HH}},{key:`PLATFORMS_MAP`,get:function(){return VH}}])}();eU.parse,eU.getParser;var tU=eU.getParser(navigator.userAgent);function nU(){let e=tU.getOSVersion();return{browserVersion:tU.getBrowserVersion()||`unknown`,browserName:tU.getBrowserName(),osName:tU.getOSName(),osVersion:e||``}}function rU(e){return gf(e,(e,t)=>({key:P.isString(e)?e.toLowerCase():e,value:t}))}var iU=class{modelMap;lowercaseBrandMap;layouts;systemVersions;modelCache=new Map;constructor({modelMap:e=LH,brandMap:t=RH,layouts:n=IH,systemVersions:r=nU()}={}){this.modelMap=e,this.lowercaseBrandMap=rU(t),this.layouts=n,this.systemVersions=r}updateModelMap(e){this.modelMap=e,this.modelCache.clear()}readModelMap(){return this.modelMap}findModel(e){let t=this.findGamepadModel(e);return{gamepadModel:t,gamepadBrand:t&&this.lowercaseBrandMap[t]||void 0,gamepadModelDescription:t&&PH[t]||void 0}}findLayout(e){let t=this.findGamepadModel(e);if(!t)return;let n=this.layouts.filter(e=>e.gamepadModels.includes(t));return n.length<=1?n[0]:n.reduce((e,t)=>{let n=aU(this.systemVersions,t);return n>e.score?{score:n,layout:t}:e},{layout:void 0,score:-1}).layout}findGamepadModel(e){let t=(P.isString(e)?e:e?.deviceName)||``;if(!t)return;if(this.modelCache.has(t))return this.modelCache.get(t);let n=t.toLowerCase(),r=this.modelMap.find(e=>P.isString(e.match)?e.match.toLowerCase()===n:t.search(e.match)!==-1)?.gamepadModel||void 0;return this.modelCache.set(t,r),r}};function aU(e,t){let n=t.systemVersions.map(t=>Ud(bp(e,(e,n)=>t[e].toLowerCase()===n.toLowerCase())).reduce((e,t)=>e+ +!!t,0));return Math.max(...n)}var oU=nt({ButtonAIcon:()=>sU,ButtonBIcon:()=>cU,ButtonBackIcon:()=>$U,ButtonHomeIcon:()=>qU,ButtonL1Icon:()=>XU,ButtonL2Icon:()=>nW,ButtonLIcon:()=>RU,ButtonMinusIcon:()=>GU,ButtonOptionsIcon:()=>eW,ButtonPlusIcon:()=>KU,ButtonR1Icon:()=>ZU,ButtonR2Icon:()=>rW,ButtonRIcon:()=>zU,ButtonStartIcon:()=>tW,ButtonViewIcon:()=>QU,ButtonXIcon:()=>lU,ButtonYIcon:()=>uU,ButtonsDownIcon:()=>VU,ButtonsLeftIcon:()=>HU,ButtonsNoneIcon:()=>BU,ButtonsRightIcon:()=>UU,ButtonsUpIcon:()=>WU,DpadDownIcon:()=>aW,DpadLeftIcon:()=>oW,DpadNoneIcon:()=>iW,DpadRightIcon:()=>sW,DpadUpIcon:()=>cW,GamecubeDpadDownIcon:()=>PU,GamecubeDpadLeftIcon:()=>FU,GamecubeDpadNoneIcon:()=>NU,GamecubeDpadRightIcon:()=>IU,GamecubeDpadUpIcon:()=>LU,StickDownIcon:()=>MU,StickHorizontalIcon:()=>DU,StickLDownIcon:()=>vU,StickLHorizontalIcon:()=>pU,StickLLeftIcon:()=>mU,StickLPressIcon:()=>dU,StickLRightIcon:()=>hU,StickLUpIcon:()=>_U,StickLVerticalIcon:()=>gU,StickLeftIcon:()=>OU,StickRDownIcon:()=>wU,StickRHorizontalIcon:()=>yU,StickRLeftIcon:()=>bU,StickRPressIcon:()=>fU,StickRRightIcon:()=>xU,StickRUpIcon:()=>CU,StickRVerticalIcon:()=>SU,StickRightIcon:()=>kU,StickUpIcon:()=>jU,StickVerticalIcon:()=>AU,XboxButtonAIcon:()=>TU,XboxButtonBIcon:()=>EU,XboxButtonXIcon:()=>JU,XboxButtonYIcon:()=>YU}),sU=Y({name:`ButtonAIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -5264,7 +5264,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),lU=Y({name:`ButtonBIcon`,svgTemplate:K`
+    `}),cU=Y({name:`ButtonBIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -5327,7 +5327,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),uU=Y({name:`ButtonXIcon`,svgTemplate:K`
+    `}),lU=Y({name:`ButtonXIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -5372,7 +5372,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),dU=Y({name:`ButtonYIcon`,svgTemplate:K`
+    `}),uU=Y({name:`ButtonYIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -5417,7 +5417,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),fU=Y({name:`StickLPressIcon`,svgTemplate:K`
+    `}),dU=Y({name:`StickLPressIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -5475,7 +5475,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="M31 30 L31 20 28 20 28 33 37 33 37 30 31 30" />
             </g>
         </svg>
-    `}),pU=Y({name:`StickRPressIcon`,svgTemplate:K`
+    `}),fU=Y({name:`StickRPressIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -5545,7 +5545,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),mU=Y({name:`StickLHorizontalIcon`,svgTemplate:K`
+    `}),pU=Y({name:`StickLHorizontalIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -5621,7 +5621,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="M31 30 L31 20 28 20 28 33 37 33 37 30 31 30" />
             </g>
         </svg>
-    `}),hU=Y({name:`StickLLeftIcon`,svgTemplate:K`
+    `}),mU=Y({name:`StickLLeftIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -5679,7 +5679,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="M31 30 L31 20 28 20 28 33 37 33 37 30 31 30" />
             </g>
         </svg>
-    `}),gU=Y({name:`StickLRightIcon`,svgTemplate:K`
+    `}),hU=Y({name:`StickLRightIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -5737,7 +5737,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="M31 30 L31 20 28 20 28 33 37 33 37 30 31 30" />
             </g>
         </svg>
-    `}),_U=Y({name:`StickLVerticalIcon`,svgTemplate:K`
+    `}),gU=Y({name:`StickLVerticalIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -5804,7 +5804,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="M31 30 L31 20 28 20 28 33 37 33 37 30 31 30" />
             </g>
         </svg>
-    `}),vU=Y({name:`StickLUpIcon`,svgTemplate:K`
+    `}),_U=Y({name:`StickLUpIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -5862,7 +5862,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="M31 30 L31 20 28 20 28 33 37 33 37 30 31 30" />
             </g>
         </svg>
-    `}),yU=Y({name:`StickLDownIcon`,svgTemplate:K`
+    `}),vU=Y({name:`StickLDownIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -5929,7 +5929,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="M31 30 L31 20 28 20 28 33 37 33 37 30 31 30" />
             </g>
         </svg>
-    `}),bU=Y({name:`StickRHorizontalIcon`,svgTemplate:K`
+    `}),yU=Y({name:`StickRHorizontalIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6017,7 +6017,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),xU=Y({name:`StickRLeftIcon`,svgTemplate:K`
+    `}),bU=Y({name:`StickRLeftIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6087,7 +6087,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),SU=Y({name:`StickRRightIcon`,svgTemplate:K`
+    `}),xU=Y({name:`StickRRightIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6157,7 +6157,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),CU=Y({name:`StickRVerticalIcon`,svgTemplate:K`
+    `}),SU=Y({name:`StickRVerticalIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6236,7 +6236,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),wU=Y({name:`StickRUpIcon`,svgTemplate:K`
+    `}),CU=Y({name:`StickRUpIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6306,7 +6306,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),TU=Y({name:`StickRDownIcon`,svgTemplate:K`
+    `}),wU=Y({name:`StickRDownIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6385,7 +6385,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),EU=Y({name:`XboxButtonAIcon`,svgTemplate:K`
+    `}),TU=Y({name:`XboxButtonAIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -6439,7 +6439,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),DU=Y({name:`XboxButtonBIcon`,svgTemplate:K`
+    `}),EU=Y({name:`XboxButtonBIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -6502,7 +6502,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),OU=Y({name:`StickHorizontalIcon`,svgTemplate:K`
+    `}),DU=Y({name:`StickHorizontalIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6569,7 +6569,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="" />
             </g>
         </svg>
-    `}),kU=Y({name:`StickLeftIcon`,svgTemplate:K`
+    `}),OU=Y({name:`StickLeftIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6618,7 +6618,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="" />
             </g>
         </svg>
-    `}),AU=Y({name:`StickRightIcon`,svgTemplate:K`
+    `}),kU=Y({name:`StickRightIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6667,7 +6667,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="" />
             </g>
         </svg>
-    `}),jU=Y({name:`StickVerticalIcon`,svgTemplate:K`
+    `}),AU=Y({name:`StickVerticalIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6725,7 +6725,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="" />
             </g>
         </svg>
-    `}),MU=Y({name:`StickUpIcon`,svgTemplate:K`
+    `}),jU=Y({name:`StickUpIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6774,7 +6774,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="" />
             </g>
         </svg>
-    `}),NU=Y({name:`StickDownIcon`,svgTemplate:K`
+    `}),MU=Y({name:`StickDownIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -6832,7 +6832,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="" />
             </g>
         </svg>
-    `}),PU=Y({name:`GamecubeDpadNoneIcon`,svgTemplate:K`
+    `}),NU=Y({name:`GamecubeDpadNoneIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -6904,7 +6904,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),FU=Y({name:`GamecubeDpadDownIcon`,svgTemplate:K`
+    `}),PU=Y({name:`GamecubeDpadDownIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -6976,7 +6976,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),IU=Y({name:`GamecubeDpadLeftIcon`,svgTemplate:K`
+    `}),FU=Y({name:`GamecubeDpadLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7048,7 +7048,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),LU=Y({name:`GamecubeDpadRightIcon`,svgTemplate:K`
+    `}),IU=Y({name:`GamecubeDpadRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7120,7 +7120,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),RU=Y({name:`GamecubeDpadUpIcon`,svgTemplate:K`
+    `}),LU=Y({name:`GamecubeDpadUpIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7192,7 +7192,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),zU=Y({name:`ButtonLIcon`,svgTemplate:K`
+    `}),RU=Y({name:`ButtonLIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7237,7 +7237,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),BU=Y({name:`ButtonRIcon`,svgTemplate:K`
+    `}),zU=Y({name:`ButtonRIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7291,7 +7291,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),VU=Y({name:`ButtonsNoneIcon`,svgTemplate:K`
+    `}),BU=Y({name:`ButtonsNoneIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7381,7 +7381,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),HU=Y({name:`ButtonsDownIcon`,svgTemplate:K`
+    `}),VU=Y({name:`ButtonsDownIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7462,7 +7462,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),UU=Y({name:`ButtonsLeftIcon`,svgTemplate:K`
+    `}),HU=Y({name:`ButtonsLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7543,7 +7543,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),WU=Y({name:`ButtonsRightIcon`,svgTemplate:K`
+    `}),UU=Y({name:`ButtonsRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7624,7 +7624,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),GU=Y({name:`ButtonsUpIcon`,svgTemplate:K`
+    `}),WU=Y({name:`ButtonsUpIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7705,7 +7705,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),KU=Y({name:`ButtonMinusIcon`,svgTemplate:K`
+    `}),GU=Y({name:`ButtonMinusIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7750,7 +7750,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),qU=Y({name:`ButtonPlusIcon`,svgTemplate:K`
+    `}),KU=Y({name:`ButtonPlusIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7795,7 +7795,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),JU=Y({name:`ButtonHomeIcon`,svgTemplate:K`
+    `}),qU=Y({name:`ButtonHomeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7849,7 +7849,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),YU=Y({name:`XboxButtonXIcon`,svgTemplate:K`
+    `}),JU=Y({name:`XboxButtonXIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7894,7 +7894,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),XU=Y({name:`XboxButtonYIcon`,svgTemplate:K`
+    `}),YU=Y({name:`XboxButtonYIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7939,7 +7939,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),ZU=Y({name:`ButtonL1Icon`,svgTemplate:K`
+    `}),XU=Y({name:`ButtonL1Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -7993,7 +7993,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),QU=Y({name:`ButtonR1Icon`,svgTemplate:K`
+    `}),ZU=Y({name:`ButtonR1Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8056,7 +8056,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),$U=Y({name:`ButtonViewIcon`,svgTemplate:K`
+    `}),QU=Y({name:`ButtonViewIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8114,7 +8114,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),eW=Y({name:`ButtonBackIcon`,svgTemplate:K`
+    `}),$U=Y({name:`ButtonBackIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8159,7 +8159,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),tW=Y({name:`ButtonOptionsIcon`,svgTemplate:K`
+    `}),eW=Y({name:`ButtonOptionsIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8222,7 +8222,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),nW=Y({name:`ButtonStartIcon`,svgTemplate:K`
+    `}),tW=Y({name:`ButtonStartIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8267,7 +8267,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),rW=Y({name:`ButtonL2Icon`,svgTemplate:K`
+    `}),nW=Y({name:`ButtonL2Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8321,7 +8321,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),iW=Y({name:`ButtonR2Icon`,svgTemplate:K`
+    `}),rW=Y({name:`ButtonR2Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8384,7 +8384,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),aW=Y({name:`DpadNoneIcon`,svgTemplate:K`
+    `}),iW=Y({name:`DpadNoneIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8420,7 +8420,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),oW=Y({name:`DpadDownIcon`,svgTemplate:K`
+    `}),aW=Y({name:`DpadDownIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8456,7 +8456,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),sW=Y({name:`DpadLeftIcon`,svgTemplate:K`
+    `}),oW=Y({name:`DpadLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8492,7 +8492,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),cW=Y({name:`DpadRightIcon`,svgTemplate:K`
+    `}),sW=Y({name:`DpadRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8528,7 +8528,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),lW=Y({name:`DpadUpIcon`,svgTemplate:K`
+    `}),cW=Y({name:`DpadUpIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8564,7 +8564,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),$=function(e){return e.Flat=`flat`,e.Negative=`negative`,e.Positive=`positive`,e}({}),uW=Y({name:`QuestGripLeftIcon`,svgTemplate:K`
+    `}),$=function(e){return e.Flat=`flat`,e.Negative=`negative`,e.Positive=`positive`,e}({}),lW=Y({name:`QuestGripLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8618,7 +8618,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),dW=Y({name:`QuestTriggerLeftIcon`,svgTemplate:K`
+    `}),uW=Y({name:`QuestTriggerLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8672,7 +8672,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),fW=Y({name:`QuestGripRightIcon`,svgTemplate:K`
+    `}),dW=Y({name:`QuestGripRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8735,7 +8735,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),pW=Y({name:`QuestTriggerRightIcon`,svgTemplate:K`
+    `}),fW=Y({name:`QuestTriggerRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8798,7 +8798,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),mW=Y({name:`QuestButtonMetaIcon`,svgTemplate:K`
+    `}),pW=Y({name:`QuestButtonMetaIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8861,7 +8861,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),hW=Y({name:`QuestButtonOculusIcon`,svgTemplate:K`
+    `}),mW=Y({name:`QuestButtonOculusIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8915,7 +8915,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),gW=Y({name:`QuestButtonMenuIcon`,svgTemplate:K`
+    `}),hW=Y({name:`QuestButtonMenuIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -8978,7 +8978,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),_W=Y({name:`GamecubeButtonXIcon`,svgTemplate:K`
+    `}),gW=Y({name:`GamecubeButtonXIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9023,7 +9023,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),vW=Y({name:`GamecubeButtonYIcon`,svgTemplate:K`
+    `}),_W=Y({name:`GamecubeButtonYIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9068,7 +9068,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),yW=Y({name:`GamecubeTriggerLIcon`,svgTemplate:K`
+    `}),vW=Y({name:`GamecubeTriggerLIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9113,7 +9113,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),bW=Y({name:`GamecubeButtonZIcon`,svgTemplate:K`
+    `}),yW=Y({name:`GamecubeButtonZIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9158,7 +9158,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),xW=Y({name:`GamecubeTriggerRIcon`,svgTemplate:K`
+    `}),bW=Y({name:`GamecubeTriggerRIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9212,7 +9212,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),SW=Y({name:`GamecubeStickCHorizontalIcon`,svgTemplate:K`
+    `}),xW=Y({name:`GamecubeStickCHorizontalIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -9295,7 +9295,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),CW=Y({name:`GamecubeStickCLeftIcon`,svgTemplate:K`
+    `}),SW=Y({name:`GamecubeStickCLeftIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -9360,7 +9360,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),wW=Y({name:`GamecubeStickCRightIcon`,svgTemplate:K`
+    `}),CW=Y({name:`GamecubeStickCRightIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -9425,7 +9425,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),TW=Y({name:`GamecubeStickCVerticalIcon`,svgTemplate:K`
+    `}),wW=Y({name:`GamecubeStickCVerticalIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -9499,7 +9499,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),EW=Y({name:`GamecubeStickCUpIcon`,svgTemplate:K`
+    `}),TW=Y({name:`GamecubeStickCUpIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -9564,7 +9564,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),DW=Y({name:`GamecubeStickCDownIcon`,svgTemplate:K`
+    `}),EW=Y({name:`GamecubeStickCDownIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -9638,7 +9638,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),OW=Y({name:`GamecubeButtonStartIcon`,svgTemplate:K`
+    `}),DW=Y({name:`GamecubeButtonStartIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9746,7 +9746,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),kW=Y({name:`NintendoSwitch2ButtonZlIcon`,svgTemplate:K`
+    `}),OW=Y({name:`NintendoSwitch2ButtonZlIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9800,7 +9800,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),AW=Y({name:`NintendoSwitch2ButtonZrIcon`,svgTemplate:K`
+    `}),kW=Y({name:`NintendoSwitch2ButtonZrIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9863,7 +9863,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),jW=Y({name:`SwitchButtonZlIcon`,svgTemplate:K`
+    `}),AW=Y({name:`SwitchButtonZlIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9917,7 +9917,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),MW=Y({name:`SwitchButtonZrIcon`,svgTemplate:K`
+    `}),jW=Y({name:`SwitchButtonZrIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -9980,7 +9980,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),NW=Y({name:`WiiButtonBIcon`,svgTemplate:K`
+    `}),MW=Y({name:`WiiButtonBIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10043,7 +10043,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),PW=Y({name:`WiiButtonLIcon`,svgTemplate:K`
+    `}),NW=Y({name:`WiiButtonLIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10088,7 +10088,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),FW=Y({name:`WiiButtonZlIcon`,svgTemplate:K`
+    `}),PW=Y({name:`WiiButtonZlIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10142,7 +10142,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),IW=Y({name:`WiiButtonRIcon`,svgTemplate:K`
+    `}),FW=Y({name:`WiiButtonRIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10196,7 +10196,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),LW=Y({name:`WiiButtonZrIcon`,svgTemplate:K`
+    `}),IW=Y({name:`WiiButtonZrIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10259,7 +10259,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),RW=Y({name:`WiiuButtonLIcon`,svgTemplate:K`
+    `}),LW=Y({name:`WiiuButtonLIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10304,7 +10304,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),zW=Y({name:`WiiuButtonZlIcon`,svgTemplate:K`
+    `}),RW=Y({name:`WiiuButtonZlIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10358,7 +10358,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),BW=Y({name:`WiiuButtonRIcon`,svgTemplate:K`
+    `}),zW=Y({name:`WiiuButtonRIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10412,7 +10412,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),VW=Y({name:`WiiuButtonZrIcon`,svgTemplate:K`
+    `}),BW=Y({name:`WiiuButtonZrIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10475,7 +10475,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),HW=Y({name:`PlaystationButtonCrossIcon`,svgTemplate:K`
+    `}),VW=Y({name:`PlaystationButtonCrossIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10520,7 +10520,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),UW=Y({name:`PlaystationButtonCircleIcon`,svgTemplate:K`
+    `}),HW=Y({name:`PlaystationButtonCircleIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10574,7 +10574,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),WW=Y({name:`PlaystationButtonSquareIcon`,svgTemplate:K`
+    `}),UW=Y({name:`PlaystationButtonSquareIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10628,7 +10628,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),GW=Y({name:`PlaystationButtonTriangleIcon`,svgTemplate:K`
+    `}),WW=Y({name:`PlaystationButtonTriangleIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10682,7 +10682,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),KW=Y({name:`PlaystationTriggerL1AlternativeIcon`,svgTemplate:K`
+    `}),GW=Y({name:`PlaystationTriggerL1AlternativeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10736,7 +10736,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),qW=Y({name:`PlaystationTriggerL2AlternativeIcon`,svgTemplate:K`
+    `}),KW=Y({name:`PlaystationTriggerL2AlternativeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10790,7 +10790,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),JW=Y({name:`PlaystationTriggerR1AlternativeIcon`,svgTemplate:K`
+    `}),qW=Y({name:`PlaystationTriggerR1AlternativeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10853,7 +10853,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),YW=Y({name:`PlaystationTriggerR2AlternativeIcon`,svgTemplate:K`
+    `}),JW=Y({name:`PlaystationTriggerR2AlternativeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -10916,7 +10916,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),XW=Y({name:`PlaystationDpadNoneIcon`,svgTemplate:K`
+    `}),YW=Y({name:`PlaystationDpadNoneIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11006,7 +11006,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),ZW=Y({name:`PlaystationDpadDownIcon`,svgTemplate:K`
+    `}),XW=Y({name:`PlaystationDpadDownIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11087,7 +11087,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),QW=Y({name:`PlaystationDpadLeftIcon`,svgTemplate:K`
+    `}),ZW=Y({name:`PlaystationDpadLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11168,7 +11168,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),$W=Y({name:`PlaystationDpadRightIcon`,svgTemplate:K`
+    `}),QW=Y({name:`PlaystationDpadRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11249,7 +11249,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),eG=Y({name:`PlaystationDpadUpIcon`,svgTemplate:K`
+    `}),$W=Y({name:`PlaystationDpadUpIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11330,7 +11330,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),tG=Y({name:`Playstation3ButtonSelectIcon`,svgTemplate:K`
+    `}),eG=Y({name:`Playstation3ButtonSelectIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11429,7 +11429,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),nG=Y({name:`Playstation4ButtonShareIcon`,svgTemplate:K`
+    `}),tG=Y({name:`Playstation4ButtonShareIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11537,7 +11537,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),rG=Y({name:`Playstation5ButtonCreateIcon`,svgTemplate:K`
+    `}),nG=Y({name:`Playstation5ButtonCreateIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11609,7 +11609,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),iG=Y({name:`Playstation3ButtonStartIcon`,svgTemplate:K`
+    `}),rG=Y({name:`Playstation3ButtonStartIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11717,7 +11717,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),aG=Y({name:`Playstation4ButtonOptionsIcon`,svgTemplate:K`
+    `}),iG=Y({name:`Playstation4ButtonOptionsIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11852,7 +11852,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),oG=Y({name:`Playstation5ButtonOptionsIcon`,svgTemplate:K`
+    `}),aG=Y({name:`Playstation5ButtonOptionsIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -11924,7 +11924,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),sG=Y({name:`Playstation5ButtonMuteIcon`,svgTemplate:K`
+    `}),oG=Y({name:`Playstation5ButtonMuteIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12005,7 +12005,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),cG=Y({name:`Playstation4TouchpadGridIcon`,svgTemplate:K`
+    `}),sG=Y({name:`Playstation4TouchpadGridIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12176,7 +12176,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),lG=Y({name:`ControllerButtonL2Icon`,svgTemplate:K`
+    `}),cG=Y({name:`ControllerButtonL2Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12230,7 +12230,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),uG=Y({name:`SteamStickLPressIcon`,svgTemplate:K`
+    `}),lG=Y({name:`SteamStickLPressIcon`,svgTemplate:K`
         <svg viewBox="-2 -2 68 68" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
             <g>
                 <path
@@ -12279,7 +12279,7 @@ fn mainFragment(
                 <path fill="#FFFFFF" d="" />
             </g>
         </svg>
-    `}),dG=Y({name:`ControllerButtonR2Icon`,svgTemplate:K`
+    `}),uG=Y({name:`ControllerButtonR2Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12342,7 +12342,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),fG=Y({name:`SteamDpadNoneIcon`,svgTemplate:K`
+    `}),dG=Y({name:`SteamDpadNoneIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <path
                 style="vector-effect: none"
@@ -12400,7 +12400,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),pG=Y({name:`SteamDpadDownIcon`,svgTemplate:K`
+    `}),fG=Y({name:`SteamDpadDownIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <path
                 style="vector-effect: none"
@@ -12458,7 +12458,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),mG=Y({name:`SteamDpadLeftIcon`,svgTemplate:K`
+    `}),pG=Y({name:`SteamDpadLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <path
                 style="vector-effect: none"
@@ -12516,7 +12516,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),hG=Y({name:`SteamDpadRightIcon`,svgTemplate:K`
+    `}),mG=Y({name:`SteamDpadRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <path
                 style="vector-effect: none"
@@ -12574,7 +12574,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),gG=Y({name:`SteamDpadUpIcon`,svgTemplate:K`
+    `}),hG=Y({name:`SteamDpadUpIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <path
                 style="vector-effect: none"
@@ -12632,7 +12632,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),_G=Y({name:`SteamdeckButtonGuideIcon`,svgTemplate:K`
+    `}),gG=Y({name:`SteamdeckButtonGuideIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12730,7 +12730,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),vG=Y({name:`IndexLtIcon`,svgTemplate:K`
+    `}),_G=Y({name:`IndexLtIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12784,7 +12784,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),yG=Y({name:`IndexRtIcon`,svgTemplate:K`
+    `}),vG=Y({name:`IndexRtIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12847,7 +12847,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),bG=Y({name:`XboxLbIcon`,svgTemplate:K`
+    `}),yG=Y({name:`XboxLbIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12919,7 +12919,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),xG=Y({name:`XboxLtIcon`,svgTemplate:K`
+    `}),bG=Y({name:`XboxLtIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -12973,7 +12973,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),SG=Y({name:`XboxRbIcon`,svgTemplate:K`
+    `}),xG=Y({name:`XboxRbIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13054,7 +13054,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),CG=Y({name:`XboxRtIcon`,svgTemplate:K`
+    `}),SG=Y({name:`XboxRtIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13117,7 +13117,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),wG=Y({name:`XboxButtonViewIcon`,svgTemplate:K`
+    `}),CG=Y({name:`XboxButtonViewIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13180,7 +13180,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),TG=Y({name:`XboxGuideIcon`,svgTemplate:K`
+    `}),wG=Y({name:`XboxGuideIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13252,7 +13252,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),EG=Y({name:`XboxButtonMenuIcon`,svgTemplate:K`
+    `}),TG=Y({name:`XboxButtonMenuIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13315,7 +13315,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),DG=Y({name:`XboxButtonShareIcon`,svgTemplate:K`
+    `}),EG=Y({name:`XboxButtonShareIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13369,7 +13369,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),OG=function(e){return e.MetaQuest=`meta-quest`,e.NintendoGamecube=`nintendo-gamecube`,e.NintendoSwitch=`nintendo-switch`,e.NintendoSwitch2=`nintendo-switch-2`,e.NintendoWii=`nintendo-wii`,e.NintendoWiiU=`nintendo-wii-u`,e.PlayStation=`playstation`,e.SteamController=`steam-controller`,e.SteamDeck=`steam-deck`,e.SteamFrame=`steam-frame`,e.ValveIndex=`valve-index`,e.Xbox=`xbox`,e}({}),kG={"meta-quest":{[Z.FaceAccept]:[cU],[Z.FaceCancel]:[lU],[Z.FaceAlt1]:[uU],[Z.FaceAlt2]:[dU],[Z.L1]:[uW],[Z.L2]:[dW],[Z.L3]:[fU],[Z.R1]:[fW],[Z.R2]:[pW],[Z.R3]:[pU],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.Logo]:[mW,hW],[Z.Start]:[gW]},"nintendo-gamecube":{[Z.FaceAccept]:[EU],[Z.FaceCancel]:[DU],[Z.FaceAlt1]:[_W],[Z.FaceAlt2]:[vW],[Z.L2]:[yW],[Z.R1]:[bW],[Z.R2]:[xW],[Z.LeftStickX]:[OU,kU,AU],[Z.LeftStickY]:[jU,MU,NU],[Z.RightStickX]:[SW,CW,wW],[Z.RightStickY]:[TW,EW,DW],[Z.DPad]:[PU],[Z.DPadDown]:[FU],[Z.DPadLeft]:[IU],[Z.DPadRight]:[LU],[Z.DPadUp]:[RU],[Z.Start]:[OW]},"nintendo-switch":{[Z.FaceAccept]:[cU],[Z.FaceCancel]:[lU],[Z.FaceAlt1]:[uU],[Z.FaceAlt2]:[dU],[Z.L1]:[zU],[Z.L2]:[jW],[Z.L3]:[fU],[Z.R1]:[BU],[Z.R2]:[MW],[Z.R3]:[pU],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.DPad]:[VU],[Z.DPadDown]:[HU],[Z.DPadLeft]:[UU],[Z.DPadRight]:[WU],[Z.DPadUp]:[GU],[Z.Select]:[KU],[Z.Start]:[qU],[Z.Home]:[JU]},"nintendo-switch-2":{[Z.FaceAccept]:[cU],[Z.FaceCancel]:[lU],[Z.FaceAlt1]:[uU],[Z.FaceAlt2]:[dU],[Z.L1]:[zU],[Z.L2]:[kW],[Z.L3]:[fU],[Z.R1]:[BU],[Z.R2]:[AW],[Z.R3]:[pU],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.DPad]:[VU],[Z.DPadDown]:[HU],[Z.DPadLeft]:[UU],[Z.DPadRight]:[WU],[Z.DPadUp]:[GU],[Z.Select]:[KU],[Z.Start]:[qU],[Z.Home]:[JU]},"nintendo-wii":{[Z.FaceAccept]:[cU],[Z.FaceCancel]:[NW],[Z.FaceAlt1]:[uU],[Z.FaceAlt2]:[dU],[Z.L1]:[PW],[Z.L2]:[FW],[Z.R1]:[IW],[Z.R2]:[LW],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.DPad]:[PU],[Z.DPadDown]:[FU],[Z.DPadLeft]:[IU],[Z.DPadRight]:[LU],[Z.DPadUp]:[RU],[Z.Select]:[KU],[Z.Start]:[qU],[Z.Home]:[JU]},"nintendo-wii-u":{[Z.FaceAccept]:[cU],[Z.FaceCancel]:[lU],[Z.FaceAlt1]:[uU],[Z.FaceAlt2]:[dU],[Z.L1]:[RW],[Z.L2]:[zW],[Z.R1]:[BW],[Z.R2]:[VW],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.DPad]:[PU],[Z.DPadDown]:[FU],[Z.DPadLeft]:[IU],[Z.DPadRight]:[LU],[Z.DPadUp]:[RU],[Z.Select]:[KU],[Z.Start]:[qU],[Z.Home]:[JU]},playstation:{[Z.FaceAccept]:[HW],[Z.FaceCancel]:[UW],[Z.FaceAlt1]:[WW],[Z.FaceAlt2]:[GW],[Z.L1]:[KW],[Z.L2]:[qW],[Z.L3]:[fU],[Z.R1]:[JW],[Z.R2]:[YW],[Z.R3]:[pU],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.DPad]:[XW],[Z.DPadDown]:[ZW],[Z.DPadLeft]:[QW],[Z.DPadRight]:[$W],[Z.DPadUp]:[eG],[Z.Select]:[tG,nG,rG],[Z.Start]:[iG,aG,oG],[Z.Mute]:[sG],[Z.TouchPad]:[cG]},"steam-controller":{[Z.FaceAccept]:[EU],[Z.FaceCancel]:[DU],[Z.FaceAlt1]:[YU],[Z.FaceAlt2]:[XU],[Z.L1]:[ZU],[Z.L2]:[lG],[Z.L3]:[uG],[Z.R1]:[QU],[Z.R2]:[dG],[Z.LeftStickX]:[OU,kU,AU],[Z.LeftStickY]:[jU,MU,NU],[Z.DPad]:[fG],[Z.DPadDown]:[pG],[Z.DPadLeft]:[mG],[Z.DPadRight]:[hG],[Z.DPadUp]:[gG],[Z.Select]:[$U,eW],[Z.Start]:[tW,nW]},"steam-deck":{[Z.FaceAccept]:[cU],[Z.FaceCancel]:[lU],[Z.FaceAlt1]:[uU],[Z.FaceAlt2]:[dU],[Z.L1]:[ZU],[Z.L2]:[rW],[Z.L3]:[fU],[Z.R1]:[QU],[Z.R2]:[iW],[Z.R3]:[pU],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.DPad]:[aW],[Z.DPadDown]:[oW],[Z.DPadLeft]:[sW],[Z.DPadRight]:[cW],[Z.DPadUp]:[lW],[Z.Select]:[$U],[Z.Logo]:[_G],[Z.Start]:[tW]},"steam-frame":{[Z.FaceAccept]:[cU],[Z.FaceCancel]:[lU],[Z.FaceAlt1]:[uU],[Z.FaceAlt2]:[dU],[Z.L1]:[ZU],[Z.L2]:[rW],[Z.L3]:[fU],[Z.R1]:[QU],[Z.R2]:[iW],[Z.R3]:[pU],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.DPad]:[aW],[Z.DPadDown]:[oW],[Z.DPadLeft]:[sW],[Z.DPadRight]:[cW],[Z.DPadUp]:[lW],[Z.Select]:[$U],[Z.Start]:[tW]},"valve-index":{[Z.FaceAccept]:[cU],[Z.FaceCancel]:[lU],[Z.L2]:[vG],[Z.L3]:[fU],[Z.R2]:[yG],[Z.R3]:[pU],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU]},xbox:{[Z.FaceAccept]:[EU],[Z.FaceCancel]:[DU],[Z.FaceAlt1]:[YU],[Z.FaceAlt2]:[XU],[Z.L1]:[bG],[Z.L2]:[xG],[Z.L3]:[fU],[Z.R1]:[SG],[Z.R2]:[CG],[Z.R3]:[pU],[Z.LeftStickX]:[mU,hU,gU],[Z.LeftStickY]:[_U,vU,yU],[Z.RightStickX]:[bU,xU,SU],[Z.RightStickY]:[CU,wU,TU],[Z.DPad]:[aW],[Z.DPadDown]:[oW],[Z.DPadLeft]:[sW],[Z.DPadRight]:[cW],[Z.DPadUp]:[lW],[Z.Select]:[wG,eW],[Z.Logo]:[TG],[Z.Start]:[EG,nW],[Z.Share]:[DG]}},AG={"meta-quest":{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},"nintendo-gamecube":{[Z.LeftStickX]:{[$.Flat]:OU,[$.Negative]:kU,[$.Positive]:AU},[Z.LeftStickY]:{[$.Flat]:jU,[$.Negative]:MU,[$.Positive]:NU},[Z.RightStickX]:{[$.Flat]:SW,[$.Negative]:CW,[$.Positive]:wW},[Z.RightStickY]:{[$.Flat]:TW,[$.Negative]:EW,[$.Positive]:DW}},"nintendo-switch":{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},"nintendo-switch-2":{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},"nintendo-wii":{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},"nintendo-wii-u":{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},playstation:{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},"steam-controller":{[Z.LeftStickX]:{[$.Flat]:OU,[$.Negative]:kU,[$.Positive]:AU},[Z.LeftStickY]:{[$.Flat]:jU,[$.Negative]:MU,[$.Positive]:NU}},"steam-deck":{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},"steam-frame":{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},"valve-index":{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}},xbox:{[Z.LeftStickX]:{[$.Flat]:mU,[$.Negative]:hU,[$.Positive]:gU},[Z.LeftStickY]:{[$.Flat]:_U,[$.Negative]:vU,[$.Positive]:yU},[Z.RightStickX]:{[$.Flat]:bU,[$.Negative]:xU,[$.Positive]:SU},[Z.RightStickY]:{[$.Flat]:CU,[$.Negative]:wU,[$.Positive]:TU}}},jG={[NH.Microsoft]:X.XboxWireless,[NH.Nintendo]:X.SwitchPro,[NH.Sony]:X.PlaystationDualSense,[NH.Valve]:X.SteamDeck},MG={[X.SwitchPro]:{iconSet:OG.NintendoSwitch},[X.PlaystationDualShock]:{iconSet:OG.PlayStation,inputIcons:{[Z.Select]:[tG],[Z.Start]:[iG]}},[X.PlaystationDualShock4]:{iconSet:OG.PlayStation,inputIcons:{[Z.Select]:[nG],[Z.Start]:[aG]}},[X.PlaystationDualSense]:{iconSet:OG.PlayStation,inputIcons:{[Z.Select]:[rG],[Z.Start]:[oG]}},[X.SteamDeck]:{iconSet:OG.SteamDeck},[X.Xbox360]:{iconSet:OG.Xbox,inputIcons:{[Z.Select]:[eW],[Z.Start]:[nW]}},[X.XboxWireless]:{iconSet:OG.Xbox,inputIcons:{[Z.Select]:[wG],[Z.Start]:[EG]}}},NG=[OG.SteamDeck,OG.SteamFrame],PG=[Z.FaceAccept,Z.FaceCancel,Z.FaceAlt1,Z.FaceAlt2];function FG({gamepadModel:e,gamepadBrand:t}){return P.isEnumValue(e,X)?e:P.isEnumValue(t,NH)?jG[t]:X.XboxWireless}function IG({gamepadModel:e,gamepadBrand:t,input:n,usePlainSteamFaceIcons:r}){let i=FG({gamepadModel:e,gamepadBrand:t}),a=!r&&NG.includes(MG[i].iconSet)&&PG.includes(n)?OG.Xbox:MG[i].iconSet;return MG[i].inputIcons?.[n]||kG[a][n]||[]}function LG({gamepadModel:e,gamepadBrand:t,input:n,direction:r}){return AG[MG[FG({gamepadModel:e,gamepadBrand:t})].iconSet][n]?.[r]}var RG=Y({name:`KeyboardAIcon`,svgTemplate:K`
+    `}),DG=function(e){return e.MetaQuest=`meta-quest`,e.NintendoGamecube=`nintendo-gamecube`,e.NintendoSwitch=`nintendo-switch`,e.NintendoSwitch2=`nintendo-switch-2`,e.NintendoWii=`nintendo-wii`,e.NintendoWiiU=`nintendo-wii-u`,e.PlayStation=`playstation`,e.SteamController=`steam-controller`,e.SteamDeck=`steam-deck`,e.SteamFrame=`steam-frame`,e.ValveIndex=`valve-index`,e.Xbox=`xbox`,e}({}),OG={"meta-quest":{[Z.FaceAccept]:[sU],[Z.FaceCancel]:[cU],[Z.FaceAlt1]:[lU],[Z.FaceAlt2]:[uU],[Z.L1]:[lW],[Z.L2]:[uW],[Z.L3]:[dU],[Z.R1]:[dW],[Z.R2]:[fW],[Z.R3]:[fU],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.Logo]:[pW,mW],[Z.Start]:[hW]},"nintendo-gamecube":{[Z.FaceAccept]:[TU],[Z.FaceCancel]:[EU],[Z.FaceAlt1]:[gW],[Z.FaceAlt2]:[_W],[Z.L2]:[vW],[Z.R1]:[yW],[Z.R2]:[bW],[Z.LeftStickX]:[DU,OU,kU],[Z.LeftStickY]:[AU,jU,MU],[Z.RightStickX]:[xW,SW,CW],[Z.RightStickY]:[wW,TW,EW],[Z.DPad]:[NU],[Z.DPadDown]:[PU],[Z.DPadLeft]:[FU],[Z.DPadRight]:[IU],[Z.DPadUp]:[LU],[Z.Start]:[DW]},"nintendo-switch":{[Z.FaceAccept]:[sU],[Z.FaceCancel]:[cU],[Z.FaceAlt1]:[lU],[Z.FaceAlt2]:[uU],[Z.L1]:[RU],[Z.L2]:[AW],[Z.L3]:[dU],[Z.R1]:[zU],[Z.R2]:[jW],[Z.R3]:[fU],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.DPad]:[BU],[Z.DPadDown]:[VU],[Z.DPadLeft]:[HU],[Z.DPadRight]:[UU],[Z.DPadUp]:[WU],[Z.Select]:[GU],[Z.Start]:[KU],[Z.Home]:[qU]},"nintendo-switch-2":{[Z.FaceAccept]:[sU],[Z.FaceCancel]:[cU],[Z.FaceAlt1]:[lU],[Z.FaceAlt2]:[uU],[Z.L1]:[RU],[Z.L2]:[OW],[Z.L3]:[dU],[Z.R1]:[zU],[Z.R2]:[kW],[Z.R3]:[fU],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.DPad]:[BU],[Z.DPadDown]:[VU],[Z.DPadLeft]:[HU],[Z.DPadRight]:[UU],[Z.DPadUp]:[WU],[Z.Select]:[GU],[Z.Start]:[KU],[Z.Home]:[qU]},"nintendo-wii":{[Z.FaceAccept]:[sU],[Z.FaceCancel]:[MW],[Z.FaceAlt1]:[lU],[Z.FaceAlt2]:[uU],[Z.L1]:[NW],[Z.L2]:[PW],[Z.R1]:[FW],[Z.R2]:[IW],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.DPad]:[NU],[Z.DPadDown]:[PU],[Z.DPadLeft]:[FU],[Z.DPadRight]:[IU],[Z.DPadUp]:[LU],[Z.Select]:[GU],[Z.Start]:[KU],[Z.Home]:[qU]},"nintendo-wii-u":{[Z.FaceAccept]:[sU],[Z.FaceCancel]:[cU],[Z.FaceAlt1]:[lU],[Z.FaceAlt2]:[uU],[Z.L1]:[LW],[Z.L2]:[RW],[Z.R1]:[zW],[Z.R2]:[BW],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.DPad]:[NU],[Z.DPadDown]:[PU],[Z.DPadLeft]:[FU],[Z.DPadRight]:[IU],[Z.DPadUp]:[LU],[Z.Select]:[GU],[Z.Start]:[KU],[Z.Home]:[qU]},playstation:{[Z.FaceAccept]:[VW],[Z.FaceCancel]:[HW],[Z.FaceAlt1]:[UW],[Z.FaceAlt2]:[WW],[Z.L1]:[GW],[Z.L2]:[KW],[Z.L3]:[dU],[Z.R1]:[qW],[Z.R2]:[JW],[Z.R3]:[fU],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.DPad]:[YW],[Z.DPadDown]:[XW],[Z.DPadLeft]:[ZW],[Z.DPadRight]:[QW],[Z.DPadUp]:[$W],[Z.Select]:[eG,tG,nG],[Z.Start]:[rG,iG,aG],[Z.Mute]:[oG],[Z.TouchPad]:[sG]},"steam-controller":{[Z.FaceAccept]:[TU],[Z.FaceCancel]:[EU],[Z.FaceAlt1]:[JU],[Z.FaceAlt2]:[YU],[Z.L1]:[XU],[Z.L2]:[cG],[Z.L3]:[lG],[Z.R1]:[ZU],[Z.R2]:[uG],[Z.LeftStickX]:[DU,OU,kU],[Z.LeftStickY]:[AU,jU,MU],[Z.DPad]:[dG],[Z.DPadDown]:[fG],[Z.DPadLeft]:[pG],[Z.DPadRight]:[mG],[Z.DPadUp]:[hG],[Z.Select]:[QU,$U],[Z.Start]:[eW,tW]},"steam-deck":{[Z.FaceAccept]:[sU],[Z.FaceCancel]:[cU],[Z.FaceAlt1]:[lU],[Z.FaceAlt2]:[uU],[Z.L1]:[XU],[Z.L2]:[nW],[Z.L3]:[dU],[Z.R1]:[ZU],[Z.R2]:[rW],[Z.R3]:[fU],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.DPad]:[iW],[Z.DPadDown]:[aW],[Z.DPadLeft]:[oW],[Z.DPadRight]:[sW],[Z.DPadUp]:[cW],[Z.Select]:[QU],[Z.Logo]:[gG],[Z.Start]:[eW]},"steam-frame":{[Z.FaceAccept]:[sU],[Z.FaceCancel]:[cU],[Z.FaceAlt1]:[lU],[Z.FaceAlt2]:[uU],[Z.L1]:[XU],[Z.L2]:[nW],[Z.L3]:[dU],[Z.R1]:[ZU],[Z.R2]:[rW],[Z.R3]:[fU],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.DPad]:[iW],[Z.DPadDown]:[aW],[Z.DPadLeft]:[oW],[Z.DPadRight]:[sW],[Z.DPadUp]:[cW],[Z.Select]:[QU],[Z.Start]:[eW]},"valve-index":{[Z.FaceAccept]:[sU],[Z.FaceCancel]:[cU],[Z.L2]:[_G],[Z.L3]:[dU],[Z.R2]:[vG],[Z.R3]:[fU],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU]},xbox:{[Z.FaceAccept]:[TU],[Z.FaceCancel]:[EU],[Z.FaceAlt1]:[JU],[Z.FaceAlt2]:[YU],[Z.L1]:[yG],[Z.L2]:[bG],[Z.L3]:[dU],[Z.R1]:[xG],[Z.R2]:[SG],[Z.R3]:[fU],[Z.LeftStickX]:[pU,mU,hU],[Z.LeftStickY]:[gU,_U,vU],[Z.RightStickX]:[yU,bU,xU],[Z.RightStickY]:[SU,CU,wU],[Z.DPad]:[iW],[Z.DPadDown]:[aW],[Z.DPadLeft]:[oW],[Z.DPadRight]:[sW],[Z.DPadUp]:[cW],[Z.Select]:[CG,$U],[Z.Logo]:[wG],[Z.Start]:[TG,tW],[Z.Share]:[EG]}},kG={"meta-quest":{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},"nintendo-gamecube":{[Z.LeftStickX]:{[$.Flat]:DU,[$.Negative]:OU,[$.Positive]:kU},[Z.LeftStickY]:{[$.Flat]:AU,[$.Negative]:jU,[$.Positive]:MU},[Z.RightStickX]:{[$.Flat]:xW,[$.Negative]:SW,[$.Positive]:CW},[Z.RightStickY]:{[$.Flat]:wW,[$.Negative]:TW,[$.Positive]:EW}},"nintendo-switch":{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},"nintendo-switch-2":{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},"nintendo-wii":{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},"nintendo-wii-u":{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},playstation:{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},"steam-controller":{[Z.LeftStickX]:{[$.Flat]:DU,[$.Negative]:OU,[$.Positive]:kU},[Z.LeftStickY]:{[$.Flat]:AU,[$.Negative]:jU,[$.Positive]:MU}},"steam-deck":{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},"steam-frame":{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},"valve-index":{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}},xbox:{[Z.LeftStickX]:{[$.Flat]:pU,[$.Negative]:mU,[$.Positive]:hU},[Z.LeftStickY]:{[$.Flat]:gU,[$.Negative]:_U,[$.Positive]:vU},[Z.RightStickX]:{[$.Flat]:yU,[$.Negative]:bU,[$.Positive]:xU},[Z.RightStickY]:{[$.Flat]:SU,[$.Negative]:CU,[$.Positive]:wU}}},AG={[NH.Microsoft]:X.XboxWireless,[NH.Nintendo]:X.SwitchPro,[NH.Sony]:X.PlaystationDualSense,[NH.Valve]:X.SteamDeck},jG={[X.SwitchPro]:{iconSet:DG.NintendoSwitch},[X.PlaystationDualShock]:{iconSet:DG.PlayStation,inputIcons:{[Z.Select]:[eG],[Z.Start]:[rG]}},[X.PlaystationDualShock4]:{iconSet:DG.PlayStation,inputIcons:{[Z.Select]:[tG],[Z.Start]:[iG]}},[X.PlaystationDualSense]:{iconSet:DG.PlayStation,inputIcons:{[Z.Select]:[nG],[Z.Start]:[aG]}},[X.SteamDeck]:{iconSet:DG.SteamDeck},[X.Xbox360]:{iconSet:DG.Xbox,inputIcons:{[Z.Select]:[$U],[Z.Start]:[tW]}},[X.XboxWireless]:{iconSet:DG.Xbox,inputIcons:{[Z.Select]:[CG],[Z.Start]:[TG]}}},MG=[DG.SteamDeck,DG.SteamFrame],NG=[Z.FaceAccept,Z.FaceCancel,Z.FaceAlt1,Z.FaceAlt2];function PG({gamepadModel:e,gamepadBrand:t}){return P.isEnumValue(e,X)?e:P.isEnumValue(t,NH)?AG[t]:X.XboxWireless}function FG({gamepadModel:e,gamepadBrand:t,input:n,usePlainSteamFaceIcons:r}){let i=PG({gamepadModel:e,gamepadBrand:t}),a=!r&&MG.includes(jG[i].iconSet)&&NG.includes(n)?DG.Xbox:jG[i].iconSet;return jG[i].inputIcons?.[n]||OG[a][n]||[]}function IG({gamepadModel:e,gamepadBrand:t,input:n,direction:r}){return kG[jG[PG({gamepadModel:e,gamepadBrand:t})].iconSet][n]?.[r]}var LG=Y({name:`KeyboardAIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13423,7 +13423,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),zG=Y({name:`KeyboardBIcon`,svgTemplate:K`
+    `}),RG=Y({name:`KeyboardBIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13486,7 +13486,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),BG=Y({name:`KeyboardCIcon`,svgTemplate:K`
+    `}),zG=Y({name:`KeyboardCIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13531,7 +13531,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),VG=Y({name:`KeyboardDIcon`,svgTemplate:K`
+    `}),BG=Y({name:`KeyboardDIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13585,7 +13585,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),HG=Y({name:`KeyboardEIcon`,svgTemplate:K`
+    `}),VG=Y({name:`KeyboardEIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13630,7 +13630,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),UG=Y({name:`KeyboardFIcon`,svgTemplate:K`
+    `}),HG=Y({name:`KeyboardFIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13675,7 +13675,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),WG=Y({name:`KeyboardGIcon`,svgTemplate:K`
+    `}),UG=Y({name:`KeyboardGIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13720,7 +13720,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),GG=Y({name:`KeyboardHIcon`,svgTemplate:K`
+    `}),WG=Y({name:`KeyboardHIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13765,7 +13765,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),KG=Y({name:`KeyboardIIcon`,svgTemplate:K`
+    `}),GG=Y({name:`KeyboardIIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13810,7 +13810,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),qG=Y({name:`KeyboardJIcon`,svgTemplate:K`
+    `}),KG=Y({name:`KeyboardJIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13855,7 +13855,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),JG=Y({name:`KeyboardKIcon`,svgTemplate:K`
+    `}),qG=Y({name:`KeyboardKIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13900,7 +13900,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),YG=Y({name:`KeyboardLIcon`,svgTemplate:K`
+    `}),JG=Y({name:`KeyboardLIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13945,7 +13945,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),XG=Y({name:`KeyboardMIcon`,svgTemplate:K`
+    `}),YG=Y({name:`KeyboardMIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -13990,7 +13990,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),ZG=Y({name:`KeyboardNIcon`,svgTemplate:K`
+    `}),XG=Y({name:`KeyboardNIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14035,7 +14035,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),QG=Y({name:`KeyboardOIcon`,svgTemplate:K`
+    `}),ZG=Y({name:`KeyboardOIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14089,7 +14089,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),$G=Y({name:`KeyboardPIcon`,svgTemplate:K`
+    `}),QG=Y({name:`KeyboardPIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14143,7 +14143,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),eK=Y({name:`KeyboardQIcon`,svgTemplate:K`
+    `}),$G=Y({name:`KeyboardQIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14197,7 +14197,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),tK=Y({name:`KeyboardRIcon`,svgTemplate:K`
+    `}),eK=Y({name:`KeyboardRIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14251,7 +14251,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),nK=Y({name:`KeyboardSIcon`,svgTemplate:K`
+    `}),tK=Y({name:`KeyboardSIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14296,7 +14296,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),rK=Y({name:`KeyboardTIcon`,svgTemplate:K`
+    `}),nK=Y({name:`KeyboardTIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14341,7 +14341,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),iK=Y({name:`KeyboardUIcon`,svgTemplate:K`
+    `}),rK=Y({name:`KeyboardUIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14386,7 +14386,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),aK=Y({name:`KeyboardVIcon`,svgTemplate:K`
+    `}),iK=Y({name:`KeyboardVIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14431,7 +14431,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),oK=Y({name:`KeyboardWIcon`,svgTemplate:K`
+    `}),aK=Y({name:`KeyboardWIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14476,7 +14476,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),sK=Y({name:`KeyboardXIcon`,svgTemplate:K`
+    `}),oK=Y({name:`KeyboardXIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14521,7 +14521,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),cK=Y({name:`KeyboardYIcon`,svgTemplate:K`
+    `}),sK=Y({name:`KeyboardYIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14566,7 +14566,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),lK=Y({name:`KeyboardZIcon`,svgTemplate:K`
+    `}),cK=Y({name:`KeyboardZIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14611,7 +14611,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),uK=Y({name:`Keyboard0Icon`,svgTemplate:K`
+    `}),lK=Y({name:`Keyboard0Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14665,7 +14665,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),dK=Y({name:`Keyboard1Icon`,svgTemplate:K`
+    `}),uK=Y({name:`Keyboard1Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14710,7 +14710,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),fK=Y({name:`Keyboard2Icon`,svgTemplate:K`
+    `}),dK=Y({name:`Keyboard2Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14755,7 +14755,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),pK=Y({name:`Keyboard3Icon`,svgTemplate:K`
+    `}),fK=Y({name:`Keyboard3Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14800,7 +14800,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),mK=Y({name:`Keyboard4Icon`,svgTemplate:K`
+    `}),pK=Y({name:`Keyboard4Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14845,7 +14845,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),hK=Y({name:`Keyboard5Icon`,svgTemplate:K`
+    `}),mK=Y({name:`Keyboard5Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14890,7 +14890,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),gK=Y({name:`Keyboard6Icon`,svgTemplate:K`
+    `}),hK=Y({name:`Keyboard6Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14944,7 +14944,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),_K=Y({name:`Keyboard7Icon`,svgTemplate:K`
+    `}),gK=Y({name:`Keyboard7Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -14989,7 +14989,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),vK=Y({name:`Keyboard8Icon`,svgTemplate:K`
+    `}),_K=Y({name:`Keyboard8Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15052,7 +15052,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),yK=Y({name:`Keyboard9Icon`,svgTemplate:K`
+    `}),vK=Y({name:`Keyboard9Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15106,7 +15106,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),bK=Y({name:`KeyboardArrowUpIcon`,svgTemplate:K`
+    `}),yK=Y({name:`KeyboardArrowUpIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15151,7 +15151,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),xK=Y({name:`KeyboardArrowDownIcon`,svgTemplate:K`
+    `}),bK=Y({name:`KeyboardArrowDownIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15196,7 +15196,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),SK=Y({name:`KeyboardArrowLeftIcon`,svgTemplate:K`
+    `}),xK=Y({name:`KeyboardArrowLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15241,7 +15241,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),CK=Y({name:`KeyboardArrowRightIcon`,svgTemplate:K`
+    `}),SK=Y({name:`KeyboardArrowRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15286,7 +15286,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),wK=Y({name:`KeyboardSpaceIcon`,svgTemplate:K`
+    `}),CK=Y({name:`KeyboardSpaceIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15331,7 +15331,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),TK=Y({name:`KeyboardReturnIcon`,svgTemplate:K`
+    `}),wK=Y({name:`KeyboardReturnIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15376,7 +15376,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),EK=Y({name:`KeyboardNumpadEnterIcon`,svgTemplate:K`
+    `}),TK=Y({name:`KeyboardNumpadEnterIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15466,7 +15466,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),DK=Y({name:`KeyboardEscapeIcon`,svgTemplate:K`
+    `}),EK=Y({name:`KeyboardEscapeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15529,7 +15529,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),OK=Y({name:`KeyboardTabAlternativeIcon`,svgTemplate:K`
+    `}),DK=Y({name:`KeyboardTabAlternativeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15583,7 +15583,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),kK=Y({name:`KeyboardBackspaceAlternativeIcon`,svgTemplate:K`
+    `}),OK=Y({name:`KeyboardBackspaceAlternativeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15646,7 +15646,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),AK=Y({name:`KeyboardShiftIcon`,svgTemplate:K`
+    `}),kK=Y({name:`KeyboardShiftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15691,7 +15691,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),jK=Y({name:`KeyboardCtrlIcon`,svgTemplate:K`
+    `}),AK=Y({name:`KeyboardCtrlIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15772,7 +15772,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),MK=Y({name:`KeyboardOptionIcon`,svgTemplate:K`
+    `}),jK=Y({name:`KeyboardOptionIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15826,7 +15826,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),NK=Y({name:`KeyboardCommandIcon`,svgTemplate:K`
+    `}),MK=Y({name:`KeyboardCommandIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15916,7 +15916,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),PK=Y({name:`KeyboardWinIcon`,svgTemplate:K`
+    `}),NK=Y({name:`KeyboardWinIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -15988,7 +15988,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),FK=Y({name:`KeyboardCapslockIcon`,svgTemplate:K`
+    `}),PK=Y({name:`KeyboardCapslockIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16042,7 +16042,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),IK=Y({name:`KeyboardTildeIcon`,svgTemplate:K`
+    `}),FK=Y({name:`KeyboardTildeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16087,7 +16087,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),LK=Y({name:`KeyboardMinusIcon`,svgTemplate:K`
+    `}),IK=Y({name:`KeyboardMinusIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16132,7 +16132,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),RK=Y({name:`KeyboardUnderscoreIcon`,svgTemplate:K`
+    `}),LK=Y({name:`KeyboardUnderscoreIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16177,7 +16177,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),zK=Y({name:`KeyboardPlusIcon`,svgTemplate:K`
+    `}),RK=Y({name:`KeyboardPlusIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16222,7 +16222,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),BK=Y({name:`KeyboardEqualsIcon`,svgTemplate:K`
+    `}),zK=Y({name:`KeyboardEqualsIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16276,7 +16276,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),VK=Y({name:`KeyboardBracketOpenIcon`,svgTemplate:K`
+    `}),BK=Y({name:`KeyboardBracketOpenIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16321,7 +16321,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),HK=Y({name:`KeyboardBracketCloseIcon`,svgTemplate:K`
+    `}),VK=Y({name:`KeyboardBracketCloseIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16366,7 +16366,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),UK=Y({name:`KeyboardSlashBackIcon`,svgTemplate:K`
+    `}),HK=Y({name:`KeyboardSlashBackIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16411,7 +16411,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),WK=Y({name:`KeyboardSemicolonIcon`,svgTemplate:K`
+    `}),UK=Y({name:`KeyboardSemicolonIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16465,7 +16465,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),GK=Y({name:`KeyboardColonIcon`,svgTemplate:K`
+    `}),WK=Y({name:`KeyboardColonIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16519,7 +16519,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),KK=Y({name:`KeyboardApostropheIcon`,svgTemplate:K`
+    `}),GK=Y({name:`KeyboardApostropheIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16564,7 +16564,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),qK=Y({name:`KeyboardQuoteIcon`,svgTemplate:K`
+    `}),KK=Y({name:`KeyboardQuoteIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16618,7 +16618,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),JK=Y({name:`KeyboardCommaIcon`,svgTemplate:K`
+    `}),qK=Y({name:`KeyboardCommaIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16663,7 +16663,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),YK=Y({name:`KeyboardBracketLessIcon`,svgTemplate:K`
+    `}),JK=Y({name:`KeyboardBracketLessIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16708,7 +16708,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),XK=Y({name:`KeyboardPeriodIcon`,svgTemplate:K`
+    `}),YK=Y({name:`KeyboardPeriodIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16753,7 +16753,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),ZK=Y({name:`KeyboardBracketGreaterIcon`,svgTemplate:K`
+    `}),XK=Y({name:`KeyboardBracketGreaterIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16798,7 +16798,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),QK=Y({name:`KeyboardSlashForwardIcon`,svgTemplate:K`
+    `}),ZK=Y({name:`KeyboardSlashForwardIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16843,7 +16843,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),$K=Y({name:`KeyboardQuestionIcon`,svgTemplate:K`
+    `}),QK=Y({name:`KeyboardQuestionIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16897,7 +16897,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),eq=Y({name:`KeyboardAsteriskIcon`,svgTemplate:K`
+    `}),$K=Y({name:`KeyboardAsteriskIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16942,7 +16942,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),tq=Y({name:`KeyboardNumpadPlusIcon`,svgTemplate:K`
+    `}),eq=Y({name:`KeyboardNumpadPlusIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -16987,7 +16987,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),nq=Y({name:`KeyboardDeleteIcon`,svgTemplate:K`
+    `}),tq=Y({name:`KeyboardDeleteIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17059,7 +17059,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),rq=Y({name:`KeyboardInsertIcon`,svgTemplate:K`
+    `}),nq=Y({name:`KeyboardInsertIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17122,7 +17122,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),iq=Y({name:`KeyboardHomeIcon`,svgTemplate:K`
+    `}),rq=Y({name:`KeyboardHomeIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17203,7 +17203,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),aq=Y({name:`KeyboardEndIcon`,svgTemplate:K`
+    `}),iq=Y({name:`KeyboardEndIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17275,7 +17275,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),oq=Y({name:`KeyboardPageUpIcon`,svgTemplate:K`
+    `}),aq=Y({name:`KeyboardPageUpIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17392,7 +17392,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),sq=Y({name:`KeyboardPageDownIcon`,svgTemplate:K`
+    `}),oq=Y({name:`KeyboardPageDownIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17536,7 +17536,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),cq=Y({name:`KeyboardPrintscreenIcon`,svgTemplate:K`
+    `}),sq=Y({name:`KeyboardPrintscreenIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17662,7 +17662,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),lq=Y({name:`KeyboardScrollLockIcon`,svgTemplate:K`
+    `}),cq=Y({name:`KeyboardScrollLockIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17815,7 +17815,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),uq=Y({name:`KeyboardPauseIcon`,svgTemplate:K`
+    `}),lq=Y({name:`KeyboardPauseIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -17914,7 +17914,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),dq=Y({name:`KeyboardNumlockIcon`,svgTemplate:K`
+    `}),uq=Y({name:`KeyboardNumlockIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18022,7 +18022,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),fq=Y({name:`KeyboardF1Icon`,svgTemplate:K`
+    `}),dq=Y({name:`KeyboardF1Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18076,7 +18076,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),pq=Y({name:`KeyboardF2Icon`,svgTemplate:K`
+    `}),fq=Y({name:`KeyboardF2Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18130,7 +18130,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),mq=Y({name:`KeyboardF3Icon`,svgTemplate:K`
+    `}),pq=Y({name:`KeyboardF3Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18184,7 +18184,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),hq=Y({name:`KeyboardF4Icon`,svgTemplate:K`
+    `}),mq=Y({name:`KeyboardF4Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18238,7 +18238,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),gq=Y({name:`KeyboardF5Icon`,svgTemplate:K`
+    `}),hq=Y({name:`KeyboardF5Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18292,7 +18292,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),_q=Y({name:`KeyboardF6Icon`,svgTemplate:K`
+    `}),gq=Y({name:`KeyboardF6Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18355,7 +18355,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),vq=Y({name:`KeyboardF7Icon`,svgTemplate:K`
+    `}),_q=Y({name:`KeyboardF7Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18409,7 +18409,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),yq=Y({name:`KeyboardF8Icon`,svgTemplate:K`
+    `}),vq=Y({name:`KeyboardF8Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18481,7 +18481,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),bq=Y({name:`KeyboardF9Icon`,svgTemplate:K`
+    `}),yq=Y({name:`KeyboardF9Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18544,7 +18544,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),xq=Y({name:`KeyboardF10Icon`,svgTemplate:K`
+    `}),bq=Y({name:`KeyboardF10Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18616,7 +18616,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),Sq=Y({name:`KeyboardF11Icon`,svgTemplate:K`
+    `}),xq=Y({name:`KeyboardF11Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18679,7 +18679,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),Cq=Y({name:`KeyboardF12Icon`,svgTemplate:K`
+    `}),Sq=Y({name:`KeyboardF12Icon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18742,7 +18742,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),wq=Y({name:`MouseLeftIcon`,svgTemplate:K`
+    `}),Cq=Y({name:`MouseLeftIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18796,7 +18796,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),Tq=Y({name:`MouseScrollIcon`,svgTemplate:K`
+    `}),wq=Y({name:`MouseScrollIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18850,7 +18850,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),Eq=Y({name:`MouseRightIcon`,svgTemplate:K`
+    `}),Tq=Y({name:`MouseRightIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -18904,7 +18904,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),Dq=Y({name:`MouseSideBackIcon`,svgTemplate:K`
+    `}),Eq=Y({name:`MouseSideBackIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -19003,7 +19003,7 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `}),Oq=Y({name:`MouseSideForwardIcon`,svgTemplate:K`
+    `}),Dq=Y({name:`MouseSideForwardIcon`,svgTemplate:K`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68" width="48" height="48">
             <g>
                 <path
@@ -19346,11 +19346,11 @@ fn mainFragment(
                 />
             </g>
         </svg>
-    `});var kq={"button-KeyA":[RG],"button-KeyB":[zG],"button-KeyC":[BG],"button-KeyD":[VG],"button-KeyE":[HG],"button-KeyF":[UG],"button-KeyG":[WG],"button-KeyH":[GG],"button-KeyI":[KG],"button-KeyJ":[qG],"button-KeyK":[JG],"button-KeyL":[YG],"button-KeyM":[XG],"button-KeyN":[ZG],"button-KeyO":[QG],"button-KeyP":[$G],"button-KeyQ":[eK],"button-KeyR":[tK],"button-KeyS":[nK],"button-KeyT":[rK],"button-KeyU":[iK],"button-KeyV":[aK],"button-KeyW":[oK],"button-KeyX":[sK],"button-KeyY":[cK],"button-KeyZ":[lK],"button-Digit0":[uK],"button-Digit1":[dK],"button-Digit2":[fK],"button-Digit3":[pK],"button-Digit4":[mK],"button-Digit5":[hK],"button-Digit6":[gK],"button-Digit7":[_K],"button-Digit8":[vK],"button-Digit9":[yK],"button-ArrowUp":[bK],"button-ArrowDown":[xK],"button-ArrowLeft":[SK],"button-ArrowRight":[CK],"button-Space":[wK],"button-Enter":[TK],"button-NumpadEnter":[EK],"button-Escape":[DK],"button-Tab":[OK],"button-Backspace":[kK],"button-ShiftLeft":[AK],"button-ShiftRight":[AK],"button-ControlLeft":[jK],"button-ControlRight":[jK],"button-AltLeft":[MK],"button-AltRight":[MK],"button-MetaLeft":[NK,PK],"button-MetaRight":[NK,PK],"button-CapsLock":[FK],"button-Backquote":[IK],"button-Minus":[LK,RK],"button-Equal":[zK,BK],"button-BracketLeft":[VK],"button-BracketRight":[HK],"button-Backslash":[UK],"button-Semicolon":[WK,GK],"button-Quote":[KK,qK],"button-Comma":[JK,YK],"button-Period":[XK,ZK],"button-Slash":[QK,$K],"button-NumpadMultiply":[eq],"button-NumpadAdd":[tq],"button-Delete":[nq],"button-Insert":[rq],"button-Home":[iq],"button-End":[aq],"button-PageUp":[oq],"button-PageDown":[sq],"button-PrintScreen":[cq],"button-ScrollLock":[lq],"button-Pause":[uq],"button-NumLock":[dq],"button-F1":[fq],"button-F2":[pq],"button-F3":[mq],"button-F4":[hq],"button-F5":[gq],"button-F6":[_q],"button-F7":[vq],"button-F8":[yq],"button-F9":[bq],"button-F10":[xq],"button-F11":[Sq],"button-F12":[Cq]},Aq={"button-0":[wq],"button-1":[Tq],"button-2":[Eq],"button-3":[Dq],"button-4":[Oq]};function jq(e){return e===0?$.Flat:e<0?$.Negative:$.Positive}function Mq(e){return yp(e,(e,t)=>({deviceKey:t.deviceKey,deviceName:t.deviceName,deviceType:t.deviceType}))}function Nq(e={}){return hN({modName:`antha-input-bindings`,initState:{inputDisableEndsAt:void 0,...e},cleanup({state:e}){e.boundKeyDefaultsCleanup?.(),e.boundKeyDefaultsCleanup=void 0},execute({engine:e,state:t,msSinceLastExecute:n}){if(t.boundKeyDefaultsCleanup||=Uq(t),t.inputDisableEndsAt!=null&&t.inputDisableEndsAt<=e.engineTime&&(t.inputDisableEndsAt=void 0),t.inputDisableEndsAt==null&&t.bindingAssignments&&t.rawInputs){let e=t.bindingAssignments,r=t.rawInputs;t.activeBindings=yp(Pq({devicePlayerMap:t.devicePlayerMap,rawInputs:r}),(i,a)=>Gq({deviceTypeBindingAssignments:Fq({bindingAssignments:e,playerBindingOverrides:t.playerBindingOverrides,playerPosition:i}),deviceKeys:a,activeBindingsMap:t.activeBindings?.[i],rawInputs:r,msSinceLastExecute:n}))}else t.activeBindings={};let r=t.debugBindingAssignments?K`
+    `});var Oq={"button-KeyA":[LG],"button-KeyB":[RG],"button-KeyC":[zG],"button-KeyD":[BG],"button-KeyE":[VG],"button-KeyF":[HG],"button-KeyG":[UG],"button-KeyH":[WG],"button-KeyI":[GG],"button-KeyJ":[KG],"button-KeyK":[qG],"button-KeyL":[JG],"button-KeyM":[YG],"button-KeyN":[XG],"button-KeyO":[ZG],"button-KeyP":[QG],"button-KeyQ":[$G],"button-KeyR":[eK],"button-KeyS":[tK],"button-KeyT":[nK],"button-KeyU":[rK],"button-KeyV":[iK],"button-KeyW":[aK],"button-KeyX":[oK],"button-KeyY":[sK],"button-KeyZ":[cK],"button-Digit0":[lK],"button-Digit1":[uK],"button-Digit2":[dK],"button-Digit3":[fK],"button-Digit4":[pK],"button-Digit5":[mK],"button-Digit6":[hK],"button-Digit7":[gK],"button-Digit8":[_K],"button-Digit9":[vK],"button-ArrowUp":[yK],"button-ArrowDown":[bK],"button-ArrowLeft":[xK],"button-ArrowRight":[SK],"button-Space":[CK],"button-Enter":[wK],"button-NumpadEnter":[TK],"button-Escape":[EK],"button-Tab":[DK],"button-Backspace":[OK],"button-ShiftLeft":[kK],"button-ShiftRight":[kK],"button-ControlLeft":[AK],"button-ControlRight":[AK],"button-AltLeft":[jK],"button-AltRight":[jK],"button-MetaLeft":[MK,NK],"button-MetaRight":[MK,NK],"button-CapsLock":[PK],"button-Backquote":[FK],"button-Minus":[IK,LK],"button-Equal":[RK,zK],"button-BracketLeft":[BK],"button-BracketRight":[VK],"button-Backslash":[HK],"button-Semicolon":[UK,WK],"button-Quote":[GK,KK],"button-Comma":[qK,JK],"button-Period":[YK,XK],"button-Slash":[ZK,QK],"button-NumpadMultiply":[$K],"button-NumpadAdd":[eq],"button-Delete":[tq],"button-Insert":[nq],"button-Home":[rq],"button-End":[iq],"button-PageUp":[aq],"button-PageDown":[oq],"button-PrintScreen":[sq],"button-ScrollLock":[cq],"button-Pause":[lq],"button-NumLock":[uq],"button-F1":[dq],"button-F2":[fq],"button-F3":[pq],"button-F4":[mq],"button-F5":[hq],"button-F6":[gq],"button-F7":[_q],"button-F8":[vq],"button-F9":[yq],"button-F10":[bq],"button-F11":[xq],"button-F12":[Sq]},kq={"button-0":[Cq],"button-1":[wq],"button-2":[Tq],"button-3":[Eq],"button-4":[Dq]};function Aq(e){return e===0?$.Flat:e<0?$.Negative:$.Positive}function jq(e){return yp(e,(e,t)=>({deviceKey:t.deviceKey,deviceName:t.deviceName,deviceType:t.deviceType}))}function Mq(e={}){return hN({modName:`antha-input-bindings`,initState:{inputDisableEndsAt:void 0,...e},cleanup({state:e}){e.boundKeyDefaultsCleanup?.(),e.boundKeyDefaultsCleanup=void 0},execute({engine:e,state:t,msSinceLastExecute:n}){if(t.boundKeyDefaultsCleanup||=Hq(t),t.inputDisableEndsAt!=null&&t.inputDisableEndsAt<=e.engineTime&&(t.inputDisableEndsAt=void 0),t.inputDisableEndsAt==null&&t.bindingAssignments&&t.rawInputs){let e=t.bindingAssignments,r=t.rawInputs;t.activeBindings=yp(Nq({devicePlayerMap:t.devicePlayerMap,rawInputs:r}),(i,a)=>Wq({deviceTypeBindingAssignments:Pq({bindingAssignments:e,playerBindingOverrides:t.playerBindingOverrides,playerPosition:i}),deviceKeys:a,activeBindingsMap:t.activeBindings?.[i],rawInputs:r,msSinceLastExecute:n}))}else t.activeBindings={};let r=t.debugBindingAssignments?K`
                       <${jH.assign({bindingAssignments:t.bindingAssignments,playerBindingOverrides:t.playerBindingOverrides})}></${jH}>
                   `:void 0,i=t.debugActiveBindings?K`
                       <${AH.assign({activeBindings:t.activeBindings})}></${AH}>
-                  `:void 0;if(r||i)return[r,i]}})}function Pq({devicePlayerMap:e,rawInputs:t}){return e?Xd(e).reduce((e,[t,n])=>({...e,[n]:[...e[n]||[],t]}),{}):{1:er(t)}}function Fq({bindingAssignments:e,playerBindingOverrides:t,playerPosition:n}){let r=t?.[n];return r?Qd(fn([...er(e),...er(r)]),t=>({key:t,value:{...e[t],...r[t]}})):e}function Iq({playerPositions:e,state:t}){t.devicePlayerMap=xp(t.devicePlayerMap||{},(t,n)=>!e.includes(n))}function Lq({currentInputDevices:e,devicePlayerMap:t}){return Ud(e||{}).filter(e=>e.deviceKey!==mH.Mouse&&!t?.[e.deviceKey])}function Rq(e){return e.direction!==$.Flat&&!e.isIgnoredByConsumer&&!e.duration.milliseconds}var zq=`antha-player-claim`;function Bq({joinInputs:e,state:t}){let n=t.currentInputDevices,r=t.rawInputs,i=t.devicePlayerMap||{},a=n?xp(i,e=>!!n[e]):i,o=Lq({currentInputDevices:n,devicePlayerMap:a}).filter(t=>(e[t.deviceType]||[]).some(e=>{let n=r?.[t.deviceKey]?.[e.inputName];return Wq(n,e)&&Rq(n)})).map(e=>e.deviceKey),s=o.reduce((e,t)=>{let n=Ud(e),r=F.isDefined(tf(n.length+1,e=>e+1).find(e=>!n.includes(e)));return{...e,[t]:r,...t===mH.Keyboard?{[mH.Mouse]:r}:{}}},a);return r&&(t.rawInputs=o.reduce((e,t)=>({...e,[t]:yp(F.isDefined(r[t]),(e,t)=>Rq(t)?{...t,consumedBy:zq,isIgnoredByConsumer:!0}:t)}),r)),t.devicePlayerMap=s,o.map(e=>F.isDefined(s[e]))}var Vq=[`A`,`BUTTON`,`DIALOG`,`INPUT`,`SELECT`,`TEXTAREA`],Hq=[`Alt`,`Control`,`Meta`];function Uq(e){function t(t){if((t.metaKey||t.ctrlKey||t.altKey)&&!Hq.includes(t.key)||t.composedPath().some(e=>e instanceof HTMLElement&&(e.isContentEditable||Vq.includes(e.tagName))))return;let n=tH(rH(t));[e.bindingAssignments||{},...Ud(e.playerBindingOverrides||{})].some(e=>Ud(e[ZV.Keyboard]||{}).some(e=>e.some(e=>e.inputName===n)))&&t.preventDefault()}return globalThis.addEventListener(`keydown`,t),()=>{globalThis.removeEventListener(`keydown`,t)}}function Wq(e,t){return e?.direction===t.direction&&!e.isIgnoredByConsumer&&(!t.gamepadBrand||t.gamepadBrand===e.mapped.gamepadBrand)}function Gq({deviceTypeBindingAssignments:e,deviceKeys:t,activeBindingsMap:n,rawInputs:r,msSinceLastExecute:i}){return yp(t.reduce((t,n)=>Xd(e[vH(n)]||{}).reduce((e,[t,i])=>{let a=i.map(e=>{let t=r?.[n]?.[e.inputName];return Wq(t,e)?t:void 0}).filter(e=>!!e);return a.length?{...e,[t]:[...e[t]||[],...a]}:e},t),{}),(e,t)=>{let r=n?.[e],a=r?.holdDuration,o=a?a.milliseconds+i:0;return{holdDuration:{milliseconds:Math.round(o)},rawInputs:t,value:t.reduce((e,t)=>e+Math.abs(t.inputValue),0),actCount:r?.actCount||0,lastActDuration:r?.lastActDuration||{milliseconds:0}}})}function Kq(e){return e&&e.menuHistory.length>1?{menuHistory:e.menuHistory.slice(0,-1),openedBy:e.openedBy}:void 0}function qq({closeAllMenusWasTriggered:e,menuExitWasTriggered:t,menuState:n,openPauseMenuTrigger:r,pauseMenu:i}){return n?e?{nextMenuState:void 0}:t?{nextMenuState:Kq(n)}:void 0:r?{nextMenuState:{menuHistory:[i],openedBy:r}}:void 0}var Jq=V({direction:ek($),gamepadBrand:H(ak()),inputName:ak()});vk({keys:``,partial:!0,values:vk({keys:ek(ZV),partial:!0,values:vk({keys:``,partial:!0,values:[Jq]})})});function Yq(e){e&&!e.actCount&&(e.actCount=1,e.lastActDuration=e.holdDuration)}function Xq({activeBinding:e,repeat:t}){if(!e)return!1;let n=e.holdDuration.milliseconds,r=!e.actCount||!!t&&n>=Gc(t.threshold,{milliseconds:!0}).milliseconds&&n-e.lastActDuration.milliseconds>Gc(t.interval,{milliseconds:!0}).milliseconds;return r&&(e.actCount++,e.lastActDuration=e.holdDuration),r}var Zq=function(e){return e.MenuUp=`menu-up`,e.MenuDown=`menu-down`,e.MenuLeft=`menu-left`,e.MenuRight=`menu-right`,e.MenuEnter=`menu-enter`,e.MenuExit=`menu-exit`,e.MenuSectionNext=`menu-section-next`,e.MenuSectionPrevious=`menu-section-previous`,e.OpenPauseMenu=`open-pause-menu`,e.CloseAllMenus=`close-all-menus`,e}({}),Qq=[`menu-up`,`menu-down`,`menu-left`,`menu-right`],$q={[ZV.Gamepad]:{"menu-left":[{direction:$.Positive,inputName:Z.DPadLeft}],"menu-right":[{direction:$.Positive,inputName:Z.DPadRight}],"menu-up":[{direction:$.Positive,inputName:Z.DPadUp}],"menu-down":[{direction:$.Positive,inputName:Z.DPadDown}],"menu-enter":[{direction:$.Positive,inputName:Z.FaceAccept}],"menu-exit":[{direction:$.Positive,inputName:Z.FaceCancel}],"menu-section-next":[{direction:$.Positive,inputName:Z.R1}],"menu-section-previous":[{direction:$.Positive,inputName:Z.L1}],"open-pause-menu":[{direction:$.Positive,inputName:Z.Start}],"close-all-menus":[{direction:$.Positive,inputName:Z.Start}]},[ZV.Keyboard]:{"menu-left":[{direction:$.Positive,inputName:`button-KeyA`},{direction:$.Positive,inputName:`button-ArrowLeft`}],"menu-right":[{direction:$.Positive,inputName:`button-KeyD`},{direction:$.Positive,inputName:`button-ArrowRight`}],"menu-up":[{direction:$.Positive,inputName:`button-KeyW`},{direction:$.Positive,inputName:`button-ArrowUp`}],"menu-down":[{direction:$.Positive,inputName:`button-KeyS`},{direction:$.Positive,inputName:`button-ArrowDown`}],"menu-enter":[{direction:$.Positive,inputName:`button-Space`},{direction:$.Positive,inputName:`button-Enter`},{direction:$.Positive,inputName:`button-NumpadEnter`}],"menu-exit":[{direction:$.Positive,inputName:`button-Escape`}],"menu-section-next":[{direction:$.Positive,inputName:`button-KeyE`},{direction:$.Positive,inputName:`button-KeyO`}],"menu-section-previous":[{direction:$.Positive,inputName:`button-KeyQ`},{direction:$.Positive,inputName:`button-KeyU`}],"open-pause-menu":[{direction:$.Positive,inputName:`button-Escape`}]}},eJ={repeatThreshold:{milliseconds:750},repeatInterval:{milliseconds:60},minimumDirectionalInputValue:.8,allowWrapping:!0,blockPerpendicularNavigation:!1};function tJ({menuState:e,...t}={}){return hN({modName:`antha-menu`,initState:{menuNavOptions:{...eJ,...t}},execute({state:n,hostElement:r}){if(n.navController||=new NP(r,{alwaysRequireFocused:!0,activateOnMouseUp:!1,...t}),e&&nJ({menuStateOptions:e,state:n}),!n.menuNavOptions||!n.activeBindings)return;if(!n.isInMenu){rJ({activeBindings:n.activeBindings,allowedPlayerMenuNavigation:n.allowedPlayerMenuNavigation});return}let i={interval:n.menuNavOptions.repeatInterval,threshold:n.menuNavOptions.repeatThreshold},a=n.menuNavOptions.minimumDirectionalInputValue,o={},s={};if(Xd(n.activeBindings).forEach(([e,t])=>{iJ({allowedPlayerMenuNavigation:n.allowedPlayerMenuNavigation,playerPosition:e})&&Xd(t).forEach(([e,t])=>{P.isEnumValue(e,Zq)&&(s[e]=!0,(Qq.includes(e)?t.value>=a&&Xq({activeBinding:t,repeat:i}):Xq({activeBinding:t}))&&(o[e]=!0))})}),o[`menu-enter`]){n.navController.enterInto({fallbackToActivate:!0});return}if(o[`menu-exit`]){n.navController.exitOutOf();return}!s[`menu-enter`]&&n.navController.currentNavEntry?.entry.navValue===cP.Active&&n.navController.deactivate();let c=o[`menu-section-next`]&&!o[`menu-section-previous`]?XN.Right:!o[`menu-section-next`]&&o[`menu-section-previous`]?XN.Left:void 0;if(c){n.navController.navigatePibling({allowWrapping:n.menuNavOptions.allowWrapping,blockPerpendicularNavigation:n.menuNavOptions.blockPerpendicularNavigation,direction:c});return}let l=o[`menu-up`]&&!o[`menu-down`]?XN.Up:!o[`menu-up`]&&o[`menu-down`]?XN.Down:void 0,u=o[`menu-right`]&&!o[`menu-left`]?XN.Right:!o[`menu-right`]&&o[`menu-left`]?XN.Left:void 0;l&&n.navController.navigate({allowWrapping:n.menuNavOptions.allowWrapping,blockPerpendicularNavigation:n.menuNavOptions.blockPerpendicularNavigation,direction:l}),u&&n.navController.navigate({allowWrapping:n.menuNavOptions.allowWrapping,blockPerpendicularNavigation:n.menuNavOptions.blockPerpendicularNavigation,direction:u})}})}function nJ({menuStateOptions:e,state:t}){let n=t.activeBindings?Object.entries(t.activeBindings).map(([n,r])=>{let i=Number(n);if(!iJ({allowedPlayerMenuNavigation:t.allowedPlayerMenuNavigation,playerPosition:i}))return;let a=r[`open-pause-menu`],o=r[`menu-exit`],s=r[`close-all-menus`],c=!!a&&!a.actCount,l=!!o&&!o.actCount,u=!!s&&!s.actCount;if([a,o,s].forEach(Yq),!(l&&!u&&t.menuState&&t.menuNavOptions&&t.navController?.exitOutOf().success))return qq({closeAllMenusWasTriggered:u,menuExitWasTriggered:l,menuState:t.menuState,openPauseMenuTrigger:a&&c?{activeBinding:a,playerPosition:i}:void 0,pauseMenu:e.pauseMenuKey})}).find(P.isDefined):void 0;n&&(t.menuState=n.nextMenuState);let r=!!t.menuState;r&&!t.isInMenu?(t.rawInputConsumerBeforeMenu=t.rawInputConsumer,t.rawInputConsumer=e.menuInputConsumerName):!r&&t.isInMenu&&(t.rawInputConsumer=t.rawInputConsumerBeforeMenu),t.isInMenu=r}function rJ({activeBindings:e,allowedPlayerMenuNavigation:t}){Xd(e).forEach(([e,n])=>{iJ({allowedPlayerMenuNavigation:t,playerPosition:e})&&[`menu-enter`,`menu-exit`].forEach(e=>{Yq(n[e])})})}function iJ({allowedPlayerMenuNavigation:e,playerPosition:t}){return e==null||!!e[t]}function aJ({activeBindings:e,bindingName:t}){let n=e?.[t];return{durationMs:n?.holdDuration.milliseconds??1/0,value:n?.value||0}}function oJ({negative:e,positive:t}){return e.value&&e.durationMs<t.durationMs?-e.value:t.value&&t.durationMs<e.durationMs?t.value:0}function sJ({activeBindings:e,bindingNames:t}){let n=oJ({negative:aJ({activeBindings:e,bindingName:t.left}),positive:aJ({activeBindings:e,bindingName:t.right})}),r=oJ({negative:aJ({activeBindings:e,bindingName:t.up}),positive:aJ({activeBindings:e,bindingName:t.down})}),i=Math.hypot(n,r);if(i)return{x:n/i*Math.min(i,1),y:r/i*Math.min(i,1)}}var cJ=function(e){return e.Backspace=`backspace`,e.Enter=`enter`,e.Tab=`tab`,e.NavLeft=`nav-left`,e.NavRight=`nav-right`,e.Paste=`paste`,e.HideKeyboard=`hide-keyboard`,e.CapsLock=`caps-lock`,e.LeftShift=`left-shift`,e.RightShift=`right-shift`,e.ClearAll=`clear-all`,e}({}),lJ=function(e){return e.Shift=`shift`,e.CapsLock=`caps-lock`,e}({}),uJ=function(e){return e.Left=`left`,e.Right=`right`,e.Center=`center`,e}({}),dJ=[[{key:"`",shiftedKey:`~`,navX:1},{key:`1`,shiftedKey:`!`,navX:2},{key:`2`,shiftedKey:`@`,navX:3},{key:`3`,shiftedKey:`#`,navX:4},{key:`4`,shiftedKey:`$`,navX:5},{key:`5`,shiftedKey:`%`,navX:6},{key:`6`,shiftedKey:`^`,navX:7},{key:`7`,shiftedKey:`&`,navX:8},{key:`8`,shiftedKey:`*`,navX:9},{key:`9`,shiftedKey:`(`,navX:10},{key:`0`,shiftedKey:`)`,navX:11},{key:`-`,shiftedKey:`_`,navX:12},{key:`=`,shiftedKey:`+`,navX:13},{special:`backspace`,isWide:!0,label:`Backspace`,alignment:`right`,navX:14}],[{special:`tab`,isWide:!0,alignment:`left`,label:`Tab`,navX:1},{key:`q`,navX:3},{key:`w`,navX:4},{key:`e`,navX:5},{key:`r`,navX:6},{key:`t`,navX:7},{key:`y`,navX:8},{key:`u`,navX:9},{key:`i`,navX:10},{key:`o`,navX:11},{key:`p`,navX:12},{key:`[`,shiftedKey:`{`,navX:13},{key:`]`,shiftedKey:`}`,navX:14},{key:`\\`,shiftedKey:`|`,navX:15}],[{special:`caps-lock`,alignment:`left`,toggleKey:`caps-lock`,isWide:!0,label:`Caps`,navX:1},{key:`a`,navX:3},{key:`s`,navX:4},{key:`d`,navX:5},{key:`f`,navX:6},{key:`g`,navX:7},{key:`h`,navX:8},{key:`j`,navX:9},{key:`k`,navX:10},{key:`l`,navX:11},{key:`;`,shiftedKey:`:`,navX:12},{key:`'`,shiftedKey:`"`,navX:13},{special:`enter`,alignment:`right`,isWide:!0,label:`Enter`,navX:14}],[{special:`left-shift`,alignment:`left`,toggleKey:`shift`,isWide:!0,label:`Shift`,navX:1},{key:`z`,navX:3},{key:`x`,navX:4},{key:`c`,navX:5},{key:`v`,navX:6},{key:`b`,navX:7},{key:`n`,navX:8},{key:`m`,navX:9},{key:`,`,shiftedKey:`<`,navX:10},{key:`.`,shiftedKey:`>`,navX:11},{key:`/`,shiftedKey:`?`,navX:12},{special:`right-shift`,alignment:`right`,toggleKey:`shift`,label:`Shift`,isWide:!0,navX:14,navWidth:2}],[{special:`clear-all`,alignment:`left`,label:`Clear`,navX:0},{key:` `,navX:1,navWidth:11,isWide:!0,label:`Space`},{special:`nav-left`,alignment:`center`,label:`←`,navX:12},{special:`nav-right`,alignment:`center`,label:`→`,navX:14},{special:`paste`,alignment:`center`,label:`Paste`,navX:15},{special:`hide-keyboard`,alignment:`center`,label:`Hide`,navX:15}]],fJ={[lJ.Shift]({toggled:e}){return{...e,[lJ.Shift]:!e[lJ.Shift]}},[lJ.CapsLock]({toggled:e}){return{...e,[lJ.Shift]:!1,[lJ.CapsLock]:!e[lJ.CapsLock]}}};function pJ({key:e,isUppercase:t,toggled:n}){let r=e.special?{special:e.special}:{typedCharacter:e.shiftedKey?n[lJ.Shift]&&e.shiftedKey?e.shiftedKey:e.key:t?e.key.toUpperCase():e.key},i=e.toggleKey?fJ[e.toggleKey]({toggled:n}):void 0;return{keyPress:r,toggled:n[lJ.Shift]&&(e.shiftedKey||!e.special)?{...i||n,[lJ.Shift]:!1}:i}}var mJ=jM()({tagName:`antha-keyboard`,events:{keyPress:yM(),valueChange:yM()},styles:W`
+                  `:void 0;if(r||i)return[r,i]}})}function Nq({devicePlayerMap:e,rawInputs:t}){return e?Xd(e).reduce((e,[t,n])=>({...e,[n]:[...e[n]||[],t]}),{}):{1:er(t)}}function Pq({bindingAssignments:e,playerBindingOverrides:t,playerPosition:n}){let r=t?.[n];return r?Qd(fn([...er(e),...er(r)]),t=>({key:t,value:{...e[t],...r[t]}})):e}function Fq({playerPositions:e,state:t}){t.devicePlayerMap=xp(t.devicePlayerMap||{},(t,n)=>!e.includes(n))}function Iq({currentInputDevices:e,devicePlayerMap:t}){return Ud(e||{}).filter(e=>e.deviceKey!==mH.Mouse&&!t?.[e.deviceKey])}function Lq(e){return e.direction!==$.Flat&&!e.isIgnoredByConsumer&&!e.duration.milliseconds}var Rq=`antha-player-claim`;function zq({joinInputs:e,state:t}){let n=t.currentInputDevices,r=t.rawInputs,i=t.devicePlayerMap||{},a=n?xp(i,e=>!!n[e]):i,o=Iq({currentInputDevices:n,devicePlayerMap:a}).filter(t=>(e[t.deviceType]||[]).some(e=>{let n=r?.[t.deviceKey]?.[e.inputName];return Uq(n,e)&&Lq(n)})).map(e=>e.deviceKey),s=o.reduce((e,t)=>{let n=Ud(e),r=F.isDefined(tf(n.length+1,e=>e+1).find(e=>!n.includes(e)));return{...e,[t]:r,...t===mH.Keyboard?{[mH.Mouse]:r}:{}}},a);return r&&(t.rawInputs=o.reduce((e,t)=>({...e,[t]:yp(F.isDefined(r[t]),(e,t)=>Lq(t)?{...t,consumedBy:Rq,isIgnoredByConsumer:!0}:t)}),r)),t.devicePlayerMap=s,o.map(e=>F.isDefined(s[e]))}var Bq=[`A`,`BUTTON`,`DIALOG`,`INPUT`,`SELECT`,`TEXTAREA`],Vq=[`Alt`,`Control`,`Meta`];function Hq(e){function t(t){if((t.metaKey||t.ctrlKey||t.altKey)&&!Vq.includes(t.key)||t.composedPath().some(e=>e instanceof HTMLElement&&(e.isContentEditable||Bq.includes(e.tagName))))return;let n=tH(rH(t));[e.bindingAssignments||{},...Ud(e.playerBindingOverrides||{})].some(e=>Ud(e[ZV.Keyboard]||{}).some(e=>e.some(e=>e.inputName===n)))&&t.preventDefault()}return globalThis.addEventListener(`keydown`,t),()=>{globalThis.removeEventListener(`keydown`,t)}}function Uq(e,t){return e?.direction===t.direction&&!e.isIgnoredByConsumer&&(!t.gamepadBrand||t.gamepadBrand===e.mapped.gamepadBrand)}function Wq({deviceTypeBindingAssignments:e,deviceKeys:t,activeBindingsMap:n,rawInputs:r,msSinceLastExecute:i}){return yp(t.reduce((t,n)=>Xd(e[vH(n)]||{}).reduce((e,[t,i])=>{let a=i.map(e=>{let t=r?.[n]?.[e.inputName];return Uq(t,e)?t:void 0}).filter(e=>!!e);return a.length?{...e,[t]:[...e[t]||[],...a]}:e},t),{}),(e,t)=>{let r=n?.[e],a=r?.holdDuration,o=a?a.milliseconds+i:0;return{holdDuration:{milliseconds:Math.round(o)},rawInputs:t,value:t.reduce((e,t)=>e+Math.abs(t.inputValue),0),actCount:r?.actCount||0,lastActDuration:r?.lastActDuration||{milliseconds:0}}})}function Gq(e){return e&&e.menuHistory.length>1?{menuHistory:e.menuHistory.slice(0,-1),openedBy:e.openedBy}:void 0}function Kq({closeAllMenusWasTriggered:e,menuExitWasTriggered:t,menuState:n,openPauseMenuTrigger:r,pauseMenu:i}){return n?e?{nextMenuState:void 0}:t?{nextMenuState:Gq(n)}:void 0:r?{nextMenuState:{menuHistory:[i],openedBy:r}}:void 0}var qq=V({direction:ek($),gamepadBrand:H(ak()),inputName:ak()});vk({keys:``,partial:!0,values:vk({keys:ek(ZV),partial:!0,values:vk({keys:``,partial:!0,values:[qq]})})});function Jq(e){e&&!e.actCount&&(e.actCount=1,e.lastActDuration=e.holdDuration)}function Yq({activeBinding:e,repeat:t}){if(!e)return!1;let n=e.holdDuration.milliseconds,r=!e.actCount||!!t&&n>=Gc(t.threshold,{milliseconds:!0}).milliseconds&&n-e.lastActDuration.milliseconds>Gc(t.interval,{milliseconds:!0}).milliseconds;return r&&(e.actCount++,e.lastActDuration=e.holdDuration),r}var Xq=function(e){return e.MenuUp=`menu-up`,e.MenuDown=`menu-down`,e.MenuLeft=`menu-left`,e.MenuRight=`menu-right`,e.MenuEnter=`menu-enter`,e.MenuExit=`menu-exit`,e.MenuSectionNext=`menu-section-next`,e.MenuSectionPrevious=`menu-section-previous`,e.OpenPauseMenu=`open-pause-menu`,e.CloseAllMenus=`close-all-menus`,e}({}),Zq=[`menu-up`,`menu-down`,`menu-left`,`menu-right`],Qq={[ZV.Gamepad]:{"menu-left":[{direction:$.Positive,inputName:Z.DPadLeft}],"menu-right":[{direction:$.Positive,inputName:Z.DPadRight}],"menu-up":[{direction:$.Positive,inputName:Z.DPadUp}],"menu-down":[{direction:$.Positive,inputName:Z.DPadDown}],"menu-enter":[{direction:$.Positive,inputName:Z.FaceAccept}],"menu-exit":[{direction:$.Positive,inputName:Z.FaceCancel}],"menu-section-next":[{direction:$.Positive,inputName:Z.R1}],"menu-section-previous":[{direction:$.Positive,inputName:Z.L1}],"open-pause-menu":[{direction:$.Positive,inputName:Z.Start}],"close-all-menus":[{direction:$.Positive,inputName:Z.Start}]},[ZV.Keyboard]:{"menu-left":[{direction:$.Positive,inputName:`button-KeyA`},{direction:$.Positive,inputName:`button-ArrowLeft`}],"menu-right":[{direction:$.Positive,inputName:`button-KeyD`},{direction:$.Positive,inputName:`button-ArrowRight`}],"menu-up":[{direction:$.Positive,inputName:`button-KeyW`},{direction:$.Positive,inputName:`button-ArrowUp`}],"menu-down":[{direction:$.Positive,inputName:`button-KeyS`},{direction:$.Positive,inputName:`button-ArrowDown`}],"menu-enter":[{direction:$.Positive,inputName:`button-Space`},{direction:$.Positive,inputName:`button-Enter`},{direction:$.Positive,inputName:`button-NumpadEnter`}],"menu-exit":[{direction:$.Positive,inputName:`button-Escape`}],"menu-section-next":[{direction:$.Positive,inputName:`button-KeyE`},{direction:$.Positive,inputName:`button-KeyO`}],"menu-section-previous":[{direction:$.Positive,inputName:`button-KeyQ`},{direction:$.Positive,inputName:`button-KeyU`}],"open-pause-menu":[{direction:$.Positive,inputName:`button-Escape`}]}},$q={repeatThreshold:{milliseconds:750},repeatInterval:{milliseconds:60},minimumDirectionalInputValue:.8,allowWrapping:!0,blockPerpendicularNavigation:!1};function eJ({menuState:e,...t}={}){return hN({modName:`antha-menu`,initState:{menuNavOptions:{...$q,...t}},execute({state:n,hostElement:r}){if(n.navController||=new NP(r,{alwaysRequireFocused:!0,activateOnMouseUp:!1,...t}),e&&tJ({menuStateOptions:e,state:n}),!n.menuNavOptions||!n.activeBindings)return;if(!n.isInMenu){nJ({activeBindings:n.activeBindings,allowedPlayerMenuNavigation:n.allowedPlayerMenuNavigation});return}let i={interval:n.menuNavOptions.repeatInterval,threshold:n.menuNavOptions.repeatThreshold},a=n.menuNavOptions.minimumDirectionalInputValue,o={},s={};if(Xd(n.activeBindings).forEach(([e,t])=>{rJ({allowedPlayerMenuNavigation:n.allowedPlayerMenuNavigation,playerPosition:e})&&Xd(t).forEach(([e,t])=>{P.isEnumValue(e,Xq)&&(s[e]=!0,(Zq.includes(e)?t.value>=a&&Yq({activeBinding:t,repeat:i}):Yq({activeBinding:t}))&&(o[e]=!0))})}),o[`menu-enter`]){n.navController.enterInto({fallbackToActivate:!0});return}if(o[`menu-exit`]){n.navController.exitOutOf();return}!s[`menu-enter`]&&n.navController.currentNavEntry?.entry.navValue===cP.Active&&n.navController.deactivate();let c=o[`menu-section-next`]&&!o[`menu-section-previous`]?XN.Right:!o[`menu-section-next`]&&o[`menu-section-previous`]?XN.Left:void 0;if(c){n.navController.navigatePibling({allowWrapping:n.menuNavOptions.allowWrapping,blockPerpendicularNavigation:n.menuNavOptions.blockPerpendicularNavigation,direction:c});return}let l=o[`menu-up`]&&!o[`menu-down`]?XN.Up:!o[`menu-up`]&&o[`menu-down`]?XN.Down:void 0,u=o[`menu-right`]&&!o[`menu-left`]?XN.Right:!o[`menu-right`]&&o[`menu-left`]?XN.Left:void 0;l&&n.navController.navigate({allowWrapping:n.menuNavOptions.allowWrapping,blockPerpendicularNavigation:n.menuNavOptions.blockPerpendicularNavigation,direction:l}),u&&n.navController.navigate({allowWrapping:n.menuNavOptions.allowWrapping,blockPerpendicularNavigation:n.menuNavOptions.blockPerpendicularNavigation,direction:u})}})}function tJ({menuStateOptions:e,state:t}){let n=t.activeBindings?Object.entries(t.activeBindings).map(([n,r])=>{let i=Number(n);if(!rJ({allowedPlayerMenuNavigation:t.allowedPlayerMenuNavigation,playerPosition:i}))return;let a=r[`open-pause-menu`],o=r[`menu-exit`],s=r[`close-all-menus`],c=!!a&&!a.actCount,l=!!o&&!o.actCount,u=!!s&&!s.actCount;if([a,o,s].forEach(Jq),!(l&&!u&&t.menuState&&t.menuNavOptions&&t.navController?.exitOutOf().success))return Kq({closeAllMenusWasTriggered:u,menuExitWasTriggered:l,menuState:t.menuState,openPauseMenuTrigger:a&&c?{activeBinding:a,playerPosition:i}:void 0,pauseMenu:e.pauseMenuKey})}).find(P.isDefined):void 0;n&&(t.menuState=n.nextMenuState);let r=!!t.menuState;r&&!t.isInMenu?(t.rawInputConsumerBeforeMenu=t.rawInputConsumer,t.rawInputConsumer=e.menuInputConsumerName):!r&&t.isInMenu&&(t.rawInputConsumer=t.rawInputConsumerBeforeMenu),t.isInMenu=r}function nJ({activeBindings:e,allowedPlayerMenuNavigation:t}){Xd(e).forEach(([e,n])=>{rJ({allowedPlayerMenuNavigation:t,playerPosition:e})&&[`menu-enter`,`menu-exit`].forEach(e=>{Jq(n[e])})})}function rJ({allowedPlayerMenuNavigation:e,playerPosition:t}){return e==null||!!e[t]}function iJ({activeBindings:e,bindingName:t}){let n=e?.[t];return{durationMs:n?.holdDuration.milliseconds??1/0,value:n?.value||0}}function aJ({negative:e,positive:t}){return e.value&&e.durationMs<t.durationMs?-e.value:t.value&&t.durationMs<e.durationMs?t.value:0}function oJ({activeBindings:e,bindingNames:t}){let n=aJ({negative:iJ({activeBindings:e,bindingName:t.left}),positive:iJ({activeBindings:e,bindingName:t.right})}),r=aJ({negative:iJ({activeBindings:e,bindingName:t.up}),positive:iJ({activeBindings:e,bindingName:t.down})}),i=Math.hypot(n,r);if(i)return{x:n/i*Math.min(i,1),y:r/i*Math.min(i,1)}}var sJ=function(e){return e.Backspace=`backspace`,e.Enter=`enter`,e.Tab=`tab`,e.NavLeft=`nav-left`,e.NavRight=`nav-right`,e.Paste=`paste`,e.HideKeyboard=`hide-keyboard`,e.CapsLock=`caps-lock`,e.LeftShift=`left-shift`,e.RightShift=`right-shift`,e.ClearAll=`clear-all`,e}({}),cJ=function(e){return e.Shift=`shift`,e.CapsLock=`caps-lock`,e}({}),lJ=function(e){return e.Left=`left`,e.Right=`right`,e.Center=`center`,e}({}),uJ=[[{key:"`",shiftedKey:`~`,navX:1},{key:`1`,shiftedKey:`!`,navX:2},{key:`2`,shiftedKey:`@`,navX:3},{key:`3`,shiftedKey:`#`,navX:4},{key:`4`,shiftedKey:`$`,navX:5},{key:`5`,shiftedKey:`%`,navX:6},{key:`6`,shiftedKey:`^`,navX:7},{key:`7`,shiftedKey:`&`,navX:8},{key:`8`,shiftedKey:`*`,navX:9},{key:`9`,shiftedKey:`(`,navX:10},{key:`0`,shiftedKey:`)`,navX:11},{key:`-`,shiftedKey:`_`,navX:12},{key:`=`,shiftedKey:`+`,navX:13},{special:`backspace`,isWide:!0,label:`Backspace`,alignment:`right`,navX:14}],[{special:`tab`,isWide:!0,alignment:`left`,label:`Tab`,navX:1},{key:`q`,navX:3},{key:`w`,navX:4},{key:`e`,navX:5},{key:`r`,navX:6},{key:`t`,navX:7},{key:`y`,navX:8},{key:`u`,navX:9},{key:`i`,navX:10},{key:`o`,navX:11},{key:`p`,navX:12},{key:`[`,shiftedKey:`{`,navX:13},{key:`]`,shiftedKey:`}`,navX:14},{key:`\\`,shiftedKey:`|`,navX:15}],[{special:`caps-lock`,alignment:`left`,toggleKey:`caps-lock`,isWide:!0,label:`Caps`,navX:1},{key:`a`,navX:3},{key:`s`,navX:4},{key:`d`,navX:5},{key:`f`,navX:6},{key:`g`,navX:7},{key:`h`,navX:8},{key:`j`,navX:9},{key:`k`,navX:10},{key:`l`,navX:11},{key:`;`,shiftedKey:`:`,navX:12},{key:`'`,shiftedKey:`"`,navX:13},{special:`enter`,alignment:`right`,isWide:!0,label:`Enter`,navX:14}],[{special:`left-shift`,alignment:`left`,toggleKey:`shift`,isWide:!0,label:`Shift`,navX:1},{key:`z`,navX:3},{key:`x`,navX:4},{key:`c`,navX:5},{key:`v`,navX:6},{key:`b`,navX:7},{key:`n`,navX:8},{key:`m`,navX:9},{key:`,`,shiftedKey:`<`,navX:10},{key:`.`,shiftedKey:`>`,navX:11},{key:`/`,shiftedKey:`?`,navX:12},{special:`right-shift`,alignment:`right`,toggleKey:`shift`,label:`Shift`,isWide:!0,navX:14,navWidth:2}],[{special:`clear-all`,alignment:`left`,label:`Clear`,navX:0},{key:` `,navX:1,navWidth:11,isWide:!0,label:`Space`},{special:`nav-left`,alignment:`center`,label:`←`,navX:12},{special:`nav-right`,alignment:`center`,label:`→`,navX:14},{special:`paste`,alignment:`center`,label:`Paste`,navX:15},{special:`hide-keyboard`,alignment:`center`,label:`Hide`,navX:15}]],dJ={[cJ.Shift]({toggled:e}){return{...e,[cJ.Shift]:!e[cJ.Shift]}},[cJ.CapsLock]({toggled:e}){return{...e,[cJ.Shift]:!1,[cJ.CapsLock]:!e[cJ.CapsLock]}}};function fJ({key:e,isUppercase:t,toggled:n}){let r=e.special?{special:e.special}:{typedCharacter:e.shiftedKey?n[cJ.Shift]&&e.shiftedKey?e.shiftedKey:e.key:t?e.key.toUpperCase():e.key},i=e.toggleKey?dJ[e.toggleKey]({toggled:n}):void 0;return{keyPress:r,toggled:n[cJ.Shift]&&(e.shiftedKey||!e.special)?{...i||n,[cJ.Shift]:!1}:i}}var pJ=jM()({tagName:`antha-keyboard`,events:{keyPress:yM(),valueChange:yM()},styles:W`
         :host {
             display: flex;
             flex-direction: column;
@@ -19501,27 +19501,27 @@ fn mainFragment(
                 flex-grow: 1;
             }
         }
-    `,state({inputs:e}){return{toggled:{},cursorPosition:e.value.length,beamElement:void 0,arrowRepeatDelay:void 0,arrowRepeatInterval:void 0}},render({dispatch:e,events:t,inputs:n,state:r,updateState:i}){let a=r.toggled[lJ.CapsLock]||!!r.toggled[lJ.Shift];async function o(o){let s=pJ({key:o,isUppercase:a,toggled:r.toggled});s.toggled&&i({toggled:s.toggled});let c=n.value,l=Math.min(r.cursorPosition,c.length),u=await gJ({keyPress:s.keyPress,currentValue:c,cursorPosition:l,maxLength:Math.round(Math.abs(n.maxLength||0))||128});i({cursorPosition:s.keyPress.special===cJ.NavLeft?Math.max(l-1,0):s.keyPress.special===cJ.NavRight?Math.min(l+1,u.length):l+u.length-c.length}),c!==u&&e(new t.valueChange({detail:u})),r.beamElement&&hJ(r.beamElement),e(new t.keyPress({detail:s.keyPress}))}function s(){r.arrowRepeatDelay!=null&&globalThis.clearTimeout(r.arrowRepeatDelay),r.arrowRepeatInterval!=null&&globalThis.clearInterval(r.arrowRepeatInterval),i({arrowRepeatDelay:void 0,arrowRepeatInterval:void 0})}function c(e){r.arrowRepeatDelay==null&&r.arrowRepeatInterval==null&&i({arrowRepeatDelay:globalThis.setTimeout(()=>{i({arrowRepeatInterval:globalThis.setInterval(()=>{o(e)},80)})},400)})}let l=dJ.map((e,t)=>K`
+    `,state({inputs:e}){return{toggled:{},cursorPosition:e.value.length,beamElement:void 0,arrowRepeatDelay:void 0,arrowRepeatInterval:void 0}},render({dispatch:e,events:t,inputs:n,state:r,updateState:i}){let a=r.toggled[cJ.CapsLock]||!!r.toggled[cJ.Shift];async function o(o){let s=fJ({key:o,isUppercase:a,toggled:r.toggled});s.toggled&&i({toggled:s.toggled});let c=n.value,l=Math.min(r.cursorPosition,c.length),u=await hJ({keyPress:s.keyPress,currentValue:c,cursorPosition:l,maxLength:Math.round(Math.abs(n.maxLength||0))||128});i({cursorPosition:s.keyPress.special===sJ.NavLeft?Math.max(l-1,0):s.keyPress.special===sJ.NavRight?Math.min(l+1,u.length):l+u.length-c.length}),c!==u&&e(new t.valueChange({detail:u})),r.beamElement&&mJ(r.beamElement),e(new t.keyPress({detail:s.keyPress}))}function s(){r.arrowRepeatDelay!=null&&globalThis.clearTimeout(r.arrowRepeatDelay),r.arrowRepeatInterval!=null&&globalThis.clearInterval(r.arrowRepeatInterval),i({arrowRepeatDelay:void 0,arrowRepeatInterval:void 0})}function c(e){r.arrowRepeatDelay==null&&r.arrowRepeatInterval==null&&i({arrowRepeatDelay:globalThis.setTimeout(()=>{i({arrowRepeatInterval:globalThis.setInterval(()=>{o(e)},80)})},400)})}let l=uJ.map((e,t)=>K`
                 <div class="row">
-                    ${e.map(e=>{if(e.special===cJ.HideKeyboard&&!n.showHideButton)return;let i=e.label?K`
+                    ${e.map(e=>{if(e.special===sJ.HideKeyboard&&!n.showHideButton)return;let i=e.label?K`
                                   <${OI.assign({bold:!1,text:e.label})}></${OI}>
                               `:e.shiftedKey?K`
                                     <span class="key-label">
                                         <span
-                                            class=${kj({"secondary-label":!r.toggled[lJ.Shift]})}
+                                            class=${kj({"secondary-label":!r.toggled[cJ.Shift]})}
                                         >
                                             ${e.shiftedKey}
                                         </span>
                                         <span
-                                            class=${kj({"secondary-label":!!r.toggled[lJ.Shift]})}
+                                            class=${kj({"secondary-label":!!r.toggled[cJ.Shift]})}
                                         >
                                             ${e.key}
                                         </span>
                                     </span>
                                 `:a?F.isDefined(e.key).toUpperCase():F.isDefined(e.key);return K`
                             <button
-                                class=${kj({"wide-key":!!e.isWide,"with-label":!!e.label,"toggled-on":!!e.toggleKey&&!!r.toggled[e.toggleKey],"left-aligned":e.alignment===uJ.Left,"right-aligned":e.alignment===uJ.Right})}
-                                ${vP(n.navController,{x:e.navX,width:e.navWidth,y:t,listeners:{async activate({enabled:t}){t?(await o(e),(e.special===cJ.NavLeft||e.special===cJ.NavRight)&&c(e)):s()}}})}
+                                class=${kj({"wide-key":!!e.isWide,"with-label":!!e.label,"toggled-on":!!e.toggleKey&&!!r.toggled[e.toggleKey],"left-aligned":e.alignment===lJ.Left,"right-aligned":e.alignment===lJ.Right})}
+                                ${vP(n.navController,{x:e.navX,width:e.navWidth,y:t,listeners:{async activate({enabled:t}){t?(await o(e),(e.special===sJ.NavLeft||e.special===sJ.NavRight)&&c(e)):s()}}})}
                             >
                                 ${i}
                             </button>
@@ -19532,11 +19532,11 @@ fn mainFragment(
             ${n.hideText?U:K`
                   <div
                       class="entered-text"
-                      ${G(`click`,a=>{a.stopImmediatePropagation();let o=prompt(``,n.value);o!=null&&(i({cursorPosition:o.length}),o!==n.value&&e(new t.valueChange({detail:o})),r.beamElement&&hJ(r.beamElement))})}
+                      ${G(`click`,a=>{a.stopImmediatePropagation();let o=prompt(``,n.value);o!=null&&(i({cursorPosition:o.length}),o!==n.value&&e(new t.valueChange({detail:o})),r.beamElement&&mJ(r.beamElement))})}
                   >${d}</div>
               `}
             <div class="keyboard-wrapper">${l}</div>
-        `}});function hJ(e){requestAnimationFrame(()=>{let t=e.parentElement;if(!t)return;let n=e.getBoundingClientRect(),r=t.getBoundingClientRect();n.left<r.left+24?t.scrollLeft-=r.left+24-n.left:n.right>r.right-24&&(t.scrollLeft+=n.right-(r.right-24))})}async function gJ({currentValue:e,keyPress:t,cursorPosition:n,maxLength:r}){if(n=Of(n,{max:e.length,min:0}),t.special===cJ.ClearAll)return``;if(t.special===cJ.Backspace)return[e.slice(0,Math.max(0,n-1)),e.slice(n)].join(``);if(e.length>=r)return e;if(t.typedCharacter)return[e.slice(0,n),t.typedCharacter,e.slice(n)].join(``);if(t.special===cJ.Paste){let t=r-e.length;return[e.slice(0,n),(await globalThis.navigator.clipboard.readText()).replaceAll(/[\n\r]/g,` `).slice(0,t),e.slice(n)].join(``)}return e}var _J=jM()({tagName:`antha-raw-input-debug`,styles:W`
+        `}});function mJ(e){requestAnimationFrame(()=>{let t=e.parentElement;if(!t)return;let n=e.getBoundingClientRect(),r=t.getBoundingClientRect();n.left<r.left+24?t.scrollLeft-=r.left+24-n.left:n.right>r.right-24&&(t.scrollLeft+=n.right-(r.right-24))})}async function hJ({currentValue:e,keyPress:t,cursorPosition:n,maxLength:r}){if(n=Of(n,{max:e.length,min:0}),t.special===sJ.ClearAll)return``;if(t.special===sJ.Backspace)return[e.slice(0,Math.max(0,n-1)),e.slice(n)].join(``);if(e.length>=r)return e;if(t.typedCharacter)return[e.slice(0,n),t.typedCharacter,e.slice(n)].join(``);if(t.special===sJ.Paste){let t=r-e.length;return[e.slice(0,n),(await globalThis.navigator.clipboard.readText()).replaceAll(/[\n\r]/g,` `).slice(0,t),e.slice(n)].join(``)}return e}var gJ=jM()({tagName:`antha-raw-input-debug`,styles:W`
         :host {
             display: flex;
             gap: 16px;
@@ -19560,9 +19560,9 @@ fn mainFragment(
                           <pre>${JSON.stringify(t,null,4)}</pre>
                       `}
                     </section>
-                `)}});function vJ(e={}){return hN({modName:`antha-read-raw-input`,initState:{debugRawInputs:!!e.debugRawInputs,rawInputConsumer:e.startRawInputConsumer},execute({state:t,msSinceLastExecute:n}){t.deviceHandler||=e.deviceHandler||new kH({...e.deviceHandlerOptions,startLoopImmediately:!1});let{currentDevices:r,rawInputs:i}=bJ({...t,deviceHandler:F.isDefined(t.deviceHandler)},{msSinceLastExecute:n});if(t.rawInputs=i,t.currentInputDevices=r,t.debugRawInputs)return K`
-                    <${_J.assign({rawInputs:t.rawInputs})}></${_J}>
-                `}})}var yJ=[iH(`x`),iH(`y`)];function bJ(e,{msSinceLastExecute:t}){let n=e.deviceHandler.readAllDevices();return{rawInputs:gf(n,(n,r)=>{let i=r.deviceType===ZV.Gamepad,a={};return Object.values(r.currentInputs).forEach(o=>{let s=jq(o.inputValue),c=e.rawInputs?.[n]?.[o.inputName],l=n===mH.Mouse&&P.hasValue(yJ,o.inputName)&&c?.inputValue!==o.inputValue,u=c?.direction===s&&!l?c:void 0,d=u?u.consumedBy:e.rawInputConsumer,f={milliseconds:u?Math.round(u.duration.milliseconds+t):0},p=i?iU({layouts:e.gamepadLayouts||IH,gamepad:{deviceName:r.deviceName},gamepadModelMap:e.gamepadModelMap||LH}):void 0,m=i?oU({gamepad:{deviceName:r.deviceName},gamepadBrandMap:e.gamepadBrandMap,gamepadModelMap:e.gamepadModelMap}):void 0,h=p?.inputMappings[o.inputName],g=xJ({mappedInputName:h,gamepadModel:m?.gamepadModel}),_={consumedBy:d,mapped:{deviceName:m?.gamepadModel||r.deviceName,gamepadBrand:m?.gamepadBrand,inputName:h||o.inputName},deviceKey:r.deviceKey,deviceName:r.deviceName,deviceType:r.deviceType,direction:s,duration:f,inputName:o.inputName,inputValue:o.inputValue,isIgnoredByConsumer:d!==e.rawInputConsumer};h&&(a[h]=_),g&&(a[g]=_),a[o.inputName]=_}),{key:n,value:a}}),currentDevices:Mq(n)}}function xJ({mappedInputName:e,gamepadModel:t}){if(!e||!t||!P.isKeyOf(t,FH))return;let n=FH[t];return P.isKeyOf(e,n)?n[e]:void 0}var{defineEntity:SJ,updateEntitiesMod:CJ}=zV({}),wJ=20,TJ=400,EJ=class extends SJ({key:`player`,physics:{type:rR.Kinematic},assets:{sprite:{maxProgress:1,load({incrementProgressCallback:e}){let t=new Ue;return t.poly([0,-20,-14,wJ,wJ*.7,wJ]).fill(`#44ff44`),e(),{value:t}}}}}){async createView(){return{view:await this.getAsset.sprite()}}update(){let e=sJ({activeBindings:this.state.activeBindings[1],bindingNames:{down:`down`,left:`left`,right:`right`,up:`up`}});this.physics.setVelocity({x:(e?.x??0)*TJ,y:(e?.y??0)*TJ});let t=this.physics.getPosition(),n={x:Of(t.x,{min:wJ*.7,max:this.pixi.screen.width-wJ*.7}),y:Of(t.y,{min:wJ,max:this.pixi.screen.height-wJ})};(n.x!==t.x||n.y!==t.y)&&this.physics.setPosition(n)}},DJ={[ZV.Gamepad]:{up:[{direction:$.Positive,inputName:`d-pad-up`}],down:[{direction:$.Positive,inputName:`d-pad-down`}],left:[{direction:$.Positive,inputName:`d-pad-left`}],right:[{direction:$.Positive,inputName:`d-pad-right`}]},[ZV.Keyboard]:{up:[{direction:$.Positive,inputName:`button-KeyW`},{direction:$.Positive,inputName:`button-KeyI`},{direction:$.Positive,inputName:`button-ArrowUp`}],down:[{direction:$.Positive,inputName:`button-KeyS`},{direction:$.Positive,inputName:`button-KeyK`},{direction:$.Positive,inputName:`button-ArrowDown`}],left:[{direction:$.Positive,inputName:`button-KeyA`},{direction:$.Positive,inputName:`button-KeyJ`},{direction:$.Positive,inputName:`button-ArrowLeft`}],right:[{direction:$.Positive,inputName:`button-KeyD`},{direction:$.Positive,inputName:`button-KeyL`},{direction:$.Positive,inputName:`button-ArrowRight`}]}},OJ=hN({modName:`demo-player-movement`,async execute({state:e}){if(!e.entityStore||!e.pixi?.pixiApplication)return mN;e.player||=await e.entityStore.addEntity(EJ,{position:{x:e.pixi.pixiApplication.screen.width/2,y:e.pixi.pixiApplication.screen.height/2}})}}),kJ={demoName:`Player Movement`,demoPathId:`player-movement`,demoSortDate:Yk(`2026-04-04`),engine(){return new _N({mods:[HV(),BV(),WL(),CJ,vJ(),Nq({bindingAssignments:DJ}),OJ]})}},AJ=class extends ln(`trigger-stutter`){},jJ=jM()({tagName:`antha-trigger-stutter`,styles:W`
+                `)}});function _J(e={}){return hN({modName:`antha-read-raw-input`,initState:{debugRawInputs:!!e.debugRawInputs,rawInputConsumer:e.startRawInputConsumer},execute({state:t,msSinceLastExecute:n}){t.deviceHandler||=e.deviceHandler||new kH({...e.deviceHandlerOptions,startLoopImmediately:!1});let{currentDevices:r,rawInputs:i}=bJ({...t,deviceHandler:F.isDefined(t.deviceHandler),gamepadMatcher:vJ(t)},{msSinceLastExecute:n});if(t.rawInputs=i,t.currentInputDevices=r,t.debugRawInputs)return K`
+                    <${gJ.assign({rawInputs:t.rawInputs})}></${gJ}>
+                `}})}function vJ(e){return e.gamepadMatcher||=new iU,e.gamepadMatcher}var yJ=[iH(`x`),iH(`y`)];function bJ(e,{msSinceLastExecute:t}){let n=e.deviceHandler.readAllDevices();return{rawInputs:gf(n,(n,r)=>{let i=r.deviceType===ZV.Gamepad,a={};return Object.values(r.currentInputs).forEach(o=>{let s=Aq(o.inputValue),c=e.rawInputs?.[n]?.[o.inputName],l=n===mH.Mouse&&P.hasValue(yJ,o.inputName)&&c?.inputValue!==o.inputValue,u=c?.direction===s&&!l?c:void 0,d=u?u.consumedBy:e.rawInputConsumer,f={milliseconds:u?Math.round(u.duration.milliseconds+t):0},p=i?e.gamepadMatcher.findLayout(r):void 0,m=i?e.gamepadMatcher.findModel(r):void 0,h=p?.inputMappings[o.inputName],g=xJ({mappedInputName:h,gamepadModel:m?.gamepadModel}),_={consumedBy:d,mapped:{deviceName:m?.gamepadModel||r.deviceName,gamepadBrand:m?.gamepadBrand,inputName:h||o.inputName},deviceKey:r.deviceKey,deviceName:r.deviceName,deviceType:r.deviceType,direction:s,duration:f,inputName:o.inputName,inputValue:o.inputValue,isIgnoredByConsumer:d!==e.rawInputConsumer};h&&(a[h]=_),g&&(a[g]=_),a[o.inputName]=_}),{key:n,value:a}}),currentDevices:jq(n)}}function xJ({mappedInputName:e,gamepadModel:t}){if(!e||!t||!P.isKeyOf(t,FH))return;let n=FH[t];return P.isKeyOf(e,n)?n[e]:void 0}var{defineEntity:SJ,updateEntitiesMod:CJ}=zV({}),wJ=20,TJ=400,EJ=class extends SJ({key:`player`,physics:{type:rR.Kinematic},assets:{sprite:{maxProgress:1,load({incrementProgressCallback:e}){let t=new Ue;return t.poly([0,-20,-14,wJ,wJ*.7,wJ]).fill(`#44ff44`),e(),{value:t}}}}}){async createView(){return{view:await this.getAsset.sprite()}}update(){let e=oJ({activeBindings:this.state.activeBindings[1],bindingNames:{down:`down`,left:`left`,right:`right`,up:`up`}});this.physics.setVelocity({x:(e?.x??0)*TJ,y:(e?.y??0)*TJ});let t=this.physics.getPosition(),n={x:Of(t.x,{min:wJ*.7,max:this.pixi.screen.width-wJ*.7}),y:Of(t.y,{min:wJ,max:this.pixi.screen.height-wJ})};(n.x!==t.x||n.y!==t.y)&&this.physics.setPosition(n)}},DJ={[ZV.Gamepad]:{up:[{direction:$.Positive,inputName:`d-pad-up`}],down:[{direction:$.Positive,inputName:`d-pad-down`}],left:[{direction:$.Positive,inputName:`d-pad-left`}],right:[{direction:$.Positive,inputName:`d-pad-right`}]},[ZV.Keyboard]:{up:[{direction:$.Positive,inputName:`button-KeyW`},{direction:$.Positive,inputName:`button-KeyI`},{direction:$.Positive,inputName:`button-ArrowUp`}],down:[{direction:$.Positive,inputName:`button-KeyS`},{direction:$.Positive,inputName:`button-KeyK`},{direction:$.Positive,inputName:`button-ArrowDown`}],left:[{direction:$.Positive,inputName:`button-KeyA`},{direction:$.Positive,inputName:`button-KeyJ`},{direction:$.Positive,inputName:`button-ArrowLeft`}],right:[{direction:$.Positive,inputName:`button-KeyD`},{direction:$.Positive,inputName:`button-KeyL`},{direction:$.Positive,inputName:`button-ArrowRight`}]}},OJ=hN({modName:`demo-player-movement`,async execute({state:e}){if(!e.entityStore||!e.pixi?.pixiApplication)return mN;e.player||=await e.entityStore.addEntity(EJ,{position:{x:e.pixi.pixiApplication.screen.width/2,y:e.pixi.pixiApplication.screen.height/2}})}}),kJ={demoName:`Player Movement`,demoPathId:`player-movement`,demoSortDate:Yk(`2026-04-04`),engine(){return new _N({mods:[HV(),BV(),WL(),CJ,_J(),Mq({bindingAssignments:DJ}),OJ]})}},AJ=class extends ln(`trigger-stutter`){},jJ=jM()({tagName:`antha-trigger-stutter`,styles:W`
         :host {
             display: flex;
             justify-content: center;
@@ -19853,12 +19853,12 @@ fn mainFragment(
         `:K`
                 <p>Initializing...</p>
             `}}),gZ={demoName:`Multiplayer Player Mode`,demoPathId:`multiplayer-player-mode`,demoSortDate:Yk(`2026-06-05`),element:hZ},_Z=jM()({tagName:`demo-16-on-screen-keyboard`,state(){return{value:``}},render({inputs:e,state:t,updateState:n}){return K`
-            <${mJ.assign({navController:e.navController,value:t.value})}
-                ${G(mJ.events.valueChange,e=>{n({value:e.detail})})}
-            ></${mJ}>
+            <${pJ.assign({navController:e.navController,value:t.value})}
+                ${G(pJ.events.valueChange,e=>{n({value:e.detail})})}
+            ></${pJ}>
         `}}),vZ=hN({modName:`on-screen-keyboard-demo`,execute({state:e}){return e.navController?K`
             <${_Z.assign({navController:e.navController})}></${_Z}>
-        `:mN}}),yZ={demoName:`On Screen Keyboard`,demoPathId:`on-screen-keyboard`,demoSortDate:Yk(`2026-06-13`),engine(){return new _N({initState:{isInMenu:!0},mods:[vJ(),Nq({bindingAssignments:$q}),tJ(),vZ]})}};function bZ({actions:e,state:t}){return e.reduce((e,{packet:t})=>e+t.increment,t)}function xZ({controller:e,getCount:t,setCount:n}){let r=e.listen(HX,({detail:r})=>{if(e.awaitingStateSync)return;let i=bZ({actions:r.packets,state:t()});n(i),r.shouldSendStateSync&&e.sendStateSync(i)}),i=e.listen(WX,({detail:t})=>{n(F.isNumber(t.stateSync)),e.finishStateSync()});return()=>{r(),i()}}function SZ({gameId:e}){return new qX({enableStateSync:!0,gameId:e})}async function CZ({apiClient:e,controller:t}){await t.initMultiplayer({backendOrigin:e.baseUrl,multiplayerApiClient:e})}async function wZ({apiClient:e,controller:t,room:n}){await CZ({apiClient:e,controller:t}),await t.joinOrCreateRoom(n)}var TZ=jM()({tagName:`demo-singleplayer-to-multiplayer`,state(){let e=SZ({gameId:`singleplayer-to-multiplayer-demo`}),t=SZ({gameId:`singleplayer-to-multiplayer-demo`});return{apiClient:VX(),cleanup:void 0,controller:e,count:0,errorMessage:``,hasJoined:!1,isMultiplayer:!1,isJoining:!1,isOpening:!1,joiningCleanup:void 0,joiningController:t,joiningCount:0,room:bX({roomName:`Opened Singleplayer Game`})}},styles:W`
+        `:mN}}),yZ={demoName:`On Screen Keyboard`,demoPathId:`on-screen-keyboard`,demoSortDate:Yk(`2026-06-13`),engine(){return new _N({initState:{isInMenu:!0},mods:[_J(),Mq({bindingAssignments:Qq}),eJ(),vZ]})}};function bZ({actions:e,state:t}){return e.reduce((e,{packet:t})=>e+t.increment,t)}function xZ({controller:e,getCount:t,setCount:n}){let r=e.listen(HX,({detail:r})=>{if(e.awaitingStateSync)return;let i=bZ({actions:r.packets,state:t()});n(i),r.shouldSendStateSync&&e.sendStateSync(i)}),i=e.listen(WX,({detail:t})=>{n(F.isNumber(t.stateSync)),e.finishStateSync()});return()=>{r(),i()}}function SZ({gameId:e}){return new qX({enableStateSync:!0,gameId:e})}async function CZ({apiClient:e,controller:t}){await t.initMultiplayer({backendOrigin:e.baseUrl,multiplayerApiClient:e})}async function wZ({apiClient:e,controller:t,room:n}){await CZ({apiClient:e,controller:t}),await t.joinOrCreateRoom(n)}var TZ=jM()({tagName:`demo-singleplayer-to-multiplayer`,state(){let e=SZ({gameId:`singleplayer-to-multiplayer-demo`}),t=SZ({gameId:`singleplayer-to-multiplayer-demo`});return{apiClient:VX(),cleanup:void 0,controller:e,count:0,errorMessage:``,hasJoined:!1,isMultiplayer:!1,isJoining:!1,isOpening:!1,joiningCleanup:void 0,joiningController:t,joiningCount:0,room:bX({roomName:`Opened Singleplayer Game`})}},styles:W`
         :host {
             display: flex;
             flex-direction: column;
@@ -20139,7 +20139,7 @@ fn mainFragment(
                                 <th>${t(e)}</th>
                                 ${n.map(t=>{let n=t.getIcons(e);return K`
                                         <td
-                                            class=${kj({common:n.some(e=>P.isIn(e,Ud(sU)))})}
+                                            class=${kj({common:n.some(e=>P.isIn(e,Ud(oU)))})}
                                         >
                                             ${QZ(n)}
                                         </td>
@@ -20227,32 +20227,32 @@ fn mainFragment(
                 <code>getGamepadInputIcons</code>
                 returns for each model.
             </p>
-            ${eQ({rows:Ud(Z),getRowLabel(e){return e},columns:Ud(X).map(e=>({label:MH[e],getIcons(t){return IG({gamepadModel:e,gamepadBrand:void 0,input:t})}}))})}
+            ${eQ({rows:Ud(Z),getRowLabel(e){return e},columns:Ud(X).map(e=>({label:MH[e],getIcons(t){return FG({gamepadModel:e,gamepadBrand:void 0,input:t})}}))})}
             <h2>Gamepad model stick directions</h2>
             <p>
                 The icons
                 <code>getGamepadStickIcon</code>
                 returns for each model.
             </p>
-            ${eQ({rows:$Z,getRowLabel(e){return`${e.input} ${e.direction}`},columns:Ud(X).map(e=>({label:MH[e],getIcons(t){let n=LG({gamepadModel:e,gamepadBrand:void 0,...t});return n?[n]:[]}}))})}
+            ${eQ({rows:$Z,getRowLabel(e){return`${e.input} ${e.direction}`},columns:Ud(X).map(e=>({label:MH[e],getIcons(t){let n=IG({gamepadModel:e,gamepadBrand:void 0,...t});return n?[n]:[]}}))})}
             <h2>Gamepad icon sets</h2>
             <p>
                 Every icon in
                 <code>gamepadIconSetInputIcons</code>
                 , default first.
             </p>
-            ${eQ({rows:Ud(Z),getRowLabel(e){return e},columns:Ud(OG).map(e=>({label:e,getIcons(t){return kG[e][t]||[]}}))})}
+            ${eQ({rows:Ud(Z),getRowLabel(e){return e},columns:Ud(DG).map(e=>({label:e,getIcons(t){return OG[e][t]||[]}}))})}
             <h2>Gamepad icon set stick directions</h2>
             <p>
                 Every icon in
                 <code>gamepadIconSetStickIcons</code>
                 .
             </p>
-            ${eQ({rows:$Z,getRowLabel(e){return`${e.input} ${e.direction}`},columns:Ud(OG).map(e=>({label:e,getIcons(t){let n=AG[e][t.input]?.[t.direction];return n?[n]:[]}}))})}
+            ${eQ({rows:$Z,getRowLabel(e){return`${e.input} ${e.direction}`},columns:Ud(DG).map(e=>({label:e,getIcons(t){let n=kG[e][t.input]?.[t.direction];return n?[n]:[]}}))})}
             <h2>Keyboard</h2>
-            ${tQ(kq)}
+            ${tQ(Oq)}
             <h2>Mouse</h2>
-            ${tQ(Aq)}
+            ${tQ(kq)}
         `}}),rQ={demoName:`Input Icons`,demoPathId:`input-icons`,demoSortDate:Yk(`2026-10-24`),element:nQ},iQ=function(e){return e.ClientStates=`client-states`,e.ClientList=`client-list`,e}({}),aQ=class extends cn()(`multiplayer-controller-client-state`){constructor(e){super(e)}},oQ=class extends cn()(`multiplayer-controller-client-leave`){},sQ={seconds:1/20},cQ={milliseconds:2e3},lQ={milliseconds:3e4},uQ=.05;function dQ(e){return P.isNumber(e)&&P.isFinite(e)}function fQ(e){return P.isPlainObject(e)&&P.isString(e.clientId)&&dQ(e.sentAt)&&dQ(e.receivedAt)}function pQ(e){return P.isPlainObject(e)&&P.isString(e.clientId)&&dQ(e.sentAt)&&dQ(e.sequence)&&P.isArray(e.echoes)&&e.echoes.every(fQ)}function mQ(e){return!P.isPlainObject(e)||!P.isEnumValue(e.type,iQ)?!1:{"client-states"(){return P.isArray(e.clientStates)&&e.clientStates.every(pQ)},"client-list"(){return P.isArray(e.clientIds)&&e.clientIds.every(P.isString)}}[e.type]()}var hQ=class e extends NX{params;static events={MultiplayerControllerClientLeaveEvent:oQ,MultiplayerControllerClientStateEvent:aQ};events=e.events;remoteClientStates={};recentClientStates={};clientClockSyncs={};clientDeliveries={};nextSequence=0;sendIntervalId;sendAnimationFrameId;roomClientIds;hostClientId;constructor(e){super(e),this.params=e}shouldAcceptConnection(e){return this.params.acceptConnection?.(e,this)??!0}startSingleplayer(){if(this.currentConnection)throw Error(`Cannot start singleplayer with a connection already present.`);this.debugLog(`starting singleplayer connection`),this.singleplayer=!0,this.dispatch(new AX({detail:{...EX,api:TX.Connected}}))}async joinOrCreateRoom(e,t={}){this.debugLog(`joining or creating room '${e.roomName}' (${e.roomId})`),await this.roomController.joinOrCreateRoom(e,t),this.stopSending(),this.roomClientIds=void 0,this.hostClientId=void 0,this.removeAllRemoteClients(),this.singleplayer=!1,this.roomConnection=F.isDefined(this.roomController.currentConnection,`Cannot start p2p-authoritative-client multiplayer: room connection is missing.`),this.watchHost(),this.sendIntervalId=globalThis.setInterval(()=>{this.sendAnimationFrameId??=globalThis.requestAnimationFrame(()=>{this.sendAnimationFrameId=void 0,this.sendClientStates()})},Gc(this.params.sendInterval||sQ,{milliseconds:!0}).milliseconds),this.debugLog(`attached p2p-authoritative-client connection; client=${this.clientId} host=${this.isHost()}`)}leaveRoom(){this.stopSending(),this.roomClientIds=void 0,this.hostClientId=void 0,this.removeAllRemoteClients(),super.leaveRoom()}destroy(){this.stopSending(),super.destroy()}handleClientStatus(e){e.lostMember?(this.removeRemoteClient(e.lostMember),this.sendClientList()):e.newMember?this.sendClientList():e.lostHost&&this.hostClientId&&(this.removeRemoteClient(this.hostClientId),this.hostClientId=void 0)}sendClientList(){if(!this.roomConnection||!this.isHost())return;let e=this.roomConnection.getAllClientIds();this.removeRemoteClientsExcept(e),this.roomConnection.sendMessage({type:`client-list`,clientIds:e})}messageHandlers={"client-states":{handle:({message:e,sourceClientId:t})=>{let n=e.clientStates.reduce((e,{clientId:t,sentAt:n})=>({...e,[t]:Math.max(e[t]??n,n)}),{}),r=e.clientStates.filter(e=>(this.isHost()?e.clientId===t:e.clientId!==this.clientId)&&this.receiveClientState({clientStateUpdate:e,isRepeat:e.sentAt!==n[e.clientId]})).length;this.isHost()&&r&&this.relayClientStates(t)}},"client-list":{handle:({message:e})=>{this.isHost()||(this.roomClientIds=e.clientIds,this.removeRemoteClientsExcept(e.clientIds))}}};handleReceivedMessage(e,t){if(!mQ(t)){this.debugLog(`dropped an invalid message from client ${e}`);return}this.isHost()||(this.hostClientId=e);let n=t.type;this.messageHandlers[n].handle({message:t,sourceClientId:e})}receiveClientState({clientStateUpdate:e,isRepeat:t}){let n=this.remoteClientStates[e.clientId];if(n&&n.sentAt>=e.sentAt||!this.isHost()&&this.roomClientIds&&!this.roomClientIds.includes(e.clientId)||this.params.isValidState?.({previous:n,next:e})===!1)return!1;let r=performance.now(),i={roundTrip:this.recordDelivery({clientStateUpdate:e,isRepeat:t,receivedAt:r}),...e,receivedAt:r,smoothedReceivedAt:e.sentAt+this.syncClientClock({clientId:e.clientId,sentAt:e.sentAt,receivedAt:r})};return Pf(this).remoteClientStates={...this.remoteClientStates,[e.clientId]:i},this.isHost()&&this.addRecentClientState(e),this.dispatch(new aQ({detail:i})),!0}relayClientStates(e){let t=F.isDefined(this.recentClientStates[e]);this.roomConnection?.getConnectedClientIds().forEach(n=>{n!==e&&this.roomConnection?.sendToOnlyOneClient(n,{type:`client-states`,clientStates:t},hX.Unreliable)})}getConnectionStats(e){let t=performance.now(),n=t-Gc(e,{milliseconds:!0}).milliseconds;return bp(this.clientDeliveries,(e,r)=>{let i=r.filter(e=>e.receivedAt>n),a=i.map(({sequence:e})=>e),o=[...r.some(e=>e.receivedAt<=n)?[n]:[],...i.map(({receivedAt:e})=>e),t],s=i.filter(({isRepeat:e})=>!e).map(({sentAt:e,receivedAt:t})=>t-e),c=i.map(({roundTrip:e})=>e).filter(P.isDefined);return{receivedCount:i.length,recoveredCount:i.filter(({isRepeat:e})=>e).length,missedCount:a.length?Math.max(...a)-Math.min(...a)+1-i.length:0,longestGap:{milliseconds:Math.max(...o.slice(1).map((e,t)=>e-F.isDefined(o[t])))},jitter:{milliseconds:s.length?Math.max(...s)-Math.min(...s):0},roundTrip:c.length?{milliseconds:Math.min(...c)}:void 0}})}recordDelivery({clientStateUpdate:e,isRepeat:t,receivedAt:n}){let r=e.echoes.find(({clientId:e})=>e===this.clientId),i=[...(this.clientDeliveries[e.clientId]||[]).filter(e=>e.receivedAt>n-lQ.milliseconds),{sequence:e.sequence,sentAt:e.sentAt,receivedAt:n,isRepeat:t,roundTrip:r?n-r.sentAt-(e.sentAt-r.receivedAt):void 0}];this.clientDeliveries={...this.clientDeliveries,[e.clientId]:i};let a=i.filter(e=>e.receivedAt>n-cQ.milliseconds).map(({roundTrip:e})=>e).filter(P.isDefined);return a.length?{milliseconds:Math.min(...a)}:void 0}syncClientClock({clientId:e,sentAt:t,receivedAt:n}){let r=this.clientClockSyncs[e],i=[...(r?.deliveries||[]).filter(e=>e.sentAt>t-cQ.milliseconds),{sentAt:t,delay:n-t}],a=Math.min(...i.map(({delay:e})=>e)),o=r?(t-r.sentAt)*uQ:0,s=r?r.delay+Of(a-r.delay,{min:-o,max:o}):a;return this.clientClockSyncs={...this.clientClockSyncs,[e]:{deliveries:i,delay:s,sentAt:t}},s}addRecentClientState(e){this.recentClientStates={...this.recentClientStates,[e.clientId]:[...this.recentClientStates[e.clientId]||[],e].slice(-3)}}sendClientStates(){let e=this.params.createLocalState?.();this.roomConnection&&e!=null&&(this.addRecentClientState({clientId:this.clientId,sentAt:performance.now(),sequence:this.nextSequence++,echoes:Ud(this.remoteClientStates).map(({clientId:e,sentAt:t,receivedAt:n})=>({clientId:e,sentAt:t,receivedAt:n})),state:e}),this.roomConnection.sendMessage({type:`client-states`,clientStates:F.isDefined(this.recentClientStates[this.clientId])},hX.Unreliable))}removeRemoteClient(e){this.recentClientStates=Sp(this.recentClientStates,[e]),this.clientDeliveries=Sp(this.clientDeliveries,[e]),this.clientClockSyncs=Sp(this.clientClockSyncs,[e]),this.remoteClientStates[e]&&(Pf(this).remoteClientStates=Sp(this.remoteClientStates,[e]),this.dispatch(new oQ({detail:{clientId:e}})))}removeRemoteClientsExcept(e){er(this.remoteClientStates).forEach(t=>{e.includes(t)||this.removeRemoteClient(t)})}removeAllRemoteClients(){er(this.remoteClientStates).forEach(e=>{this.removeRemoteClient(e)})}stopSending(){globalThis.clearInterval(this.sendIntervalId),this.sendIntervalId=void 0,this.sendAnimationFrameId!=null&&(globalThis.cancelAnimationFrame(this.sendAnimationFrameId),this.sendAnimationFrameId=void 0),this.recentClientStates={}}};function gQ(e={}){return hN({modName:`antha-multiplayer-p2p-authoritative-client`,cleanup({state:e}){e.multiplayerP2pAuthoritativeClient?.multiplayerController.destroy()},execute({engine:t,state:n}){if(n.multiplayerP2pAuthoritativeClient)return;let r=e.createLocalState,i={multiplayerController:new hQ({...e,gameId:e.gameId||`antha`,createLocalState:r?()=>r({state:n}):void 0}),connectionState:EX};n.multiplayerP2pAuthoritativeClient=i,i.multiplayerController.listen(AX,({detail:e})=>{i.connectionState=e}),i.multiplayerController.listenToAll(e=>{t.dispatch(e)})}})}var _Q={width:300,height:200},vQ=16;function yQ(e,t){return K`
         <div
             style=${W`
@@ -26470,7 +26470,7 @@ void main() {
             </div>
         `}},z8={demoName:`3D Physics`,demoPathId:`physics-3d`,demoSortDate:Yk(`2026-11-08T00:00:00.000Z`),engine(){return new _N({mods:[HV({extraCanvasStyles:W`
                         border: 2px solid red;
-                    `}),C8(),BV({debugFps:!0}),WL(),D8,R8]})}};function B8(e){return P.isEnumValue(e,pH)?e:`gamepad ${Number(e)+1}`}var V8=`button-Enter`,H8={[ZV.Gamepad]:[{direction:$.Positive,inputName:Z.FaceAccept}],[ZV.Keyboard]:[{direction:$.Positive,inputName:V8}]};function U8(e){return fn(Lq(e).map(e=>e.deviceType===ZV.Keyboard?kq[V8]||[]:IG({...oU({gamepad:e}),input:Z.FaceAccept})).filter(e=>e.length),e=>e.map(e=>e.name).join())}function W8(e){if(e.length)return K`
+                    `}),C8(),BV({debugFps:!0}),WL(),D8,R8]})}};function B8(e){return P.isEnumValue(e,pH)?e:`gamepad ${Number(e)+1}`}var V8=`button-Enter`,H8={[ZV.Gamepad]:[{direction:$.Positive,inputName:Z.FaceAccept}],[ZV.Keyboard]:[{direction:$.Positive,inputName:V8}]};function U8(e){return fn(Iq(e).map(t=>t.deviceType===ZV.Keyboard?Oq[V8]||[]:FG({...vJ(e).findModel(t),input:Z.FaceAccept})).filter(e=>e.length),e=>e.map(e=>e.name).join())}function W8(e){if(e.length)return K`
         <p
             style=${W`
                 align-items: center;
@@ -26491,7 +26491,7 @@ void main() {
                         `)}
                 `)}
         </p>
-    `}var G8=hN({modName:`player-device-map-demo`,execute({state:e}){Bq({joinInputs:H8,state:e});let t=fn(Ud(e.devicePlayerMap||{})).sort((e,t)=>e-t),n=t.filter(t=>{let n=e.activeBindings?.[t]?.[Zq.MenuExit]?.holdDuration;return!!n&&n.milliseconds>=Gc({seconds:1},{milliseconds:!0}).milliseconds});n.length&&Iq({playerPositions:n,state:e});let r=t.map(t=>{let n=Object.entries(e.devicePlayerMap||{}).filter(([,e])=>e===t).map(([e])=>B8(e)),r=Xd(e.activeBindings?.[t]||{}).map(([e])=>e);return K`
+    `}var G8=hN({modName:`player-device-map-demo`,execute({state:e}){zq({joinInputs:H8,state:e});let t=fn(Ud(e.devicePlayerMap||{})).sort((e,t)=>e-t),n=t.filter(t=>{let n=e.activeBindings?.[t]?.[Xq.MenuExit]?.holdDuration;return!!n&&n.milliseconds>=Gc({seconds:1},{milliseconds:!0}).milliseconds});n.length&&Fq({playerPositions:n,state:e});let r=t.map(t=>{let n=Object.entries(e.devicePlayerMap||{}).filter(([,e])=>e===t).map(([e])=>B8(e)),r=Xd(e.activeBindings?.[t]||{}).map(([e])=>e);return K`
                 <tr>
                     <th>Player ${t}</th>
                     <td>${n.join(` + `)}</td>
@@ -26512,7 +26512,7 @@ void main() {
                     <tbody>${r}</tbody>
                 </table>
             </div>
-        `}}),K8={demoName:`Player device map`,demoPathId:`player-device-map`,demoSortDate:Yk(`2026-11-26`),engine(){return new _N({initState:{devicePlayerMap:{}},mods:[BV({hideFps:!0}),vJ(),Nq({bindingAssignments:$q}),G8]})}},q8=MN.asTheme.colors,J8={seconds:5},Y8=[{motors:`Both motors`,strongMagnitude:1,weakMagnitude:1},{motors:`Strong motor`,strongMagnitude:1,weakMagnitude:0},{motors:`Weak motor`,strongMagnitude:0,weakMagnitude:1}],X8=Y8.map(e=>`${e.motors}, ${J8.seconds}s`),Z8={milliseconds:500};async function Q8(e){let t=navigator.getGamepads().find(e=>!!e?.vibrationActuator)?.vibrationActuator;if(!t)throw Error(`No gamepad with rumble found. Press a button on the controller first.`);await t.playEffect(`dual-rumble`,{duration:Gc(J8,{milliseconds:!0}).milliseconds,strongMagnitude:e.strongMagnitude,weakMagnitude:e.weakMagnitude})}var $8=jM()({tagName:`demo-rumble-test`,styles:W`
+        `}}),K8={demoName:`Player device map`,demoPathId:`player-device-map`,demoSortDate:Yk(`2026-11-26`),engine(){return new _N({initState:{devicePlayerMap:{}},mods:[BV({hideFps:!0}),_J(),Mq({bindingAssignments:Qq}),G8]})}},q8=MN.asTheme.colors,J8={seconds:5},Y8=[{motors:`Both motors`,strongMagnitude:1,weakMagnitude:1},{motors:`Strong motor`,strongMagnitude:1,weakMagnitude:0},{motors:`Weak motor`,strongMagnitude:0,weakMagnitude:1},{motors:`Both motors`,strongMagnitude:.75,weakMagnitude:.75},{motors:`Both motors`,strongMagnitude:.5,weakMagnitude:.5}],X8=Y8.map(e=>`${e.motors} ${Math.max(e.strongMagnitude,e.weakMagnitude)*100}%`),Z8={milliseconds:500};async function Q8(e){let t=navigator.getGamepads().flatMap(e=>e?.vibrationActuator?[e.vibrationActuator]:[]);if(!t.length)throw Error(`No gamepad with rumble found. Press a button on the controller first.`);await Promise.all(t.map(async t=>{await t.playEffect(`dual-rumble`,{duration:Gc(J8,{milliseconds:!0}).milliseconds,strongMagnitude:e.strongMagnitude,weakMagnitude:e.weakMagnitude})}))}var $8=jM()({tagName:`demo-rumble-test`,styles:W`
         :host {
             display: flex;
             flex-direction: column;
@@ -26586,12 +26586,12 @@ void main() {
         button {
             display: flex;
             align-items: center;
-            gap: 16px;
-            padding: 16px 20px;
+            gap: 12px;
+            padding: 8px 16px;
             border: 6px solid transparent;
             border-radius: 16px;
             font-family: inherit;
-            font-size: 26px;
+            font-size: 32px;
             text-align: left;
             ${vN(q8[`vira-grey-on-self-body`])}
             cursor: pointer;
@@ -26624,7 +26624,9 @@ void main() {
             <div class="banner ${e.phase}">
                 <div class="phase">${c[e.phase]}</div>
                 ${o&&s?K`
-                          <div class="test-name">${o}</div>
+                          <div class="test-name">
+                              ${o}, ${J8.seconds}s
+                          </div>
                           <div class="countdown">${i.toFixed(1)}s</div>
                           <div class="bar">
                               <div
@@ -26757,7 +26759,7 @@ void main() {
             </button>
         `}}),f7=hN({modName:`entity-asset-demo`,execute({state:e}){let t=e.entityStore,n=e.assetLoader;if(!t||!n)return mN;if(!e.assetsLoaded){e.assetsLoaded=!0;let r=n.createLoadSession();(async()=>{await fR({assetLoader:n,entities:[s7,e.yellowToggle&&c7].filter(P.isTruthy)},{loadSession:r}),e.yellowToggle&&await t.addEntity(c7),await t.addEntity(s7),r.complete()})()}return K`
             <${d7.assign({entityStore:t,state:e})}></${d7}>
-        `}}),p7={demoName:`Entity Asset Loading`,demoPathId:`entity-asset-loading`,demoSortDate:Yk(`2026-03-30`),engine(){return new _N({mods:[HV(),BV(),WL(),o7,f7]})}},m7={demoName:`Raw Inputs`,demoPathId:`raw-inputs`,demoSortDate:Yk(`2026-04-03T10:00:00`),engine(){return new _N({mods:[BV({hideFps:!0}),vJ({debugRawInputs:!0})]})}},h7={demoName:`Input bindings`,demoPathId:`input-bindings`,demoSortDate:Yk(`2026-04-03T11:00:00`),engine(){return new _N({mods:[BV({hideFps:!0}),vJ(),Nq({bindingAssignments:g7,debugActiveBindings:!0,debugBindingAssignments:!0})]})}},g7={[ZV.Keyboard]:{jump:[{direction:$.Positive,inputName:`button-Space`}],left:[{direction:$.Positive,inputName:`button-KeyA`},{direction:$.Positive,inputName:`button-KeyJ`},{direction:$.Positive,inputName:`button-ArrowLeft`}],right:[{direction:$.Positive,inputName:`button-KeyD`},{direction:$.Positive,inputName:`button-KeyL`},{direction:$.Positive,inputName:`button-ArrowRight`}]},[ZV.Gamepad]:{jump:[{direction:$.Positive,inputName:Z.FaceAccept}],left:[{direction:$.Positive,inputName:Z.DPadLeft}],right:[{direction:$.Positive,inputName:Z.DPadRight}]}},_7=[NL,qZ,A5,q5,$5,r7,p7,m7,h7,kJ,NJ,$X,aZ,gZ,yZ,EZ,kZ,HZ,ZZ,rQ,CQ,z8,K8,e5],v7=Qd(_7,e=>({key:e.demoPathId,value:e})),y7=jM()({tagName:`antha-demo-page`,styles:W`
+        `}}),p7={demoName:`Entity Asset Loading`,demoPathId:`entity-asset-loading`,demoSortDate:Yk(`2026-03-30`),engine(){return new _N({mods:[HV(),BV(),WL(),o7,f7]})}},m7={demoName:`Raw Inputs`,demoPathId:`raw-inputs`,demoSortDate:Yk(`2026-04-03T10:00:00`),engine(){return new _N({mods:[BV({hideFps:!0}),_J({debugRawInputs:!0})]})}},h7={demoName:`Input bindings`,demoPathId:`input-bindings`,demoSortDate:Yk(`2026-04-03T11:00:00`),engine(){return new _N({mods:[BV({hideFps:!0}),_J(),Mq({bindingAssignments:g7,debugActiveBindings:!0,debugBindingAssignments:!0})]})}},g7={[ZV.Keyboard]:{jump:[{direction:$.Positive,inputName:`button-Space`}],left:[{direction:$.Positive,inputName:`button-KeyA`},{direction:$.Positive,inputName:`button-KeyJ`},{direction:$.Positive,inputName:`button-ArrowLeft`}],right:[{direction:$.Positive,inputName:`button-KeyD`},{direction:$.Positive,inputName:`button-KeyL`},{direction:$.Positive,inputName:`button-ArrowRight`}]},[ZV.Gamepad]:{jump:[{direction:$.Positive,inputName:Z.FaceAccept}],left:[{direction:$.Positive,inputName:Z.DPadLeft}],right:[{direction:$.Positive,inputName:Z.DPadRight}]}},_7=[NL,qZ,A5,q5,$5,r7,p7,m7,h7,kJ,NJ,$X,aZ,gZ,yZ,EZ,kZ,HZ,ZZ,rQ,CQ,z8,K8,e5],v7=Qd(_7,e=>({key:e.demoPathId,value:e})),y7=jM()({tagName:`antha-demo-page`,styles:W`
         :host {
             display: block;
             height: 100%;
