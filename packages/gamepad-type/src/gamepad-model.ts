@@ -1,11 +1,16 @@
 /**
- * Mapping from Gamepad ids or names to model strings.
+ * Gamepad ids or names and the model each one is. A string `match` is compared to the whole name,
+ * ignoring case. The first matching entry wins, so put overrides before the entries they override:
+ * `[...myEntries, ...defaultGamepadModelMap]`.
  *
  * @category Types
  */
-export type GamepadModelMap = Readonly<{
-    [GamepadId in string]: string | PredefinedGamepadModel;
-}>;
+export type GamepadModelMap = ReadonlyArray<
+    Readonly<{
+        match: string | RegExp;
+        gamepadModel: string | PredefinedGamepadModel;
+    }>
+>;
 /**
  * Mapping from Gamepad ids or names to brand strings.
  *

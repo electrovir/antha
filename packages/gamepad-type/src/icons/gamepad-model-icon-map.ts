@@ -145,7 +145,7 @@ function getIconModel({
 
 /**
  * Finds the icons for an input on the given gamepad, using the same model and brand that
- * `findMatchingGamepadModel` returns. An unknown model uses its brand's newest model from
+ * `GamepadMatcher.findModel` returns. An unknown model uses its brand's newest model from
  * {@link gamepadBrandLatestModels}. An unknown brand uses the newest Xbox, since the standard
  * gamepad layout is the Xbox layout. Returns an empty array when that gamepad lacks the input.
  *

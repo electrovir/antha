@@ -1,13 +1,9 @@
 import {assert} from '@augment-vir/assert';
-import {getEnumValues, getObjectTypedValues} from '@augment-vir/common';
+import {getEnumValues} from '@augment-vir/common';
 import {css, defineElement, defineElementEvent, html, listen, onDomCreated} from 'element-vir';
 import {type GamepadDevice} from 'input-device-handler';
 import {noNativeFormStyles, noNativeSpacing} from 'vira';
-import {
-    type GamepadModelMap,
-    PredefinedGamepadModel,
-    findMatchingGamepadModel,
-} from '../../../index.js';
+import {type GamepadMatcher, PredefinedGamepadModel} from '../../../index.js';
 import {getGamepadBrandColor} from '../../gamepad-brand-color.js';
 import {kebabCaseToNameCase} from '../../util/casing.js';
 
@@ -16,7 +12,7 @@ const createNewGamepadModelValue = 'create new gamepad model';
 export const VirGamepadName = defineElement<{
     gamepad: Readonly<GamepadDevice>;
     gamepadIndex: number;
-    gamepadModelMap: Readonly<GamepadModelMap>;
+    gamepadMatcher: GamepadMatcher;
 }>()({
     tagName: 'vir-gamepad-name',
     cssVars: {
@@ -97,10 +93,8 @@ export const VirGamepadName = defineElement<{
         `;
     },
     render({inputs, host, dispatch, events}) {
-        const {gamepadBrand, gamepadModel, gamepadModelDescription} = findMatchingGamepadModel({
-            gamepad: inputs.gamepad,
-            gamepadModelMap: inputs.gamepadModelMap,
-        });
+        const {gamepadBrand, gamepadModel, gamepadModelDescription} =
+            inputs.gamepadMatcher.findModel(inputs.gamepad);
         host.style.setProperty(
             '--vir-gamepad-name-gamepad-brand-color',
             getGamepadBrandColor(gamepadBrand),
@@ -109,7 +103,9 @@ export const VirGamepadName = defineElement<{
         const gamepadModelOptions: ReadonlyArray<string> = Array.from(
             new Set([
                 ...getEnumValues(PredefinedGamepadModel),
-                ...getObjectTypedValues(inputs.gamepadModelMap),
+                ...inputs.gamepadMatcher.readModelMap().map((entry) => {
+                    return entry.gamepadModel;
+                }),
             ]),
         );
 

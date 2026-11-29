@@ -20,9 +20,8 @@ import {
 } from 'vira';
 import {
     type GamepadLayout,
-    type GamepadModelMap,
+    GamepadMatcher,
     createEmptyGamepadLayout,
-    findMatchingGamepadLayout,
     getSystemVersions,
     includesSystemVersion,
 } from '../../index.js';
@@ -39,6 +38,7 @@ import {
     saveLayouts,
     saveModelMap,
     savedSubmittedChanges,
+    toGamepadModelMap,
 } from '../util/local-save-data.js';
 import {userAgent} from '../util/user-agent.js';
 import {addWindowListener} from '../util/window-listener.js';
@@ -167,6 +167,8 @@ export const VirDemo = defineElement()({
                 globalDeadZone: 0.1,
             }),
             gamepadDevices: [] as ReadonlyArray<Readonly<GamepadDevice>>,
+            /** Matches with only the default model map, without the user's saved picks. */
+            defaultGamepadMatcher: new GamepadMatcher(),
             newInputs: {
                 timestamp: 0,
                 devices: [] as ReadonlyArray<InputDeviceKey>,
@@ -272,6 +274,10 @@ export const VirDemo = defineElement()({
 
         const savedLayouts = makeWritable(state.savedGamepadLayouts.value);
         const savedModelMap = state.savedGamepadModelMap.value;
+        const gamepadMatcher = new GamepadMatcher({
+            modelMap: toGamepadModelMap(savedModelMap),
+            layouts: savedLayouts,
+        });
         const submittedChanges = state.submittedChanges.value;
 
         const notSubmittedChanges = extractNewChanges(
@@ -280,6 +286,7 @@ export const VirDemo = defineElement()({
                 models: savedModelMap,
             },
             submittedChanges,
+            state.defaultGamepadMatcher,
         );
         const changes = extractNewChanges(
             {
@@ -287,6 +294,7 @@ export const VirDemo = defineElement()({
                 models: savedModelMap,
             },
             undefined,
+            state.defaultGamepadMatcher,
         );
         const hasAnyChanges = changes.layouts.length || Object.values(changes.models).length;
         const hasNotSubmitted =
@@ -296,17 +304,13 @@ export const VirDemo = defineElement()({
             ...state.gamepadDevices,
         ];
         const gamepadTemplates = gamepadDevices.map((gamepad, gamepadIndex) => {
-            const gamepadLayout = findMatchingGamepadLayout({
-                gamepad,
-                layouts: savedLayouts,
-                gamepadModelMap: savedModelMap,
-            });
+            const gamepadLayout = gamepadMatcher.findLayout(gamepad);
             return html`
                 <${VirGamepad.assign({
                     gamepad,
                     gamepadIndex,
                     gamepadLayout,
-                    gamepadModelMap: savedModelMap,
+                    gamepadMatcher,
                 })}
                     ${listen(VirGamepadName.events.editMappingsClick, () => {
                         updateState({
@@ -318,7 +322,7 @@ export const VirDemo = defineElement()({
                         const newModelMap = {
                             ...savedModelMap,
                             [gamepad.deviceName.toLowerCase()]: event.detail,
-                        } as GamepadModelMap;
+                        };
                         state.savedGamepadModelMap.setValue(newModelMap);
 
                         await saveModelMap(newModelMap);
@@ -346,6 +350,7 @@ export const VirDemo = defineElement()({
                       <${VirCreateNewTypeModal.assign({
                           gamepadDevices,
                           selectedGamepadIndex: state.gamepadIndexForEditing,
+                          gamepadMatcher: state.defaultGamepadMatcher,
                       })}
                           ${listen(VirCreateNewTypeModal.events.newModelCreate, async (event) => {
                               const selectedGamepad =
@@ -360,7 +365,7 @@ export const VirDemo = defineElement()({
                               const newModelMap = {
                                   ...savedModelMap,
                                   [selectedGamepad.deviceName.toLowerCase()]: event.detail,
-                              } as GamepadModelMap;
+                              };
 
                               console.info('Saving updated model map:');
                               console.info(JSON.stringify(newModelMap));
@@ -372,10 +377,9 @@ export const VirDemo = defineElement()({
                 : state.editMode === EditMode.Mappings
                   ? html`
                         <${VirEditMappingsModal.assign({
-                            savedGamepadLayouts: savedLayouts,
                             gamepadDevices,
                             selectedGamepadIndex: state.gamepadIndexForEditing,
-                            savedGamepadModelMap: savedModelMap,
+                            gamepadMatcher,
                             selectedGamepadInput: state.inputForEditing,
                             inputDeviceHandler: state.deviceHandler,
                         })}
@@ -403,11 +407,7 @@ export const VirDemo = defineElement()({
                                     );
                                 }
 
-                                const matchingLayout = findMatchingGamepadLayout({
-                                    gamepad: selectedGamepad,
-                                    layouts: savedLayouts,
-                                    gamepadModelMap: savedModelMap,
-                                });
+                                const matchingLayout = gamepadMatcher.findLayout(selectedGamepad);
 
                                 const systemVersions = getSystemVersions();
                                 const areSystemsEqual =
@@ -417,7 +417,10 @@ export const VirDemo = defineElement()({
                                         systemVersions,
                                     );
 
-                                const emptyLayout = createEmptyGamepadLayout(selectedGamepad);
+                                const emptyLayout = createEmptyGamepadLayout(
+                                    selectedGamepad,
+                                    gamepadMatcher,
+                                );
 
                                 const layoutToEdit: GamepadLayout = areSystemsEqual
                                     ? (matchingLayout ?? emptyLayout)

@@ -1,14 +1,60 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
-import {assert} from '@augment-vir/assert';
+import {assert, assertWrap} from '@augment-vir/assert';
 import {describe, it, itCases} from '@augment-vir/test';
 import {defaultGamepadLayouts} from './default-layouts.js';
-import {findMatchingGamepadLayout, findMatchingGamepadModel} from './find-matches.js';
+import {defaultGamepadModelMap} from './default-models.js';
 import {mockLayouts} from './gamepad-layout.mock.js';
+import {
+    GamepadMatcher,
+    type GamepadMatcherOptions,
+    type GamepadToMatch,
+} from './gamepad-matcher.js';
 import {PredefinedGamepadBrand, PredefinedGamepadModel} from './gamepad-model.js';
 
-describe(findMatchingGamepadLayout.name, () => {
-    itCases(findMatchingGamepadLayout, [
+function findLayout({
+    gamepad,
+    ...options
+}: Readonly<
+    GamepadMatcherOptions & {
+        gamepad: GamepadToMatch;
+    }
+>) {
+    return new GamepadMatcher(options).findLayout(gamepad);
+}
+
+function findModel({
+    gamepad,
+    ...options
+}: Readonly<
+    GamepadMatcherOptions & {
+        gamepad: GamepadToMatch;
+    }
+>) {
+    return new GamepadMatcher(options).findModel(gamepad);
+}
+
+function findDefaultLayout({
+    gamepadModel,
+    browserName,
+}: Readonly<{
+    gamepadModel: PredefinedGamepadModel;
+    browserName: string;
+}>) {
+    return assertWrap.isDefined(
+        defaultGamepadLayouts.find((layout) => {
+            return (
+                layout.gamepadModels.includes(gamepadModel) &&
+                layout.systemVersions.some((systemVersions) => {
+                    return systemVersions.browserName === browserName;
+                })
+            );
+        }),
+    );
+}
+
+describe(GamepadMatcher.prototype.findLayout.name, () => {
+    itCases(findLayout, [
         {
             it: 'finds nothing from an unexpected device name',
             input: {
@@ -54,6 +100,16 @@ describe(findMatchingGamepadLayout.name, () => {
             expect: defaultGamepadLayouts[0],
         },
         {
+            it: 'finds the only layout for a model',
+            input: {
+                gamepad: 'Pro Controller Extended Gamepad',
+                layouts: [
+                    mockLayouts[0]!,
+                ],
+            },
+            expect: mockLayouts[0],
+        },
+        {
             it: 'finds layout with more specific version number',
             input: {
                 gamepad: {
@@ -80,7 +136,10 @@ describe(findMatchingGamepadLayout.name, () => {
                     osVersion: '',
                 },
             },
-            expect: defaultGamepadLayouts[defaultGamepadLayouts.length - 1],
+            expect: findDefaultLayout({
+                gamepadModel: PredefinedGamepadModel.SteamDeck,
+                browserName: 'Firefox',
+            }),
         },
         {
             it: 'finds the Xbox 360 Firefox layout for Linux',
@@ -93,13 +152,16 @@ describe(findMatchingGamepadLayout.name, () => {
                     osVersion: '',
                 },
             },
-            expect: defaultGamepadLayouts[defaultGamepadLayouts.length - 3],
+            expect: findDefaultLayout({
+                gamepadModel: PredefinedGamepadModel.Xbox360,
+                browserName: 'Firefox',
+            }),
         },
     ]);
 });
 
-describe(findMatchingGamepadModel.name, () => {
-    itCases(findMatchingGamepadModel, [
+describe(GamepadMatcher.prototype.findModel.name, () => {
+    itCases(findModel, [
         {
             it: 'matches a gamepad object',
             input: {
@@ -138,9 +200,9 @@ describe(findMatchingGamepadModel.name, () => {
             },
         },
         {
-            it: 'matches a Steam Deck Chrome device name',
+            it: 'matches a later Steam Input Chrome device name',
             input: {
-                gamepad: 'Microsoft X-Box 360 pad 0 (STANDARD GAMEPAD Vendor: 28de Product: 11ff)',
+                gamepad: 'Microsoft X-Box 360 pad 1 (STANDARD GAMEPAD Vendor: 28de Product: 11ff)',
             },
             expect: {
                 gamepadModel: PredefinedGamepadModel.SteamDeck,
@@ -187,12 +249,15 @@ describe(findMatchingGamepadModel.name, () => {
 
     it('returns the expected result for a custom model map', () => {
         assert.deepEquals(
-            findMatchingGamepadModel({
+            findModel({
                 gamepad: 'custom gamepad',
-                gamepadModelMap: {
-                    'custom gamepad': 'custom-model',
-                },
-                gamepadBrandMap: {
+                modelMap: [
+                    {
+                        match: 'Custom Gamepad',
+                        gamepadModel: 'custom-model',
+                    },
+                ],
+                brandMap: {
                     'custom-model': 'custom-brand',
                 },
             }),
@@ -201,6 +266,86 @@ describe(findMatchingGamepadModel.name, () => {
                 gamepadBrand: 'custom-brand',
                 gamepadModelDescription: undefined,
             },
+        );
+    });
+    it('uses the first matching entry', () => {
+        assert.strictEquals(
+            findModel({
+                gamepad: 'Microsoft X-Box 360 pad 2 (STANDARD GAMEPAD Vendor: 28de Product: 11ff)',
+                modelMap: [
+                    {
+                        match: /pad 2/,
+                        gamepadModel: PredefinedGamepadModel.Xbox360,
+                    },
+                    ...defaultGamepadModelMap,
+                ],
+            }).gamepadModel,
+            PredefinedGamepadModel.Xbox360,
+        );
+    });
+    it('sees an updated model map', () => {
+        const gamepadMatcher = new GamepadMatcher({
+            modelMap: [
+                {
+                    match: 'Some Gamepad',
+                    gamepadModel: 'first-model',
+                },
+            ],
+        });
+        const firstModel = gamepadMatcher.findModel('Some Gamepad').gamepadModel;
+        gamepadMatcher.updateModelMap([
+            {
+                match: 'Some Gamepad',
+                gamepadModel: 'second-model',
+            },
+        ]);
+
+        assert.deepEquals(
+            [
+                firstModel,
+                gamepadMatcher.findModel('Some Gamepad').gamepadModel,
+            ],
+            [
+                'first-model',
+                'second-model',
+            ],
+        );
+    });
+    it('reads the updated model map', () => {
+        const gamepadMatcher = new GamepadMatcher();
+        const modelMap = [
+            {
+                match: 'Some Gamepad',
+                gamepadModel: 'some-model',
+            },
+        ];
+        gamepadMatcher.updateModelMap(modelMap);
+
+        assert.strictEquals(gamepadMatcher.readModelMap(), modelMap);
+    });
+    it('matches a global pattern on every lookup', () => {
+        const gamepadMatcher = new GamepadMatcher({
+            modelMap: [
+                {
+                    match: /gamepad/gi,
+                    gamepadModel: 'global-model',
+                },
+            ],
+        });
+
+        assert.deepEquals(
+            [
+                'Gamepad A',
+                'Gamepad B',
+                'Gamepad C',
+            ].map((gamepad) => {
+                return gamepadMatcher.findModel(gamepad).gamepadModel;
+            }),
+            [
+                'global-model',
+                'global-model',
+                'global-model',
+            ],
         );
     });
 });

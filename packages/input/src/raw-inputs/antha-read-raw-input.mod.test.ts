@@ -1,5 +1,5 @@
 import {AnthaEngine} from '@antha/engine';
-import {KnownInput, PredefinedGamepadModel} from '@antha/gamepad-type';
+import {GamepadMatcher, KnownInput, PredefinedGamepadModel} from '@antha/gamepad-type';
 import {assert, assertWrap} from '@augment-vir/assert';
 import {selectFrom} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
@@ -15,6 +15,7 @@ import {
 } from 'input-device-handler';
 import {
     createAnthaReadRawInputMod,
+    readGamepadMatcher,
     readRawInputs,
     type AnthaReadRawInputModState,
 } from './antha-read-raw-input.mod.js';
@@ -181,6 +182,25 @@ describe(createAnthaReadRawInputMod.name, () => {
     });
 });
 
+const defaultGamepadMatcher = new GamepadMatcher();
+
+describe(readGamepadMatcher.name, () => {
+    it('adds a matcher to state that has none', () => {
+        const state: Parameters<typeof readGamepadMatcher>[0] = {};
+        const gamepadMatcher = readGamepadMatcher(state);
+
+        assert.strictEquals(state.gamepadMatcher, gamepadMatcher);
+    });
+    it('keeps an existing matcher', () => {
+        assert.strictEquals(
+            readGamepadMatcher({
+                gamepadMatcher: defaultGamepadMatcher,
+            }),
+            defaultGamepadMatcher,
+        );
+    });
+});
+
 describe(readRawInputs.name, () => {
     it('reads inputs from a mock device handler', () => {
         const mockDevices: Partial<AllDevices> = {
@@ -206,6 +226,7 @@ describe(readRawInputs.name, () => {
 
         const result = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
             },
             {
@@ -263,6 +284,7 @@ describe(readRawInputs.name, () => {
 
         const result = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
             },
             {
@@ -282,6 +304,7 @@ describe(readRawInputs.name, () => {
         const mockDevices = createMockKeyboardDevices();
         const initialResult = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
                 rawInputConsumer: 'menu',
             },
@@ -303,6 +326,7 @@ describe(readRawInputs.name, () => {
 
         const changedConsumerResult = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
                 rawInputConsumer: 'game',
                 rawInputs: initialResult.rawInputs,
@@ -331,6 +355,7 @@ describe(readRawInputs.name, () => {
         const mockDevices = createMockKeyboardDevices();
         const initialResult = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
             },
             {
@@ -339,6 +364,7 @@ describe(readRawInputs.name, () => {
         );
         const changedConsumerResult = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
                 rawInputConsumer: 'game',
                 rawInputs: initialResult.rawInputs,
@@ -410,6 +436,7 @@ describe(readRawInputs.name, () => {
 
         const result = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
                 rawInputs: previousRawInputs,
             },
@@ -482,6 +509,7 @@ describe(readRawInputs.name, () => {
 
         const result = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
                 rawInputs: previousRawInputs,
             },
@@ -507,6 +535,7 @@ describe(readRawInputs.name, () => {
         }>) {
             return readRawInputs(
                 {
+                    gamepadMatcher: defaultGamepadMatcher,
                     deviceHandler: createMockDeviceHandler({
                         mouse: {
                             deviceKey: InputDeviceKey.Mouse,
@@ -586,6 +615,7 @@ describe(readRawInputs.name, () => {
 
         const result = readRawInputs(
             {
+                gamepadMatcher: defaultGamepadMatcher,
                 deviceHandler: createMockDeviceHandler(mockDevices),
             },
             {
@@ -601,6 +631,7 @@ describe(readRawInputs.name, () => {
         assert.deepEquals(
             readRawInputs(
                 {
+                    gamepadMatcher: defaultGamepadMatcher,
                     deviceHandler: createMockDeviceHandler({}),
                 },
                 {
@@ -657,20 +688,25 @@ describe(readRawInputs.name, () => {
         const result = readRawInputs(
             {
                 deviceHandler: createMockDeviceHandler(mockDevices),
-                gamepadLayouts: [
-                    {
-                        gamepadModels: [
-                            'test-model',
-                        ],
-                        inputMappings: {
-                            'button-0': 'A',
+                gamepadMatcher: new GamepadMatcher({
+                    layouts: [
+                        {
+                            gamepadModels: [
+                                'test-model',
+                            ],
+                            inputMappings: {
+                                'button-0': 'A',
+                            },
+                            systemVersions: [],
                         },
-                        systemVersions: [],
-                    },
-                ],
-                gamepadModelMap: {
-                    [deviceName]: 'test-model',
-                },
+                    ],
+                    modelMap: [
+                        {
+                            match: deviceName,
+                            gamepadModel: 'test-model',
+                        },
+                    ],
+                }),
             },
             {
                 msSinceLastExecute: 16,
@@ -730,21 +766,26 @@ describe(readRawInputs.name, () => {
         const result = readRawInputs(
             {
                 deviceHandler: createMockDeviceHandler(mockDevices),
-                gamepadLayouts: [
-                    {
-                        gamepadModels: [
-                            PredefinedGamepadModel.XboxWireless,
-                        ],
-                        inputMappings: {
-                            'button-5': KnownInput.R1,
-                            'button-16': KnownInput.Logo,
+                gamepadMatcher: new GamepadMatcher({
+                    layouts: [
+                        {
+                            gamepadModels: [
+                                PredefinedGamepadModel.XboxWireless,
+                            ],
+                            inputMappings: {
+                                'button-5': KnownInput.R1,
+                                'button-16': KnownInput.Logo,
+                            },
+                            systemVersions: [],
                         },
-                        systemVersions: [],
-                    },
-                ],
-                gamepadModelMap: {
-                    [deviceName]: PredefinedGamepadModel.XboxWireless,
-                },
+                    ],
+                    modelMap: [
+                        {
+                            match: deviceName,
+                            gamepadModel: PredefinedGamepadModel.XboxWireless,
+                        },
+                    ],
+                }),
             },
             {
                 msSinceLastExecute: 16,

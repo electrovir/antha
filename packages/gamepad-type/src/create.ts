@@ -1,7 +1,6 @@
 import {type GamepadDevice} from 'input-device-handler';
-import {findMatchingGamepadModel} from './find-matches.js';
 import {type GamepadLayout} from './gamepad-layout.js';
-import {type GamepadModelMap} from './gamepad-model.js';
+import {GamepadMatcher} from './gamepad-matcher.js';
 import {getSystemVersions} from './system-versions.js';
 
 /**
@@ -12,12 +11,9 @@ import {getSystemVersions} from './system-versions.js';
  */
 export function createEmptyGamepadLayout(
     gamepad: Readonly<Pick<GamepadDevice, 'deviceName'>>,
-    gamepadModelMap?: GamepadModelMap | undefined,
+    gamepadMatcher: GamepadMatcher = new GamepadMatcher(),
 ): GamepadLayout {
-    const {gamepadModel} = findMatchingGamepadModel({
-        gamepad: gamepad.deviceName,
-        gamepadModelMap,
-    });
+    const {gamepadModel} = gamepadMatcher.findModel(gamepad);
 
     return {
         inputMappings: {},

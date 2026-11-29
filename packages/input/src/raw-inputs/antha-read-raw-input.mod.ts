@@ -1,14 +1,5 @@
 import {defineAnthaMod} from '@antha/engine';
-import {
-    defaultGamepadLayouts,
-    defaultGamepadModelMap,
-    findMatchingGamepadLayout,
-    findMatchingGamepadModel,
-    modelInputNameOverrides,
-    type GamepadBrandMap,
-    type GamepadLayout,
-    type GamepadModelMap,
-} from '@antha/gamepad-type';
+import {GamepadMatcher, modelInputNameOverrides} from '@antha/gamepad-type';
 import {assertWrap, check} from '@augment-vir/assert';
 import {
     mapObject,
@@ -66,28 +57,10 @@ export type AnthaReadRawInputModState = {
     rawInputConsumer: string | undefined;
     currentInputDevices: SimpleInputDevicesMap;
     /**
-     * If no model map is provided, the built-in defaults from
-     * [gamepad-type](https://www.npmjs.com/package/gamepad-type) are used. If a model map is
-     * provided, make sure to also include the default model map (`defaultGamepadModelMap` from
-     * gamepad-type) if you want it (as it will not be automatically appended to your provided
-     * map).
+     * Maps each gamepad to its model, brand, and layout. Read it with {@link readGamepadMatcher},
+     * and change its model map through its `updateModelMap` method.
      */
-    gamepadModelMap: GamepadModelMap;
-    /**
-     * If no gamepad layouts are provided, the built-in defaults from
-     * [gamepad-type](https://www.npmjs.com/package/gamepad-type) are used. If layouts are provided,
-     * make sure to also include the default layouts (`defaultGamepadLayouts` from gamepad-type) if
-     * you want them (as they will not be automatically appended to your provided layouts).
-     */
-    gamepadLayouts: GamepadLayout[];
-    /**
-     * If no brand map is provided, the built-in defaults from
-     * [gamepad-type](https://www.npmjs.com/package/gamepad-type) are used. If a brand map is
-     * provided, make sure to also include the default brand map (`defaultGamepadBrandMap` from
-     * gamepad-type) if you want it (as it will not be automatically appended to your provided
-     * map).
-     */
-    gamepadBrandMap: GamepadBrandMap;
+    gamepadMatcher: GamepadMatcher;
     /** If set to true, raw inputs are printed on the screen. */
     debugRawInputs: boolean;
 };
@@ -118,6 +91,7 @@ export function createAnthaReadRawInputMod(options: Readonly<AnthaReadRawInputMo
                 {
                     ...state,
                     deviceHandler: assertWrap.isDefined(state.deviceHandler),
+                    gamepadMatcher: readGamepadMatcher(state),
                 },
                 {
                     msSinceLastExecute,
@@ -137,6 +111,21 @@ export function createAnthaReadRawInputMod(options: Readonly<AnthaReadRawInputMo
             }
         },
     });
+}
+
+/**
+ * Reads the game state's `GamepadMatcher`, first adding one with gamepad-type's predefined models
+ * and layouts when the state has none. Any mod can call this, in any order.
+ *
+ * @category Util
+ */
+export function readGamepadMatcher(
+    state: Partial<Pick<AnthaReadRawInputModState, 'gamepadMatcher'>>,
+) {
+    if (!state.gamepadMatcher) {
+        state.gamepadMatcher = new GamepadMatcher();
+    }
+    return state.gamepadMatcher;
 }
 
 /**
@@ -165,12 +154,10 @@ export function readRawInputs(
                 rawInputs: true;
                 rawInputConsumer: true;
                 deviceHandler: true;
-                gamepadLayouts: true;
-                gamepadBrandMap: true;
-                gamepadModelMap: true;
+                gamepadMatcher: true;
             }
         >,
-        'deviceHandler'
+        'deviceHandler' | 'gamepadMatcher'
     >,
     {
         msSinceLastExecute,
@@ -211,25 +198,8 @@ export function readRawInputs(
                     : 0,
             };
 
-            const layout = isGamepad
-                ? findMatchingGamepadLayout({
-                      layouts: state.gamepadLayouts || defaultGamepadLayouts,
-                      gamepad: {
-                          deviceName: device.deviceName,
-                      },
-                      gamepadModelMap: state.gamepadModelMap || defaultGamepadModelMap,
-                  })
-                : undefined;
-
-            const model = isGamepad
-                ? findMatchingGamepadModel({
-                      gamepad: {
-                          deviceName: device.deviceName,
-                      },
-                      gamepadBrandMap: state.gamepadBrandMap,
-                      gamepadModelMap: state.gamepadModelMap,
-                  })
-                : undefined;
+            const layout = isGamepad ? state.gamepadMatcher.findLayout(device) : undefined;
+            const model = isGamepad ? state.gamepadMatcher.findModel(device) : undefined;
 
             const mappedInputName: string | undefined =
                 layout?.inputMappings[currentInput.inputName];

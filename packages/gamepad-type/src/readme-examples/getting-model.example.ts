@@ -1,18 +1,20 @@
 import {InputDeviceHandler} from 'input-device-handler';
-import {findMatchingGamepadModel} from '../index.js';
+import {GamepadMatcher} from '../index.js';
+
+const gamepadMatcher = new GamepadMatcher();
 
 // using window.navigator directly
 {
-    const {gamepadBrand, gamepadModel, gamepadModelDescription} = findMatchingGamepadModel({
-        gamepad: window.navigator.getGamepads()[0]?.id,
-    });
+    const {gamepadBrand, gamepadModel, gamepadModelDescription} = gamepadMatcher.findModel(
+        window.navigator.getGamepads()[0]?.id,
+    );
 }
 
 // using InputDeviceHandler
 {
     const deviceHandler = new InputDeviceHandler();
 
-    const {gamepadBrand, gamepadModel, gamepadModelDescription} = findMatchingGamepadModel({
-        gamepad: deviceHandler.readAllDevices()[0],
-    });
+    const {gamepadBrand, gamepadModel, gamepadModelDescription} = gamepadMatcher.findModel(
+        deviceHandler.readAllDevices()[0],
+    );
 }

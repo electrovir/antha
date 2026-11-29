@@ -8,12 +8,7 @@ import {
     type InputDeviceHandler,
 } from 'input-device-handler';
 import {ViraInput, ViraModal, noNativeFormStyles} from 'vira';
-import {
-    type GamepadLayout,
-    type GamepadModelMap,
-    findMatchingGamepadLayout,
-    findMatchingGamepadModel,
-} from '../../../index.js';
+import {type GamepadMatcher} from '../../../index.js';
 import {ModalClose} from '../../events/modal-close.event.js';
 import {SelectedGamepadIndexChange} from '../../events/selected-gamepad-index-change.event.js';
 import {kebabCaseToNameCase} from '../../util/casing.js';
@@ -21,10 +16,9 @@ import {VirGamepadInput} from '../gamepad/vir-gamepad-input.element.js';
 
 export const VirEditMappingsModal = defineElement<{
     gamepadDevices: ReadonlyArray<Readonly<GamepadDevice>>;
-    savedGamepadLayouts: ReadonlyArray<Readonly<GamepadLayout>>;
     selectedGamepadIndex: number;
     selectedGamepadInput: Readonly<GamepadInputValue> | undefined;
-    savedGamepadModelMap: Readonly<GamepadModelMap>;
+    gamepadMatcher: GamepadMatcher;
     inputDeviceHandler: Readonly<InputDeviceHandler>;
 }>()({
     tagName: 'vir-edit-mappings-modal',
@@ -124,10 +118,7 @@ export const VirEditMappingsModal = defineElement<{
                 No selected gamepad.
             `;
         }
-        const {gamepadBrand} = findMatchingGamepadModel({
-            gamepad: selectedDevice.deviceName,
-            gamepadModelMap: inputs.savedGamepadModelMap,
-        });
+        const {gamepadBrand} = inputs.gamepadMatcher.findModel(selectedDevice);
 
         if (
             inputs.selectedGamepadInput &&
@@ -157,10 +148,7 @@ export const VirEditMappingsModal = defineElement<{
                 })}
             >
                 ${inputs.gamepadDevices.map((gamepadDevice, gamepadIndex) => {
-                    const {gamepadModel} = findMatchingGamepadModel({
-                        gamepad: gamepadDevice.deviceName,
-                        gamepadModelMap: inputs.savedGamepadModelMap,
-                    });
+                    const {gamepadModel} = inputs.gamepadMatcher.findModel(gamepadDevice);
 
                     return html`
                         <option
@@ -191,11 +179,7 @@ export const VirEditMappingsModal = defineElement<{
                   <p>Press an input on this gamepad to map it.</p>
               `;
 
-        const matchingLayout = findMatchingGamepadLayout({
-            gamepad: selectedDevice,
-            layouts: inputs.savedGamepadLayouts,
-            gamepadModelMap: inputs.savedGamepadModelMap,
-        });
+        const matchingLayout = inputs.gamepadMatcher.findLayout(selectedDevice);
 
         const currentNameMapTemplate = currentInput
             ? html`

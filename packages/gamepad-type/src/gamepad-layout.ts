@@ -12,8 +12,8 @@ export type GamepadLayout = {
      * The list of supported gamepad models for this layout. These are _mapped_ model names, not the
      * raw device names or gamepad ids directly from the browser.
      */
-    gamepadModels: string[];
-    systemVersions: SystemVersions[];
+    gamepadModels: ReadonlyArray<string>;
+    systemVersions: ReadonlyArray<SystemVersions>;
     inputMappings: Record<string, string>;
     notes?:
         | PartialWithUndefined<{

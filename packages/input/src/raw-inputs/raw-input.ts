@@ -40,13 +40,13 @@ export type RawInput = Omit<InputValueWrapper<InputDeviceKey, any>, 'details'> &
         InputValueWrapper<InputDeviceKey, any>,
         {
             /**
-             * `deviceName` is mapped by `gamepadModelMap`. If no mapping exists, this will always
-             * be set to the original `deviceName`.
+             * `deviceName` is mapped by `gamepadMatcher`'s model map. If no mapping exists, this
+             * will always be set to the original `deviceName`.
              */
             deviceName: true;
             /**
-             * `deviceKey` is mapped by `gamepadLayouts`. If no mapping exists, this will always be
-             * set to the original `inputName`.
+             * `deviceKey` is mapped by `gamepadMatcher`'s layouts. If no mapping exists, this will
+             * always be set to the original `inputName`.
              */
             inputName: true;
         }

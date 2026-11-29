@@ -1,11 +1,11 @@
 import {InputDeviceHandler} from 'input-device-handler';
-import {findMatchingGamepadLayout} from '../index.js';
+import {GamepadMatcher} from '../index.js';
+
+const gamepadMatcher = new GamepadMatcher();
 
 // using window.navigator directly
 {
-    const maybeLayout = findMatchingGamepadLayout({
-        gamepad: window.navigator.getGamepads()[0]?.id,
-    });
+    const maybeLayout = gamepadMatcher.findLayout(window.navigator.getGamepads()[0]?.id);
 
     maybeLayout?.inputMappings;
 }
@@ -14,9 +14,7 @@ import {findMatchingGamepadLayout} from '../index.js';
 {
     const deviceHandler = new InputDeviceHandler();
 
-    const maybeLayout = findMatchingGamepadLayout({
-        gamepad: deviceHandler.readAllDevices()[0],
-    });
+    const maybeLayout = gamepadMatcher.findLayout(deviceHandler.readAllDevices()[0]);
 
     maybeLayout?.inputMappings;
 }

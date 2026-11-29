@@ -1,11 +1,6 @@
 import {AnthaEngine, defineAnthaMod} from '@antha/engine';
 import {createAnthaFpsMod} from '@antha/fps';
-import {
-    findMatchingGamepadModel,
-    getGamepadInputIcons,
-    keyboardInputIcons,
-    KnownInput,
-} from '@antha/gamepad-type';
+import {getGamepadInputIcons, keyboardInputIcons, KnownInput} from '@antha/gamepad-type';
 import {
     claimPlayerDevices,
     createAnthaInputBindingsMod,
@@ -16,8 +11,10 @@ import {
     InputDirection,
     MenuNavBinding,
     NonGamepadInputDeviceKey,
+    readGamepadMatcher,
     releasePlayerDevices,
     type AnthaInputBindingsModState,
+    type AnthaReadRawInputModState,
 } from '@antha/input';
 import {check} from '@augment-vir/assert';
 import {getObjectTypedEntries, getObjectTypedValues, removeDuplicates} from '@augment-vir/common';
@@ -53,7 +50,12 @@ const joinInputs = {
  * The join button's icons for each device that can still join. Identical gamepads share one icon
  * set.
  */
-function getJoinIconSets(state: Readonly<Partial<AnthaInputBindingsModState<MenuNavBinding>>>) {
+function getJoinIconSets(
+    state: Partial<
+        AnthaInputBindingsModState<MenuNavBinding> &
+            Pick<AnthaReadRawInputModState, 'gamepadMatcher'>
+    >,
+) {
     const iconSets = getUnclaimedDevices(state)
         .map((device): ReadonlyArray<ViraIconSvg> => {
             if (device.deviceType === InputDeviceType.Keyboard) {
@@ -61,9 +63,7 @@ function getJoinIconSets(state: Readonly<Partial<AnthaInputBindingsModState<Menu
             }
 
             return getGamepadInputIcons({
-                ...findMatchingGamepadModel({
-                    gamepad: device,
-                }),
+                ...readGamepadMatcher(state).findModel(device),
                 input: KnownInput.FaceAccept,
             });
         })
@@ -108,7 +108,9 @@ function renderJoinPrompt(iconSets: ReadonlyArray<ReadonlyArray<ViraIconSvg>>) {
     `;
 }
 
-const playerDeviceMapDemoMod = defineAnthaMod<AnthaInputBindingsModState<MenuNavBinding>>({
+const playerDeviceMapDemoMod = defineAnthaMod<
+    AnthaInputBindingsModState<MenuNavBinding> & Pick<AnthaReadRawInputModState, 'gamepadMatcher'>
+>({
     modName: 'player-device-map-demo',
     execute({state}) {
         claimPlayerDevices({

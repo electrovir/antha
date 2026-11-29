@@ -1,6 +1,6 @@
 import {css, defineElement, html} from 'element-vir';
 import {type GamepadDevice} from 'input-device-handler';
-import {type GamepadLayout, type GamepadModelMap} from '../../../index.js';
+import {type GamepadLayout, type GamepadMatcher} from '../../../index.js';
 import {VirGamepadInputs} from './vir-gamepad-inputs.element.js';
 import {VirGamepadName} from './vir-gamepad-name.element.js';
 
@@ -8,7 +8,7 @@ export const VirGamepad = defineElement<{
     gamepad: Readonly<GamepadDevice>;
     gamepadIndex: number;
     gamepadLayout: Readonly<GamepadLayout> | undefined;
-    gamepadModelMap: Readonly<GamepadModelMap>;
+    gamepadMatcher: GamepadMatcher;
 }>()({
     tagName: 'vir-gamepad',
     styles: css`
@@ -37,12 +37,12 @@ export const VirGamepad = defineElement<{
             <${VirGamepadName.assign({
                 gamepad: inputs.gamepad,
                 gamepadIndex: inputs.gamepadIndex,
-                gamepadModelMap: inputs.gamepadModelMap,
+                gamepadMatcher: inputs.gamepadMatcher,
             })}></${VirGamepadName}>
             <${VirGamepadInputs.assign({
                 gamepad: inputs.gamepad,
                 gamepadLayout: inputs.gamepadLayout,
-                gamepadModelMap: inputs.gamepadModelMap,
+                gamepadMatcher: inputs.gamepadMatcher,
             })}></${VirGamepadInputs}>
         `;
     },

@@ -1,3 +1,4 @@
+import {getObjectTypedEntries} from '@augment-vir/common';
 import {Store} from 'indexed-vir';
 import {
     type GamepadLayout,
@@ -5,7 +6,7 @@ import {
     defaultGamepadLayouts,
     defaultGamepadModelMap,
 } from '../../index.js';
-import {type ChangedEntries} from './check-changes.js';
+import {type ChangedEntries, type SavedGamepadModels} from './check-changes.js';
 
 const gamepadTypeStore = new Store('gamepad-type-indexed-vir');
 const savedLayoutsKey = 'saved-layouts';
@@ -33,15 +34,33 @@ export async function saveLayouts(layouts: ReadonlyArray<Readonly<GamepadLayout>
     await gamepadTypeStore.setItem(savedLayoutsKey, layouts);
 }
 
-export async function loadSavedModelMap(): Promise<Readonly<GamepadModelMap>> {
-    const loadedModelMap = (await loadSavedValue<Readonly<GamepadModelMap>>(savedTypesKey)) ?? {};
-    return {
-        ...defaultGamepadModelMap,
-        ...loadedModelMap,
-    };
+export async function loadSavedModelMap(): Promise<SavedGamepadModels> {
+    return (await loadSavedValue<SavedGamepadModels>(savedTypesKey)) ?? {};
 }
 
-export async function saveModelMap(types: Readonly<GamepadModelMap>): Promise<void> {
+/** Puts the user's own picks before the defaults, so they win. */
+export function toGamepadModelMap(savedModels: SavedGamepadModels): GamepadModelMap {
+    return [
+        ...getObjectTypedEntries(savedModels).flatMap(
+            ([
+                match,
+                gamepadModel,
+            ]) => {
+                return gamepadModel
+                    ? [
+                          {
+                              match,
+                              gamepadModel,
+                          },
+                      ]
+                    : [];
+            },
+        ),
+        ...defaultGamepadModelMap,
+    ];
+}
+
+export async function saveModelMap(types: SavedGamepadModels): Promise<void> {
     await gamepadTypeStore.setItem(savedTypesKey, types);
 }
 

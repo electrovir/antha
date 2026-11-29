@@ -3,7 +3,7 @@ import {waitForAnimationFrame} from '@augment-vir/web';
 import {css, defineElement, defineElementEvent, html, listen} from 'element-vir';
 import {type GamepadDevice} from 'input-device-handler';
 import {ViraButton, ViraInput, ViraModal, noNativeFormStyles} from 'vira';
-import {findMatchingGamepadModel} from '../../../index.js';
+import {type GamepadMatcher} from '../../../index.js';
 import {ModalClose} from '../../events/modal-close.event.js';
 import {SelectedGamepadIndexChange} from '../../events/selected-gamepad-index-change.event.js';
 import {kebabCaseToNameCase} from '../../util/casing.js';
@@ -11,6 +11,7 @@ import {kebabCaseToNameCase} from '../../util/casing.js';
 export const VirCreateNewTypeModal = defineElement<{
     gamepadDevices: ReadonlyArray<Readonly<GamepadDevice>>;
     selectedGamepadIndex: number;
+    gamepadMatcher: Readonly<GamepadMatcher>;
 }>()({
     tagName: 'vir-create-new-type-modal',
     events: {
@@ -101,9 +102,7 @@ export const VirCreateNewTypeModal = defineElement<{
             </select>
         `;
 
-        const {gamepadModel} = findMatchingGamepadModel({
-            gamepad: selectedDevice,
-        });
+        const {gamepadModel} = inputs.gamepadMatcher.findModel(selectedDevice);
 
         const currentModelTemplate = html`
             <p>Current model: ${gamepadModel ? kebabCaseToNameCase(gamepadModel) : 'unknown'}</p>

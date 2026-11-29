@@ -1,17 +1,13 @@
 import {getObjectTypedKeys} from '@augment-vir/common';
 import {css, defineElement, defineElementEvent, html, listen} from 'element-vir';
 import {type GamepadDevice, type GamepadInputValue} from 'input-device-handler';
-import {
-    type GamepadLayout,
-    type GamepadModelMap,
-    findMatchingGamepadModel,
-} from '../../../index.js';
+import {type GamepadLayout, type GamepadMatcher} from '../../../index.js';
 import {VirGamepadInput} from './vir-gamepad-input.element.js';
 
 export const VirGamepadInputs = defineElement<{
     gamepad: Readonly<GamepadDevice>;
     gamepadLayout: Readonly<GamepadLayout> | undefined;
-    gamepadModelMap: Readonly<GamepadModelMap>;
+    gamepadMatcher: GamepadMatcher;
 }>()({
     tagName: 'vir-gamepad-inputs',
     events: {
@@ -52,10 +48,7 @@ export const VirGamepadInputs = defineElement<{
         }
     `,
     render({inputs, dispatch, events}) {
-        const {gamepadBrand} = findMatchingGamepadModel({
-            gamepad: inputs.gamepad.deviceName,
-            gamepadModelMap: inputs.gamepadModelMap,
-        });
+        const {gamepadBrand} = inputs.gamepadMatcher.findModel(inputs.gamepad);
 
         const buttons = inputs.gamepad.deviceDetails.buttons.map((gamepadInput) => {
             return html`
