@@ -45,6 +45,32 @@ describe(createAnthaGraphics2dMod.name, () => {
         await engine.reset();
     });
 
+    it('skips execution once the pixi application exists', async () => {
+        const mod = createAnthaGraphics2dMod();
+        const engine = new AnthaEngine<AnthaGraphics2dModState>({
+            mods: [
+                mod,
+            ],
+        });
+        let updateCount = 0;
+
+        engine.state.pixi = {
+            canvas: document.createElement('canvas'),
+        };
+        await engine.runSingleTick();
+        const template = engine.currentTemplateMap.get(mod);
+        engine.observable.listen(false, () => {
+            updateCount++;
+        });
+        await engine.runSingleTick();
+
+        assert.isDefined(template);
+        assert.strictEquals(engine.currentTemplateMap.get(mod), template);
+        assert.strictEquals(updateCount, 0);
+
+        await engine.reset();
+    });
+
     it('destroys pixi application on cleanup', async () => {
         const mod = createAnthaGraphics2dMod();
         const engine = new AnthaEngine<AnthaGraphics2dModState>({
@@ -87,13 +113,12 @@ describe(createAnthaGraphics2dMod.name, () => {
             ],
         });
 
-        engine.state.pixi = {
-            pixiApplication: createMockPixi(),
-        };
-
         await engine.runSingleTick();
 
         assert.isUndefined(engine.currentTemplateMap.get(mod));
+        assert.strictEquals(engine.state.pixi?.pixiApplication?.canvas, externalCanvas);
+
+        await engine.reset();
     });
 
     it('handles missing background option', async () => {

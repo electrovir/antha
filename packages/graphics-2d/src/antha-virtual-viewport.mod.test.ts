@@ -1,6 +1,7 @@
 import {calculateVirtualViewport} from '@antha/asset';
 import {AnthaEngine} from '@antha/engine';
-import {assert, assertWrap} from '@augment-vir/assert';
+import {assert, assertWrap, waitUntil} from '@augment-vir/assert';
+import {wait} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {
     calculateVirtualViewportPoint,
@@ -270,6 +271,122 @@ describe(createAnthaVirtualViewportMod.name, () => {
         );
     });
 
+    it('reuses the measured screen size until the screen element resizes', async () => {
+        const hostElement = document.createElement('div');
+        hostElement.style.height = '720px';
+        hostElement.style.width = '1280px';
+        document.body.append(hostElement);
+        const originalGetBoundingClientRect = hostElement.getBoundingClientRect.bind(hostElement);
+        let measureCount = 0;
+        hostElement.getBoundingClientRect = () => {
+            measureCount++;
+            return originalGetBoundingClientRect();
+        };
+        const engine = new AnthaEngine<AnthaVirtualViewportModState>({
+            hostElement,
+            mods: [
+                createAnthaVirtualViewportMod({
+                    virtualWidth: 2560,
+                }),
+            ],
+        });
+
+        try {
+            await engine.runSingleTick();
+            await engine.runSingleTick();
+            await engine.runSingleTick();
+
+            /** The observer's initial callback may cause one extra measurement. */
+            assert.isBelow(measureCount, 3);
+
+            await wait({
+                milliseconds: 100,
+            });
+            await engine.runSingleTick();
+            const settledMeasureCount = measureCount;
+            await engine.runSingleTick();
+            assert.strictEquals(measureCount, settledMeasureCount);
+
+            hostElement.style.width = '640px';
+
+            await waitUntil.isTrue(async () => {
+                await engine.runSingleTick();
+                return measureCount > settledMeasureCount;
+            });
+        } finally {
+            await engine.reset();
+            hostElement.remove();
+        }
+    });
+
+    it('measures a detached fixed virtual viewport host by itself', async () => {
+        const hostElement = document.createElement('div');
+        const engine = new AnthaEngine<AnthaVirtualViewportModState>({
+            hostElement,
+            mods: [
+                createAnthaVirtualViewportMod({
+                    virtualHeight: 1440,
+                    virtualWidth: 2560,
+                }),
+            ],
+        });
+
+        await engine.runSingleTick();
+
+        assert.deepEquals(
+            {
+                transform: hostElement.style.transform,
+                virtualViewport: engine.state.virtualViewport,
+            },
+            {
+                transform: '',
+                virtualViewport: undefined,
+            },
+        );
+
+        await engine.reset();
+    });
+
+    it('measures the new container after a fixed virtual viewport host moves', async () => {
+        const firstContainer = createHostElement({
+            height: 1440,
+            width: 2560,
+        });
+        const secondContainer = createHostElement({
+            height: 720,
+            width: 1280,
+        });
+        const hostElement = document.createElement('div');
+        firstContainer.append(hostElement);
+        const engine = new AnthaEngine<AnthaVirtualViewportModState>({
+            hostElement,
+            mods: [
+                createAnthaVirtualViewportMod({
+                    virtualHeight: 1440,
+                    virtualWidth: 2560,
+                }),
+            ],
+        });
+
+        await engine.runSingleTick();
+        const firstScale = engine.state.virtualViewport?.scale;
+        secondContainer.append(hostElement);
+        await engine.runSingleTick();
+
+        assert.deepEquals(
+            [
+                firstScale,
+                engine.state.virtualViewport?.scale,
+            ],
+            [
+                1,
+                0.5,
+            ],
+        );
+
+        await engine.reset();
+    });
+
     it('centers a fixed virtual viewport within its container', async () => {
         const viewportContainer = document.createElement('div');
         viewportContainer.style.height = '960px';
@@ -485,9 +602,12 @@ describe(createAnthaVirtualViewportMod.name, () => {
         try {
             await engine.runSingleTick();
             viewportContainer.style.height = '1001px';
-            await engine.runSingleTick();
 
-            assert.strictEquals(hostElement.style.transform, 'translate(0px, 282px)');
+            /** The container is measured again once its `ResizeObserver` notices the change. */
+            await waitUntil.isTrue(async () => {
+                await engine.runSingleTick();
+                return hostElement.style.transform === 'translate(0px, 282px)';
+            });
         } finally {
             viewportContainer.remove();
         }

@@ -1,4 +1,4 @@
-import {defineAnthaMod} from '@antha/engine';
+import {defineAnthaMod, SkipExecution} from '@antha/engine';
 import {assert} from '@augment-vir/assert';
 import {getOrSet, type PartialWithUndefined} from '@augment-vir/common';
 import {attachOnResize, css, html, onDomCreated, unsafeCSS, type CSSResult} from 'element-vir';
@@ -69,9 +69,14 @@ export function createAnthaGraphics2dMod(
                 return {};
             });
 
+            /** The canvas template is already rendered, so keep it without re-rendering the UI. */
+            if (pixiState.pixiApplication) {
+                return SkipExecution;
+            }
+
             const canvas = pixiApplicationOptions.canvas || pixiState.canvas;
 
-            if (!pixiState.pixiApplication && canvas) {
+            if (canvas) {
                 const pixiApplication = new PixiApplication();
                 await pixiApplication.init({
                     resizeTo: hostElement,

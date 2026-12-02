@@ -139,7 +139,7 @@ const appliedHostStyles = new WeakMap<
     }
 >();
 
-function getVirtualViewportScreenSize({
+function getVirtualViewportScreenElement({
     hostElement,
     isFixedViewport,
 }: Readonly<{
@@ -147,15 +147,22 @@ function getVirtualViewportScreenSize({
     isFixedViewport: boolean;
 }>) {
     if (!isFixedViewport) {
-        return hostElement.getBoundingClientRect();
+        return hostElement;
     }
 
     const rootNode = hostElement.getRootNode();
-    const viewportContainer =
-        rootNode instanceof ShadowRoot ? rootNode.host : hostElement.parentElement || hostElement;
 
-    return viewportContainer.getBoundingClientRect();
+    return rootNode instanceof ShadowRoot
+        ? rootNode.host
+        : hostElement.parentElement || hostElement;
 }
+
+type ScreenMeasurement = {
+    screenElement: Element;
+    resizeObserver: ResizeObserver;
+    /** Cleared when the screen element resizes, so the next read measures it again. */
+    screenSize: VirtualViewportSize | undefined;
+};
 
 function resetVirtualViewportHostElement({
     hostElement,
@@ -179,6 +186,39 @@ export function createAnthaVirtualViewportMod({
     virtualWidth,
 }: Readonly<AnthaVirtualViewportOptions>) {
     const isFixedViewport = !!virtualHeight && !!virtualWidth;
+    /**
+     * Measuring the screen forces a synchronous layout, so it's only measured again after the
+     * measured element resizes.
+     */
+    const screenMeasurements = new WeakMap<HTMLElement, ScreenMeasurement>();
+
+    function readScreenSize(hostElement: HTMLElement) {
+        const screenElement = getVirtualViewportScreenElement({
+            hostElement,
+            isFixedViewport,
+        });
+        const measurement = screenMeasurements.get(hostElement);
+
+        if (measurement?.screenElement === screenElement) {
+            measurement.screenSize ||= screenElement.getBoundingClientRect();
+            return measurement.screenSize;
+        }
+
+        measurement?.resizeObserver.disconnect();
+        const screenSize = screenElement.getBoundingClientRect();
+        const newMeasurement: ScreenMeasurement = {
+            screenElement,
+            screenSize,
+            resizeObserver: new ResizeObserver(() => {
+                newMeasurement.screenSize = undefined;
+            }),
+        };
+        /** Observing fires once right away, which only causes one extra measurement. */
+        newMeasurement.resizeObserver.observe(screenElement);
+        screenMeasurements.set(hostElement, newMeasurement);
+
+        return screenSize;
+    }
 
     return defineAnthaMod<AnthaVirtualViewportModState>({
         modName: 'antha-virtual-viewport',
@@ -186,13 +226,12 @@ export function createAnthaVirtualViewportMod({
             resetVirtualViewportHostElement({
                 hostElement,
             });
+            screenMeasurements.get(hostElement)?.resizeObserver.disconnect();
+            screenMeasurements.delete(hostElement);
             state.virtualViewport = undefined;
         },
         execute({hostElement, state}) {
-            const screenSize = getVirtualViewportScreenSize({
-                hostElement,
-                isFixedViewport,
-            });
+            const screenSize = readScreenSize(hostElement);
             const virtualViewport = calculateVirtualViewport({
                 screenSize,
                 virtualHeight,
@@ -208,19 +247,20 @@ export function createAnthaVirtualViewportMod({
                 screenSize,
                 virtualViewport,
             });
+            const createdStyles = JSON.stringify(hostStyles);
             const hasViewportChanged =
                 !hasSameVirtualViewport({
                     previousVirtualViewport: state.virtualViewport,
                     virtualViewport,
                 }) ||
-                appliedHostStyles.get(hostElement)?.createdStyles !== JSON.stringify(hostStyles) ||
+                appliedHostStyles.get(hostElement)?.createdStyles !== createdStyles ||
                 appliedHostStyles.get(hostElement)?.readStyles !==
                     readVirtualViewportHostStyles(hostElement);
 
             if (hasViewportChanged) {
                 Object.assign(hostElement.style, hostStyles);
                 appliedHostStyles.set(hostElement, {
-                    createdStyles: JSON.stringify(hostStyles),
+                    createdStyles,
                     readStyles: readVirtualViewportHostStyles(hostElement),
                 });
                 state.virtualViewport = virtualViewport;
