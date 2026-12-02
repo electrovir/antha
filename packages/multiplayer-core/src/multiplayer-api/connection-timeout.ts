@@ -9,9 +9,10 @@ import {type AnyDuration, convertDuration} from 'date-vir';
 export type MultiplayerConnectionTimeoutOptions = PartialWithUndefined<{
     /**
      * Max duration for the whole connection attempt. When it elapses, the attempt rejects and every
-     * fetch it started is aborted.
+     * fetch it started is aborted. Without it, the attempt still gives up if a WebRTC connection
+     * takes longer than `connectionOpenTimeout` to open.
      *
-     * @default no timeout
+     * @default no overall timeout
      */
     timeout: AnyDuration;
 }>;

@@ -1,3 +1,4 @@
+export * from './multiplayer-api/animation-frame-scheduler.js';
 export * from './multiplayer-api/connection-timeout.js';
 export * from './multiplayer-api/errors.js';
 export * from './multiplayer-api/multiplayer-api.js';

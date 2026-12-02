@@ -19,6 +19,7 @@ import {
 import {type ClientWebSocket} from '@rest-vir/api';
 import {type AnyDuration, convertDuration} from 'date-vir';
 import {ListenTarget, defineTypedCustomEvent} from 'typed-event-target';
+import {AnimationFrameScheduler} from '../multiplayer-api/animation-frame-scheduler.js';
 import {rejectOnAbort} from '../multiplayer-api/connection-timeout.js';
 import {
     type MultiplayerConnectClientMessage,
@@ -117,6 +118,15 @@ export type ShouldAllowConnectionCheck<MultiplayerController> = (data: {
     multiplayerController: MultiplayerController;
 }) => MaybePromise<boolean>;
 
+/**
+ * How long a client waits for a new WebRTC connection to open before giving up.
+ *
+ * @category Internal
+ */
+export const connectionOpenTimeout = {
+    seconds: 30,
+} as const satisfies AnyDuration;
+
 /** The longest wait between reconnect attempts. */
 const maxReconnectWait = {
     seconds: 30,
@@ -179,7 +189,14 @@ export class WebrtcMultiplayerController<
     protected readonly clientSecret = randomString(32);
     public readonly isDestroyed = false as boolean;
     protected hostPingTimeoutId: ReturnType<typeof setTimeout> | undefined;
-    protected hostPingAnimationFrameId: number | undefined;
+    /**
+     * Browsers stop animation frames in hidden pages but keep running timers. Waiting for one stops
+     * the pings from a hidden host, so the multiplayer server deletes its room and members can
+     * recreate it instead of rejoining the hidden host.
+     */
+    protected readonly hostPingScheduler = new AnimationFrameScheduler(() => {
+        this.sendHostPing();
+    });
     protected reconnectPromise: Promise<void> | undefined;
     protected isCleaningUpConnection = false;
     protected readonly destroyAbortController = new AbortController();
@@ -309,13 +326,19 @@ export class WebrtcMultiplayerController<
          * When this client is a member client, there will only be one connection and it will be the
          * host client.
          */
-        Object.values(this.connections).forEach((connection) => {
-            if (!connection.isConnected) {
-                return;
-            }
+        const connectedConnections = Object.values(this.connections).filter((connection) => {
+            return connection.isConnected;
+        });
 
+        if (!connectedConnections.length) {
+            return;
+        }
+
+        const serializedData = JSON.stringify(data);
+
+        connectedConnections.forEach((connection) => {
             try {
-                connection.sendMessage(data, delivery);
+                connection.sendSerializedMessage(serializedData, delivery);
             } catch (error) {
                 log.error(extractErrorMessage(error));
             }
@@ -395,7 +418,9 @@ export class WebrtcMultiplayerController<
              * `sendHostPing`.
              */
             await rejectOnAbort(
-                waitUntil.isDefined(() => this.hostClientId),
+                waitUntil.isDefined(() => this.hostClientId, {
+                    timeout: connectionOpenTimeout,
+                }),
                 abortSignal,
             );
 
@@ -421,15 +446,7 @@ export class WebrtcMultiplayerController<
             });
 
             this.hostPingTimeoutId = setTimeout(() => {
-                /**
-                 * Browsers stop animation frames in hidden pages but keep running timers. Waiting
-                 * for one stops the pings from a hidden host, so the multiplayer server deletes its
-                 * room and members can recreate it instead of rejoining the hidden host.
-                 */
-                this.hostPingAnimationFrameId = globalThis.requestAnimationFrame(() => {
-                    this.hostPingAnimationFrameId = undefined;
-                    this.sendHostPing();
-                });
+                this.hostPingScheduler.schedule();
             }, 1000);
         }
     }
@@ -438,10 +455,7 @@ export class WebrtcMultiplayerController<
     protected stopHostPings() {
         globalThis.clearTimeout(this.hostPingTimeoutId);
         this.hostPingTimeoutId = undefined;
-        if (this.hostPingAnimationFrameId != undefined) {
-            globalThis.cancelAnimationFrame(this.hostPingAnimationFrameId);
-        }
-        this.hostPingAnimationFrameId = undefined;
+        this.hostPingScheduler.cancel();
     }
 
     /**
@@ -490,9 +504,7 @@ export class WebrtcMultiplayerController<
     }
 
     /** How long a reconnect waits for its new connection to open before trying again. */
-    protected reconnectOpenTimeout: AnyDuration = {
-        seconds: 10,
-    };
+    protected reconnectOpenTimeout: AnyDuration = connectionOpenTimeout;
 
     /**
      * Keep trying to connect, waiting longer after each failure, until it works or this controller
@@ -584,10 +596,10 @@ export class WebrtcMultiplayerController<
 
                                 await this.connectionQueue.add(async () => {
                                     if (
-                                        !this.shouldAllowConnectionCheck({
+                                        !(await this.shouldAllowConnectionCheck({
                                             connectingClientId: message.clientId,
                                             multiplayerController: this,
-                                        })
+                                        }))
                                     ) {
                                         log.warning('offer rejected');
                                         webSocket.send({
@@ -603,17 +615,31 @@ export class WebrtcMultiplayerController<
                                     const newConnection = this.createNewConnection(
                                         message.clientId,
                                     );
-                                    const answer = await newConnection.createAnswer(
-                                        message.data,
-                                        this.stunServerUrls,
-                                    );
+                                    try {
+                                        const answer = await newConnection.createAnswer(
+                                            message.data,
+                                            this.stunServerUrls,
+                                        );
 
-                                    webSocket.send({
-                                        ...baseAnswerMessageProperties,
-                                        data: answer,
-                                    });
+                                        webSocket.send({
+                                            ...baseAnswerMessageProperties,
+                                            data: answer,
+                                        });
 
-                                    await waitUntil.isTrue(() => newConnection.isConnected);
+                                        await waitUntil.isTrue(() => newConnection.isConnected, {
+                                            timeout: connectionOpenTimeout,
+                                        });
+                                    } catch (error) {
+                                        /**
+                                         * A connection that never opens would otherwise stay in
+                                         * `connections` and receive every broadcast forever.
+                                         */
+                                        newConnection.destroy();
+                                        if (this.connections[message.clientId] === newConnection) {
+                                            delete this.connections[message.clientId];
+                                        }
+                                        throw error;
+                                    }
                                 });
                             } else if (message.type === MultiplayerWebSocketMessageType.Answer) {
                                 if (this.isHost()) {

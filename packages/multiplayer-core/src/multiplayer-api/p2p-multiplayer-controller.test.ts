@@ -2,10 +2,11 @@ import {assert} from '@augment-vir/assert';
 import {wait} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {type AnyDuration} from 'date-vir';
-import {type ClientId, createMultiplayerId} from '../multiplayer-id.js';
+import {createMultiplayerId, type ClientId} from '../multiplayer-id.js';
 import {createMockRoomHandlerServerApiClient} from '../room-handler-server/mock-room-handler-server-api-client.js';
 import {type MultiplayerConnectionUpdate} from '../webrtc/webrtc-multiplayer-controller.js';
 import {
+    emptyApiAndRoomConnectionState,
     MultiplayerConnectionState,
     MultiplayerControllerClientStatusEvent,
     MultiplayerControllerConnectionEvent,
@@ -13,9 +14,20 @@ import {
     MultiplayerControllerRoomListEvent,
     type MultiplayerRoomConnection,
 } from './multiplayer-controller.js';
-import {P2pMultiplayerController} from './p2p-multiplayer-controller.js';
+import {
+    P2pMessageReceiver,
+    P2pMultiplayerController,
+    type P2pMessageHandlers,
+} from './p2p-multiplayer-controller.js';
+
+enum TestMessageType {
+    Anyone = 'anyone',
+    Host = 'host',
+    Member = 'member',
+}
 
 type TestMessage = {
+    type: TestMessageType;
     value: string;
 };
 
@@ -24,8 +36,6 @@ class MinimalP2pController extends P2pMultiplayerController<TestMessage> {
         sourceClientId: ClientId;
         message: Readonly<TestMessage>;
     }[] = [];
-
-    public acceptedClientId: ClientId | undefined;
 
     public setRoomConnectionForTest(
         roomConnection: MultiplayerRoomConnection<TestMessage> | undefined,
@@ -46,18 +56,63 @@ class MinimalP2pController extends P2pMultiplayerController<TestMessage> {
         return this.localClientId;
     }
 
-    protected override shouldAcceptConnection(connectingClientId: ClientId) {
-        return connectingClientId === this.acceptedClientId;
+    protected readonly messageHandlers: P2pMessageHandlers<TestMessage> = {
+        [TestMessageType.Anyone]: {
+            receiver: P2pMessageReceiver.Anyone,
+            handle: ({message, sourceClientId}) => {
+                this.receivedMessages.push({
+                    sourceClientId,
+                    message,
+                });
+            },
+        },
+        [TestMessageType.Host]: {
+            receiver: P2pMessageReceiver.Host,
+            handle: ({message, sourceClientId}) => {
+                this.receivedMessages.push({
+                    sourceClientId,
+                    message,
+                });
+            },
+        },
+        [TestMessageType.Member]: {
+            receiver: P2pMessageReceiver.Member,
+            handle: ({message, sourceClientId}) => {
+                this.receivedMessages.push({
+                    sourceClientId,
+                    message,
+                });
+            },
+        },
+    };
+    public readonly activityCalls: string[] = [];
+
+    protected stopRoomActivity() {
+        this.activityCalls.push('stop');
     }
 
-    protected override handleReceivedMessage(
-        sourceClientId: ClientId,
-        message: Readonly<TestMessage>,
-    ) {
-        this.receivedMessages.push({
-            sourceClientId,
-            message,
-        });
+    protected forgetRoom() {
+        this.activityCalls.push('forget');
+    }
+
+    protected override prepareSingleplayer() {
+        this.activityCalls.push('singleplayer');
+    }
+
+    protected prepareForNewRoom() {
+        this.activityCalls.push('prepare');
+    }
+
+    protected startRoomActivity() {
+        this.activityCalls.push('start');
+    }
+}
+
+class FilteringP2pController extends MinimalP2pController {
+    protected override acceptReceivedMessage({
+        message,
+    }: Readonly<{message: Readonly<TestMessage>}>) {
+        return message.value !== 'drop';
     }
 }
 
@@ -210,22 +265,23 @@ describe(P2pMultiplayerController.name, () => {
     });
 
     it('wires room controller callbacks and forwards room controller events', async () => {
+        const clientId = createMultiplayerId.client();
+        const rejectedClientId = createMultiplayerId.client();
         const controller = new HookedP2pController({
             gameId: 'test-game',
             debugMultiplayer: true,
+            acceptConnection(connectingClientId) {
+                return connectingClientId === clientId;
+            },
         });
         const minimalController = new MinimalP2pController({
             gameId: 'test-game',
         });
         const forwardedEvents: string[] = [];
-        const clientId = createMultiplayerId.client();
-        const rejectedClientId = createMultiplayerId.client();
         const connection = createFakeConnection({
             connected: true,
             host: true,
         });
-
-        controller.acceptedClientId = clientId;
 
         controller.listen(MultiplayerControllerRoomListEvent, (event) => {
             forwardedEvents.push(event.type);
@@ -269,6 +325,7 @@ describe(P2pMultiplayerController.name, () => {
         );
         controller.roomController.dispatch(
             new MultiplayerControllerMessageEvent<TestMessage>(clientId, {
+                type: TestMessageType.Anyone,
                 value: 'hello',
             }),
         );
@@ -284,6 +341,10 @@ describe(P2pMultiplayerController.name, () => {
                         rejectedClientId,
                         controller.roomController,
                     ),
+                    await minimalController.roomController['params'].acceptConnection?.(
+                        rejectedClientId,
+                        minimalController.roomController,
+                    ),
                 ],
                 clientStatuses: controller.clientStatuses,
                 forwardedEvents,
@@ -294,6 +355,7 @@ describe(P2pMultiplayerController.name, () => {
                 accepted: [
                     true,
                     false,
+                    true,
                 ],
                 clientStatuses: [
                     {
@@ -312,6 +374,7 @@ describe(P2pMultiplayerController.name, () => {
                     {
                         sourceClientId: clientId,
                         message: {
+                            type: TestMessageType.Anyone,
                             value: 'hello',
                         },
                     },
@@ -369,6 +432,7 @@ describe(P2pMultiplayerController.name, () => {
             controller.setRoomConnectionForTest(memberConnection);
             controller.roomController.dispatch(
                 new MultiplayerControllerMessageEvent<TestMessage>(memberConnection.clientId, {
+                    type: TestMessageType.Anyone,
                     value: 'from host',
                 }),
             );
@@ -389,5 +453,195 @@ describe(P2pMultiplayerController.name, () => {
         } finally {
             controller.destroy();
         }
+    });
+
+    it('routes each message only to its receiver side and runs the room hooks', () => {
+        const controller = new MinimalP2pController({
+            gameId: 'test-game',
+        });
+        const sourceClientId = createMultiplayerId.client();
+        const messages = [
+            TestMessageType.Anyone,
+            TestMessageType.Host,
+            TestMessageType.Member,
+        ].map((type): TestMessage => {
+            return {
+                type,
+                value: type,
+            };
+        });
+        function receivedTypes() {
+            return controller.receivedMessages.splice(0).map(({message}) => message.type);
+        }
+
+        controller.setRoomConnectionForTest(
+            createFakeConnection({
+                connected: true,
+                host: true,
+            }),
+        );
+        messages.forEach((message) => controller['handleReceivedMessage'](sourceClientId, message));
+        const hostTypes = receivedTypes();
+
+        controller.setRoomConnectionForTest(
+            createFakeConnection({
+                connected: true,
+                host: false,
+            }),
+        );
+        messages.forEach((message) => controller['handleReceivedMessage'](sourceClientId, message));
+        const memberTypes = receivedTypes();
+
+        controller.leaveRoom();
+        controller.destroy();
+
+        assert.deepEquals(
+            {
+                activityCalls: controller.activityCalls,
+                hostTypes,
+                memberTypes,
+            },
+            {
+                activityCalls: [
+                    'stop',
+                    'forget',
+                    'stop',
+                ],
+                hostTypes: [
+                    TestMessageType.Anyone,
+                    TestMessageType.Host,
+                ],
+                memberTypes: [
+                    TestMessageType.Anyone,
+                    TestMessageType.Member,
+                ],
+            },
+        );
+    });
+
+    it('ignores a message with an unknown type', () => {
+        const controller = new MinimalP2pController({
+            gameId: 'test-game',
+        });
+        controller.setRoomConnectionForTest(
+            createFakeConnection({
+                connected: true,
+                host: true,
+            }),
+        );
+
+        controller['handleReceivedMessage'](createMultiplayerId.client(), {
+            type: 'not-a-message-type',
+            value: 'unknown',
+        } satisfies Record<keyof TestMessage, string> as unknown as TestMessage);
+        controller.destroy();
+
+        assert.isEmpty(controller.receivedMessages);
+    });
+
+    it('drops messages that acceptReceivedMessage rejects', () => {
+        const controller = new FilteringP2pController({
+            gameId: 'test-game',
+        });
+        const sourceClientId = createMultiplayerId.client();
+        controller.setRoomConnectionForTest(
+            createFakeConnection({
+                connected: true,
+                host: true,
+            }),
+        );
+
+        controller['handleReceivedMessage'](sourceClientId, {
+            type: TestMessageType.Anyone,
+            value: 'drop',
+        });
+        controller['handleReceivedMessage'](sourceClientId, {
+            type: TestMessageType.Anyone,
+            value: 'keep',
+        });
+        controller.destroy();
+
+        assert.deepEquals(controller.receivedMessages, [
+            {
+                sourceClientId,
+                message: {
+                    type: TestMessageType.Anyone,
+                    value: 'keep',
+                },
+            },
+        ]);
+    });
+
+    it('starts singleplayer and then joins a room, keeping the room when a later join fails', async () => {
+        const controller = new MinimalP2pController({
+            gameId: 'test-game',
+            debugMultiplayer: true,
+        });
+        const connection = createFakeConnection({
+            connected: true,
+            host: true,
+        });
+        const room = {
+            roomId: createMultiplayerId.room(),
+            roomName: 'test room',
+            roomPassword: '',
+        };
+        const connectionEvents: MultiplayerControllerConnectionEvent['detail'][] = [];
+        controller.listen(MultiplayerControllerConnectionEvent, (event) => {
+            connectionEvents.push(event.detail);
+        });
+
+        controller.startSingleplayer();
+        const isSingleplayerConnected = controller.isConnected();
+        assert.throws(() => controller.startSingleplayer(), {
+            matchMessage: 'Cannot start singleplayer with a connection already present.',
+        });
+
+        Object.assign(controller.roomController, {
+            joinOrCreateRoom() {
+                controller.roomController.currentConnection = connection;
+                return Promise.resolve();
+            },
+        });
+        await controller.joinOrCreateRoom(room);
+        const joinedClientId = controller.clientId;
+
+        Object.assign(controller.roomController, {
+            joinOrCreateRoom() {
+                return Promise.reject(new Error('join failed'));
+            },
+        });
+        await assert.throws(controller.joinOrCreateRoom(room), {
+            matchMessage: 'join failed',
+        });
+        const clientIdAfterFailedJoin = controller.clientId;
+        const activityCalls = [...controller.activityCalls];
+        controller.destroy();
+
+        assert.deepEquals(
+            {
+                activityCalls,
+                clientIdAfterFailedJoin,
+                connectionEvents,
+                isSingleplayerConnected,
+                joinedClientId,
+            },
+            {
+                activityCalls: [
+                    'singleplayer',
+                    'prepare',
+                    'start',
+                ],
+                clientIdAfterFailedJoin: connection.clientId,
+                connectionEvents: [
+                    {
+                        ...emptyApiAndRoomConnectionState,
+                        api: MultiplayerConnectionState.Connected,
+                    },
+                ],
+                isSingleplayerConnected: true,
+                joinedClientId: connection.clientId,
+            },
+        );
     });
 });

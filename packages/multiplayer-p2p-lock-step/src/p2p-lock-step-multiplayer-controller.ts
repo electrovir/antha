@@ -1,15 +1,13 @@
 import {
+    AnimationFrameScheduler,
     type ClientId,
-    emptyApiAndRoomConnectionState,
-    MultiplayerConnectionState,
-    type MultiplayerConnectionTimeoutOptions,
     type MultiplayerConnectionUpdate,
-    MultiplayerControllerConnectionEvent,
     type MultiplayerRoomConnection,
+    type P2pMessageHandlers,
+    P2pMessageReceiver,
     P2pMultiplayerController,
     type P2pMultiplayerControllerParams,
     type P2pMultiplayerControllerRoomEvents,
-    type RoomInput,
 } from '@antha/multiplayer-core';
 import {
     ensureArray,
@@ -289,7 +287,8 @@ export class P2pLockStepMultiplayerController<
     MultiplayerPacket extends JsonCompatibleValue = any,
 > extends P2pMultiplayerController<
     P2pLockStepMessage<MultiplayerPacket>,
-    AllP2pLockStepMultiplayerControllerEvents<MultiplayerPacket>
+    AllP2pLockStepMultiplayerControllerEvents<MultiplayerPacket>,
+    P2pLockStepMultiplayerController<MultiplayerPacket>
 > {
     /** The current data flow FPS. */
     public readonly currentFps: number = 0;
@@ -309,13 +308,19 @@ export class P2pLockStepMultiplayerController<
     public readonly frameCount: number = 0;
 
     protected clientsResponded: Record<ClientId, boolean> = {};
+    /** Appended in place: this runs for every action and every received actions message. */
     protected frameActions: MultiplayerFramePacket<MultiplayerPacket>[] = [];
-    protected animationFrameId: number | undefined;
+    protected readonly clockScheduler = new AnimationFrameScheduler(() => {
+        this.runClocks();
+    });
     /** On the host, the clock that produces frames. */
     protected frameClock: FrameClock | undefined;
     /** On members, the clock that applies buffered frames. */
     protected playbackClock: FrameClock | undefined;
-    /** On members, received frame messages that haven't been applied yet. */
+    /**
+     * On members, received frame messages that haven't been applied yet. Appended and drained in
+     * place: this runs for every received frame.
+     */
     protected bufferedFrameMessages: P2pLockStepMessageByType<MultiplayerPacket>[P2pLockStepMessageType.Frame][] =
         [];
     protected readonly bufferedFrameCount: number;
@@ -342,7 +347,6 @@ export class P2pLockStepMultiplayerController<
      * them. Desync checks are skipped while waiting.
      */
     public awaitingStateSync = false;
-    protected joiningRoom = false;
     protected lastFpsCalculation = {
         timestamp: 0,
         frameCount: 0,
@@ -372,32 +376,10 @@ export class P2pLockStepMultiplayerController<
                 : undefined;
     }
 
-    protected override shouldAcceptConnection(connectingClientId: ClientId) {
-        return this.params.acceptConnection?.(connectingClientId, this) ?? true;
-    }
-
-    /** Start local play without contacting the multiplayer API. This can later open into a room. */
-    public startSingleplayer() {
-        if (this.currentConnection) {
-            throw new Error('Cannot start singleplayer with a connection already present.');
-        }
-
-        this.debugLog('starting singleplayer connection');
+    protected override prepareSingleplayer() {
         this.resetStateSync();
         this.setFrameCount(0);
-        this.singleplayer = true;
         this.finishFrame();
-        this.dispatch(
-            new MultiplayerControllerConnectionEvent({
-                detail: {
-                    ...emptyApiAndRoomConnectionState,
-                    api: MultiplayerConnectionState.Connected,
-                },
-            }),
-        );
-        this.debugLog(
-            `singleplayer connection ready with client ${this.getClientId() || 'unknown'}`,
-        );
     }
 
     /**
@@ -431,15 +413,14 @@ export class P2pLockStepMultiplayerController<
 
         const actionArray = ensureArray<MultiplayerPacket>(actions);
         this.debugLog(`act called with ${actionArray.length} actions`);
-        this.frameActions = [
-            ...this.frameActions,
+        this.frameActions.push(
             ...actionArray.map((packet): MultiplayerFramePacket<MultiplayerPacket> => {
                 return {
                     sourceClientId: this.clientId,
                     packet,
                 };
             }),
-        ];
+        );
     }
 
     /**
@@ -558,92 +539,57 @@ export class P2pLockStepMultiplayerController<
         this.maybeFinishFrame();
     }
 
-    /** Cleanup everything. */
-    public override destroy() {
-        this.stopClocks();
-        super.destroy();
-    }
-
-    /** Join or create a room. */
-    public async joinOrCreateRoom(
-        room: Readonly<RoomInput>,
-        timeoutOptions: Readonly<MultiplayerConnectionTimeoutOptions> = {},
-    ) {
-        const previousRoomConnection = this.roomConnection;
-        const wasSingleplayer = this.singleplayer;
-
-        this.debugLog(`joining or creating room '${room.roomName}' (${room.roomId})`);
-
-        this.joiningRoom = true;
-        try {
-            const roomConnection = await this.joinRoom({
-                previousRoomConnection,
-                room,
-                timeoutOptions,
-            });
-
-            this.resetDesyncCheck();
-            this.resetStateSync();
-            if (previousRoomConnection) {
-                this.stopClocks();
-                this.clientsResponded = {};
-                this.frameActions = [];
-                this.frameTickReady = true;
-            } else if (wasSingleplayer) {
-                this.stopClocks();
-                this.frameTickReady = true;
-            }
-            this.singleplayer = false;
-            this.setFrameCount(0);
-            this.awaitingStateSync = !!this.params.enableStateSync && !roomConnection.isHost();
-            this.attachMultiplayerRoomConnection(roomConnection);
-            this.debugLog(
-                `attached p2p-lock-step connection; client=${this.getClientId() || 'unknown'} host=${this.isHost()} connected=${this.isConnected()}`,
-            );
-        } finally {
-            this.joiningRoom = false;
+    protected override acceptReceivedMessage() {
+        if (!this.roomConnection) {
+            this.debugLog('ignored message because no room connection is attached');
+            return false;
         }
+
+        return true;
     }
 
-    /** Join through the core room controller while preserving the wrapper connection on failure. */
-    protected async joinRoom({
+    protected override prepareForNewRoom({
         previousRoomConnection,
-        room,
-        timeoutOptions,
+        wasSingleplayer,
+        roomConnection,
     }: Readonly<{
         previousRoomConnection:
             | MultiplayerRoomConnection<P2pLockStepMessage<MultiplayerPacket>>
             | undefined;
-        room: Readonly<RoomInput>;
-        timeoutOptions: Readonly<MultiplayerConnectionTimeoutOptions>;
+        wasSingleplayer: boolean;
+        roomConnection: Readonly<MultiplayerRoomConnection<P2pLockStepMessage<MultiplayerPacket>>>;
     }>) {
-        try {
-            await this.roomController.joinOrCreateRoom(room, timeoutOptions);
-            this.debugLog(
-                `room controller joined room '${room.roomName}' (${room.roomId}); client=${this.roomController.getClientId() || 'unknown'} host=${this.roomController.isHost()}`,
-            );
-            if (!this.roomController.currentConnection) {
-                throw new Error(
-                    'Cannot start p2p-lock-step multiplayer: room connection is missing.',
-                );
-            }
+        this.resetDesyncCheck();
+        this.resetStateSync();
+        if (previousRoomConnection) {
+            this.stopClocks();
+            this.clientsResponded = {};
+            this.frameActions = [];
+            this.frameTickReady = true;
+        } else if (wasSingleplayer) {
+            this.stopClocks();
+            this.frameTickReady = true;
+        }
+        this.setFrameCount(0);
+        this.awaitingStateSync = !!this.params.enableStateSync && !roomConnection.isHost();
+    }
 
-            return this.roomController.currentConnection;
-        } catch (error: unknown) {
-            this.debugLog(`join room failed: ${String(error)}`);
-            this.roomConnection = previousRoomConnection;
-            throw error;
+    protected override startRoomActivity(
+        roomConnection: Readonly<MultiplayerRoomConnection<P2pLockStepMessage<MultiplayerPacket>>>,
+    ) {
+        if (roomConnection.isHost()) {
+            this.finishFrame();
+        } else {
+            this.sendReadinessToHost();
         }
     }
 
-    /** Leave the current room or single player connection. */
-    public override leaveRoom() {
-        if (this.currentConnection) {
-            this.stopClocks();
-            this.resetStateSync();
-        }
+    protected override stopRoomActivity() {
+        this.stopClocks();
+    }
 
-        super.leaveRoom();
+    protected override forgetRoom() {
+        this.resetStateSync();
     }
 
     protected override handleClientStatus(status: Readonly<MultiplayerConnectionUpdate>) {
@@ -669,22 +615,6 @@ export class P2pLockStepMultiplayerController<
         this.resetDesyncCheck();
         this.resetStateSync();
         this.awaitingStateSync = !!this.params.enableStateSync;
-    }
-
-    /** Attach an established room transport and publish initial frame readiness. */
-    protected attachMultiplayerRoomConnection(
-        roomConnection: Readonly<MultiplayerRoomConnection<P2pLockStepMessage<MultiplayerPacket>>>,
-    ) {
-        this.debugLog(
-            `attached room connection; client=${roomConnection.clientId} host=${roomConnection.isHost()} connected=${roomConnection.isConnected()} connectedClients=${roomConnection.getConnectedClientIds().length} allClients=${roomConnection.getAllClientIds().length}`,
-        );
-        this.roomConnection = roomConnection;
-        this.watchHost();
-        if (roomConnection.isHost()) {
-            this.finishFrame();
-        } else {
-            this.sendReadinessToHost();
-        }
     }
 
     /**
@@ -738,105 +668,79 @@ export class P2pLockStepMultiplayerController<
         }
     }
 
-    /**
-     * Per message type, whether only the host or only member clients handle it and how. Messages
-     * received by the wrong side are ignored.
-     */
-    protected readonly messageHandlers: {
-        [Type in P2pLockStepMessageType]: {
-            /** Whether only the host should handle this message. */
-            isForHost: boolean;
-            /** Handles the message. */
-            handle: (
-                params: Readonly<{
-                    message: P2pLockStepMessageByType<MultiplayerPacket>[Type];
-                    sourceClientId: ClientId;
-                }>,
-            ) => void;
+    protected readonly messageHandlers: P2pMessageHandlers<P2pLockStepMessage<MultiplayerPacket>> =
+        {
+            [P2pLockStepMessageType.Actions]: {
+                receiver: P2pMessageReceiver.Host,
+                handle: ({message, sourceClientId}) => {
+                    this.debugLog(
+                        `host received ${message.actions.length} actions from ${sourceClientId}`,
+                    );
+                    this.clientsResponded = {
+                        ...this.clientsResponded,
+                        [sourceClientId]: true,
+                    };
+                    this.frameActions.push(
+                        ...message.actions.map(
+                            (packet): MultiplayerFramePacket<MultiplayerPacket> => {
+                                return {
+                                    sourceClientId,
+                                    packet,
+                                };
+                            },
+                        ),
+                    );
+                    this.maybeFinishFrame();
+                },
+            },
+            [P2pLockStepMessageType.Frame]: {
+                receiver: P2pMessageReceiver.Member,
+                handle: ({message}) => {
+                    this.debugLog(
+                        `member received frame with ${message.packets.length} actions; sending ${this.frameActions.length} local actions back to host`,
+                    );
+                    const currentFrameActions = this.frameActions;
+                    this.frameActions = [];
+                    this.roomConnection?.sendMessage({
+                        actions: currentFrameActions.map(({packet}) => {
+                            return packet;
+                        }),
+                        sourceClientId: this.clientId,
+                        type: P2pLockStepMessageType.Actions,
+                    });
+                    if (this.frameMs && this.bufferedFrameCount) {
+                        this.bufferedFrameMessages.push(message);
+                        this.limitBufferedFrames();
+                        this.scheduleClocks();
+                    } else {
+                        this.applyFrameMessages([
+                            message,
+                        ]);
+                    }
+                },
+            },
+            [P2pLockStepMessageType.StateSyncRequest]: {
+                receiver: P2pMessageReceiver.Host,
+                handle: ({sourceClientId}) => {
+                    this.queueStateSync(sourceClientId);
+                },
+            },
         };
-    } = {
-        [P2pLockStepMessageType.Actions]: {
-            isForHost: true,
-            handle: ({message, sourceClientId}) => {
-                this.debugLog(
-                    `host received ${message.actions.length} actions from ${sourceClientId}`,
-                );
-                this.clientsResponded = {
-                    ...this.clientsResponded,
-                    [sourceClientId]: true,
-                };
-                this.frameActions = [
-                    ...this.frameActions,
-                    ...message.actions.map((packet): MultiplayerFramePacket<MultiplayerPacket> => {
-                        return {
-                            sourceClientId,
-                            packet,
-                        };
-                    }),
-                ];
-                this.maybeFinishFrame();
-            },
-        },
-        [P2pLockStepMessageType.Frame]: {
-            isForHost: false,
-            handle: ({message}) => {
-                this.debugLog(
-                    `member received frame with ${message.packets.length} actions; sending ${this.frameActions.length} local actions back to host`,
-                );
-                const currentFrameActions = this.frameActions;
-                this.frameActions = [];
-                this.roomConnection?.sendMessage({
-                    actions: currentFrameActions.map(({packet}) => {
-                        return packet;
-                    }),
-                    sourceClientId: this.clientId,
-                    type: P2pLockStepMessageType.Actions,
-                });
-                if (this.frameMs && this.bufferedFrameCount) {
-                    this.bufferedFrameMessages = [
-                        ...this.bufferedFrameMessages,
-                        message,
-                    ];
-                    this.scheduleClocks();
-                } else {
-                    this.applyFrameMessages([
-                        message,
-                    ]);
-                }
-            },
-        },
-        [P2pLockStepMessageType.StateSyncRequest]: {
-            isForHost: true,
-            handle: ({sourceClientId}) => {
-                this.queueStateSync(sourceClientId);
-            },
-        },
-    };
 
     /**
-     * Route a received message to its handler in
-     * {@link P2pLockStepMultiplayerController.messageHandlers}.
+     * Applies the oldest buffered frames right away once more are buffered than playback can catch
+     * up on. Browsers stop animation frames in hidden pages, which pause playback while the host's
+     * frames keep arriving.
      */
-    protected override handleReceivedMessage<Type extends P2pLockStepMessageType>(
-        sourceClientId: ClientId,
-        message: P2pLockStepMessageByType<MultiplayerPacket>[Type],
-    ) {
-        this.debugLog(
-            `received lock-step message from ${sourceClientId}: type=${message.type} host=${this.isHost()}`,
-        );
-        if (!this.roomConnection) {
-            this.debugLog('ignored message because no room connection is attached');
-            return;
-        }
+    protected limitBufferedFrames() {
+        const excessCount =
+            this.bufferedFrameMessages.length -
+            (this.bufferedFrameCount +
+                1 +
+                Math.ceil(maxCatchUpDuration.milliseconds / this.frameMs));
 
-        /** Indexing by `message.type` directly loses the link between the handler and `message`. */
-        const type: Type = message.type;
-
-        if (this.messageHandlers[type].isForHost === this.isHost()) {
-            this.messageHandlers[type].handle({
-                message,
-                sourceClientId,
-            });
+        if (excessCount > 0) {
+            this.applyFrameMessages(this.bufferedFrameMessages.splice(0, excessCount));
         }
     }
 
@@ -983,20 +887,12 @@ export class P2pLockStepMultiplayerController<
 
     /** Runs {@link P2pLockStepMultiplayerController.runClocks} on the next animation frame. */
     protected scheduleClocks() {
-        if (this.animationFrameId == undefined) {
-            this.animationFrameId = globalThis.requestAnimationFrame(() => {
-                this.animationFrameId = undefined;
-                this.runClocks();
-            });
-        }
+        this.clockScheduler.schedule();
     }
 
     /** Stops both frame clocks and discards buffered frames. */
     protected stopClocks() {
-        if (this.animationFrameId != undefined) {
-            globalThis.cancelAnimationFrame(this.animationFrameId);
-        }
-        this.animationFrameId = undefined;
+        this.clockScheduler.cancel();
         this.frameClock = undefined;
         this.playbackClock = undefined;
         this.bufferedFrameMessages = [];
@@ -1062,7 +958,7 @@ export class P2pLockStepMultiplayerController<
                 this.playbackClock = undefined;
                 return;
             }
-            this.bufferedFrameMessages = this.bufferedFrameMessages.slice(1);
+            this.bufferedFrameMessages.shift();
             this.applyFrameMessages([
                 message,
             ]);
@@ -1073,8 +969,7 @@ export class P2pLockStepMultiplayerController<
 
         const extraFrameCount = this.bufferedFrameMessages.length - this.bufferedFrameCount - 1;
         if (extraFrameCount > 0) {
-            this.applyFrameMessages(this.bufferedFrameMessages.slice(0, extraFrameCount));
-            this.bufferedFrameMessages = this.bufferedFrameMessages.slice(extraFrameCount);
+            this.applyFrameMessages(this.bufferedFrameMessages.splice(0, extraFrameCount));
         }
     }
 

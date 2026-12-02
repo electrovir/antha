@@ -187,6 +187,17 @@ export class WebrtcController<MessageData extends JsonCompatibleValue> extends L
         data: Readonly<MessageData>,
         delivery: MessageDelivery = MessageDelivery.Reliable,
     ) {
+        this.sendSerializedMessage(JSON.stringify(data), delivery);
+    }
+
+    /**
+     * Same as {@link WebrtcController.sendMessage} but takes data already serialized with
+     * `JSON.stringify`, so a message sent to many peers is only serialized once.
+     */
+    public sendSerializedMessage(
+        serializedData: string,
+        delivery: MessageDelivery = MessageDelivery.Reliable,
+    ) {
         assert.isTrue(
             this.isConnected,
             `There is no WebRTC connection to send a message to from ${this.clientId}.`,
@@ -202,7 +213,7 @@ export class WebrtcController<MessageData extends JsonCompatibleValue> extends L
                 ? this.unreliableDataChannel
                 : this.dataChannel;
 
-        dataChannel.send(JSON.stringify(data));
+        dataChannel.send(serializedData);
     }
 
     public override destroy() {

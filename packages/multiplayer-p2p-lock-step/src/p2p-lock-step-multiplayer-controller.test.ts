@@ -13,6 +13,7 @@ import {
 } from '@antha/multiplayer-core';
 import {assert, assertWrap, waitUntil} from '@augment-vir/assert';
 import {
+    createArray,
     type JsonCompatibleValue,
     type MaybePromise,
     type PartialWithUndefined,
@@ -1542,6 +1543,48 @@ describe(P2pLockStepMultiplayerController.name, () => {
 
         assert.strictEquals(counter.frames, 0);
         controller.destroy();
+    });
+
+    it('applies the oldest buffered frames when playback stalls and frames keep arriving', () => {
+        const controller = createController({
+            bufferedFrameCount: 1,
+        });
+        controller.hasManualClocksForTest = true;
+        controller.setFrameMsForTest(10);
+        const hostClientId = createMultiplayerId.client();
+        const appliedFrames: string[] = [];
+        const receivedFrames = createArray(100, (index) => `frame-${index}`);
+        controller.listen(MultiplayerControllerFrameEvent, ({detail}) => {
+            appliedFrames.push(...detail.packets.map(({packet}) => packet));
+        });
+        controller.setRoomConnectionForTest(
+            createFakeConnection({
+                host: false,
+            }),
+        );
+
+        receivedFrames.forEach((packet) => {
+            controller.roomController.dispatch(
+                new MultiplayerControllerMessageEvent(
+                    hostClientId,
+                    createFrameMessage([
+                        {
+                            sourceClientId: hostClientId,
+                            packet,
+                        },
+                    ]),
+                ),
+            );
+        });
+
+        const bufferedFrameCount = 1;
+        const frameMs = 10;
+        const maxCatchUpMilliseconds = 250;
+        const appliedFrameCount =
+            receivedFrames.length -
+            (bufferedFrameCount + 1 + Math.ceil(maxCatchUpMilliseconds / frameMs));
+
+        assert.deepEquals(appliedFrames, receivedFrames.slice(0, appliedFrameCount));
     });
 
     it('applies buffered member frames before producing frames as the new host', () => {

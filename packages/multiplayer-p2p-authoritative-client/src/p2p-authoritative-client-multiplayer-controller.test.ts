@@ -51,6 +51,10 @@ class TestController extends P2pAuthoritativeClientMultiplayerController<TestCli
         this.sendClientStates();
     }
 
+    public flushRelayForTest() {
+        this.flushRelay();
+    }
+
     public syncClientClockForTest(
         params: Readonly<{
             clientId: ClientId;
@@ -469,6 +473,7 @@ describe(P2pAuthoritativeClientMultiplayerController.name, () => {
                 },
             ]),
         );
+        joined.controller.flushRelayForTest();
         roomConnection.connectedClientIds = [
             firstMemberId,
         ];
@@ -540,6 +545,255 @@ describe(P2pAuthoritativeClientMultiplayerController.name, () => {
             secondMemberId,
             firstMemberId,
         ]);
+    });
+
+    it('relays states queued within a send interval in one later send per member', async () => {
+        const firstMemberId = createMultiplayerId.client();
+        const secondMemberId = createMultiplayerId.client();
+        const thirdMemberId = createMultiplayerId.client();
+        const roomConnection = createFakeRoomConnection({
+            isHost: true,
+            connectedClientIds: [
+                firstMemberId,
+                secondMemberId,
+                thirdMemberId,
+            ],
+        });
+        const joined = await createJoinedController({
+            roomConnection,
+            params: {
+                sendInterval: {
+                    milliseconds: 50,
+                },
+            },
+        });
+
+        [
+            firstMemberId,
+            secondMemberId,
+            thirdMemberId,
+        ].forEach((clientId) => {
+            joined.receive(
+                clientId,
+                createStatesMessage([
+                    {
+                        clientId,
+                        sentAt: 1,
+                        state: {
+                            x: 1,
+                        },
+                    },
+                ]),
+            );
+        });
+
+        function sentClientIds() {
+            return roomConnection.sentMessages.map(({message, toClientId}) => {
+                return {
+                    toClientId,
+                    clientIds:
+                        message.type === P2pAuthoritativeClientMessageType.ClientStates
+                            ? message.clientStates.map(({clientId}) => clientId)
+                            : [],
+                };
+            });
+        }
+
+        const firstRelay = [
+            {
+                toClientId: secondMemberId,
+                clientIds: [
+                    firstMemberId,
+                ],
+            },
+            {
+                toClientId: thirdMemberId,
+                clientIds: [
+                    firstMemberId,
+                ],
+            },
+        ];
+
+        assert.deepEquals(sentClientIds(), firstRelay);
+
+        await waitUntil.isTrue(() => roomConnection.sentMessages.length > firstRelay.length);
+        joined.controller.destroy();
+
+        assert.deepEquals(sentClientIds(), [
+            ...firstRelay,
+            {
+                toClientId: firstMemberId,
+                clientIds: [
+                    secondMemberId,
+                    thirdMemberId,
+                ],
+            },
+            {
+                toClientId: secondMemberId,
+                clientIds: [
+                    thirdMemberId,
+                ],
+            },
+            {
+                toClientId: thirdMemberId,
+                clientIds: [
+                    secondMemberId,
+                ],
+            },
+        ]);
+    });
+
+    it('sends echoes only on the newest state of each client', async () => {
+        const hostClientId = createMultiplayerId.client();
+        const otherMemberId = createMultiplayerId.client();
+        const memberRoomConnection = createFakeRoomConnection({
+            isHost: false,
+            connectedClientIds: [
+                hostClientId,
+            ],
+        });
+        const member = await createJoinedController({
+            roomConnection: memberRoomConnection,
+            params: {
+                createLocalState() {
+                    return {
+                        x: 0,
+                    };
+                },
+            },
+        });
+
+        member.receive(
+            hostClientId,
+            createStatesMessage([
+                {
+                    clientId: otherMemberId,
+                    sentAt: 5,
+                    state: {
+                        x: 5,
+                    },
+                },
+            ]),
+        );
+        createArray(3, () => member.controller.sendClientStatesForTest());
+
+        const lastMessage = assertWrap.isDefined(memberRoomConnection.sentMessages.at(-1)).message;
+
+        assert.deepEquals(
+            lastMessage.type === P2pAuthoritativeClientMessageType.ClientStates
+                ? lastMessage.clientStates.map(({echoes}) => echoes.length)
+                : [],
+            [
+                0,
+                0,
+                1,
+            ],
+        );
+    });
+
+    it('drops a queued relay whose member left before it was sent', async () => {
+        const firstMemberId = createMultiplayerId.client();
+        const secondMemberId = createMultiplayerId.client();
+        const roomConnection = createFakeRoomConnection({
+            isHost: true,
+            connectedClientIds: [
+                firstMemberId,
+                secondMemberId,
+            ],
+        });
+        const joined = await createJoinedController({
+            roomConnection,
+            params: {
+                sendInterval: {
+                    milliseconds: 50,
+                },
+            },
+        });
+
+        [
+            firstMemberId,
+            secondMemberId,
+        ].forEach((clientId) => {
+            joined.receive(
+                clientId,
+                createStatesMessage([
+                    {
+                        clientId,
+                        sentAt: 1,
+                        state: {
+                            x: 1,
+                        },
+                    },
+                ]),
+            );
+        });
+        joined.updateStatus({
+            lostMember: secondMemberId,
+        });
+        const sentCountAfterLeave = roomConnection.sentMessages.length;
+
+        await wait({
+            milliseconds: 150,
+        });
+        joined.controller.destroy();
+
+        assert.strictEquals(roomConnection.sentMessages.length, sentCountAfterLeave);
+    });
+
+    it('relays echoes only on the newest state of each member', async () => {
+        const memberId = createMultiplayerId.client();
+        const otherMemberId = createMultiplayerId.client();
+        const roomConnection = createFakeRoomConnection({
+            isHost: true,
+            connectedClientIds: [
+                memberId,
+                otherMemberId,
+            ],
+        });
+        const joined = await createJoinedController({
+            roomConnection,
+        });
+        const echoes = [
+            {
+                clientId: otherMemberId,
+                sentAt: 1,
+                receivedAt: 2,
+            },
+        ];
+
+        joined.receive(
+            memberId,
+            createStatesMessage([
+                {
+                    clientId: memberId,
+                    sentAt: 1,
+                    echoes,
+                    state: {
+                        x: 1,
+                    },
+                },
+                {
+                    clientId: memberId,
+                    sentAt: 2,
+                    echoes,
+                    state: {
+                        x: 2,
+                    },
+                },
+            ]),
+        );
+
+        const relayed = assertWrap.isDefined(roomConnection.sentMessages[0]).message;
+
+        assert.deepEquals(
+            relayed.type === P2pAuthoritativeClientMessageType.ClientStates
+                ? relayed.clientStates.map(({echoes: stateEchoes}) => stateEchoes.length)
+                : [],
+            [
+                0,
+                1,
+            ],
+        );
     });
 
     it('ignores member changes on a member', async () => {
@@ -686,6 +940,7 @@ describe(P2pAuthoritativeClientMultiplayerController.name, () => {
                 ]),
             );
         });
+        host.controller.flushRelayForTest();
         host.controller.sendClientStatesForTest();
 
         assert.deepEquals(
@@ -695,14 +950,10 @@ describe(P2pAuthoritativeClientMultiplayerController.name, () => {
                         ? message.clientStates.map(({state}) => state.x)
                         : [];
                 }),
-                hostSends: hostRoomConnection.sentMessages.map(({toClientId, message}) => {
-                    return {
-                        toClientId,
-                        sentAts:
-                            message.type === P2pAuthoritativeClientMessageType.ClientStates
-                                ? message.clientStates.map(({sentAt}) => sentAt)
-                                : [],
-                    };
+                hostSends: hostRoomConnection.sentMessages.map(({message}) => {
+                    return message.type === P2pAuthoritativeClientMessageType.ClientStates
+                        ? message.clientStates.map(({sentAt}) => sentAt)
+                        : [];
                 }),
             },
             {
@@ -726,19 +977,13 @@ describe(P2pAuthoritativeClientMultiplayerController.name, () => {
                     ],
                 ],
                 hostSends: [
-                    {
-                        toClientId: secondMemberId,
-                        sentAts: [
-                            1,
-                        ],
-                    },
-                    {
-                        toClientId: secondMemberId,
-                        sentAts: [
-                            1,
-                            2,
-                        ],
-                    },
+                    [
+                        1,
+                    ],
+                    [
+                        1,
+                        2,
+                    ],
                 ],
             },
         );

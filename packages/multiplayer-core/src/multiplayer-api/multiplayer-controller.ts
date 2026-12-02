@@ -16,6 +16,7 @@ import {
 import {type ClientId, type RoomId} from '../multiplayer-id.js';
 import {type MessageDelivery} from '../webrtc/webrtc-controller.js';
 import {
+    connectionOpenTimeout,
     type MultiplayerConnectionUpdate,
     type RoomInput,
     WebrtcMultiplayerConnectionUpdateEvent,
@@ -524,17 +525,22 @@ export class MultiplayerRoomController<
                 abortSignal,
             });
             const connectionResult = await rejectOnAbort(
-                waitUntil.isDefined(() => {
-                    const connected = currentConnection.isConnected();
-                    const destroyed = currentConnection.isDestroyed;
+                waitUntil.isDefined(
+                    () => {
+                        const connected = currentConnection.isConnected();
+                        const destroyed = currentConnection.isDestroyed;
 
-                    return connected || destroyed
-                        ? {
-                              connected,
-                              destroyed,
-                          }
-                        : undefined;
-                }),
+                        return connected || destroyed
+                            ? {
+                                  connected,
+                                  destroyed,
+                              }
+                            : undefined;
+                    },
+                    {
+                        timeout: connectionOpenTimeout,
+                    },
+                ),
                 abortSignal,
             );
 

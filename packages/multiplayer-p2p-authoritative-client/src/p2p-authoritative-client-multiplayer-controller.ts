@@ -1,15 +1,13 @@
 import {
+    AnimationFrameScheduler,
     type ClientId,
-    emptyApiAndRoomConnectionState,
     MessageDelivery,
-    MultiplayerConnectionState,
-    type MultiplayerConnectionTimeoutOptions,
     type MultiplayerConnectionUpdate,
-    MultiplayerControllerConnectionEvent,
+    type P2pMessageHandlers,
+    P2pMessageReceiver,
     P2pMultiplayerController,
     type P2pMultiplayerControllerParams,
     type P2pMultiplayerControllerRoomEvents,
-    type RoomInput,
 } from '@antha/multiplayer-core';
 import {assertWrap, check} from '@augment-vir/assert';
 import {
@@ -166,22 +164,6 @@ export type P2pAuthoritativeClientMessage<ClientState extends JsonCompatibleValu
       };
 
 /**
- * Each {@link P2pAuthoritativeClientMessage} variant, keyed by its message type.
- *
- * @category Internal
- */
-export type P2pAuthoritativeClientMessageByType<ClientState extends JsonCompatibleValue> = {
-    [Type in P2pAuthoritativeClientMessageType]: Readonly<
-        Extract<
-            P2pAuthoritativeClientMessage<ClientState>,
-            {
-                type: Type;
-            }
-        >
-    >;
-};
-
-/**
  * Constructor parameters for {@link P2pAuthoritativeClientMultiplayerController}.
  *
  * @category Internal
@@ -298,6 +280,34 @@ export type ClientClockSync = {
     sentAt: number;
 };
 
+/** Removes the oldest items, in place, until `shouldRemove` is false for the first one. */
+function removeLeadingWhile<Item>(items: Item[], shouldRemove: (item: Item) => boolean) {
+    const firstKeptIndex = items.findIndex((item) => !shouldRemove(item));
+
+    items.splice(0, firstKeptIndex === -1 ? items.length : firstKeptIndex);
+}
+
+/**
+ * Clears the echoes from every state that a newer state from the same client follows. A client
+ * measures its round trip from the newest state in each message, so older repeats don't need them.
+ */
+function keepNewestEchoes<ClientState extends JsonCompatibleValue>(
+    clientStates: ReadonlyArray<ClientStateUpdate<ClientState>>,
+) {
+    return clientStates.map((clientStateUpdate, index) => {
+        const isNewest = !clientStates.some((other, otherIndex) => {
+            return otherIndex > index && other.clientId === clientStateUpdate.clientId;
+        });
+
+        return isNewest
+            ? clientStateUpdate
+            : {
+                  ...clientStateUpdate,
+                  echoes: [],
+              };
+    });
+}
+
 function isFiniteNumber(value: unknown) {
     return check.isNumber(value) && check.isFinite(value);
 }
@@ -360,7 +370,8 @@ export class P2pAuthoritativeClientMultiplayerController<
     ClientState extends JsonCompatibleValue = any,
 > extends P2pMultiplayerController<
     P2pAuthoritativeClientMessage<ClientState>,
-    AllP2pAuthoritativeClientMultiplayerControllerEvents<ClientState>
+    AllP2pAuthoritativeClientMultiplayerControllerEvents<ClientState>,
+    P2pAuthoritativeClientMultiplayerController<ClientState>
 > {
     /** All events emitted by this controller. */
     public static readonly events = {
@@ -385,7 +396,19 @@ export class P2pAuthoritativeClientMultiplayerController<
     protected clientDeliveries: Record<ClientId, StateDelivery[]> = {};
     protected nextSequence = 0;
     protected sendIntervalId: ReturnType<typeof globalThis.setInterval> | undefined;
-    protected sendAnimationFrameId: number | undefined;
+    /**
+     * Browsers stop animation frames in hidden pages but keep running timers. Waiting for one stops
+     * a hidden host from sending, so its members drop it and recreate the room instead of playing
+     * on with a host that only sends occasionally.
+     */
+    protected readonly sendScheduler = new AnimationFrameScheduler(() => {
+        this.sendClientStates();
+    });
+    /** On the host, members whose newest states haven't been relayed yet. */
+    protected pendingRelayClientIds: ClientId[] = [];
+    /** On the host, when states were last relayed. */
+    protected lastRelayAt: number | undefined;
+    protected relayTimeoutId: ReturnType<typeof globalThis.setTimeout> | undefined;
     /**
      * On members, every client in the room from the host's latest client list, or `undefined`
      * before the first list arrives.
@@ -400,80 +423,54 @@ export class P2pAuthoritativeClientMultiplayerController<
         super(params);
     }
 
-    protected override shouldAcceptConnection(connectingClientId: ClientId) {
-        return this.params.acceptConnection?.(connectingClientId, this) ?? true;
-    }
-
-    /** Start local play without contacting the multiplayer API. This can later open into a room. */
-    public startSingleplayer() {
-        if (this.currentConnection) {
-            throw new Error('Cannot start singleplayer with a connection already present.');
+    /**
+     * Drops invalid messages. On members, also records the sender of each valid message as the
+     * host.
+     */
+    protected override acceptReceivedMessage({
+        message,
+        sourceClientId,
+    }: Readonly<{
+        message: Readonly<P2pAuthoritativeClientMessage<ClientState>>;
+        sourceClientId: ClientId;
+    }>) {
+        if (!isValidMessage(message)) {
+            this.debugLog(`dropped an invalid message from client ${sourceClientId}`);
+            return false;
+        }
+        if (!this.isHost()) {
+            this.hostClientId = sourceClientId;
         }
 
-        this.debugLog('starting singleplayer connection');
-        this.singleplayer = true;
-        this.dispatch(
-            new MultiplayerControllerConnectionEvent({
-                detail: {
-                    ...emptyApiAndRoomConnectionState,
-                    api: MultiplayerConnectionState.Connected,
-                },
-            }),
-        );
+        return true;
     }
 
-    /** Join or create a room. Every client from a previous room leaves. */
-    public async joinOrCreateRoom(
-        room: Readonly<RoomInput>,
-        timeoutOptions: Readonly<MultiplayerConnectionTimeoutOptions> = {},
-    ) {
-        this.debugLog(`joining or creating room '${room.roomName}' (${room.roomId})`);
-        await this.roomController.joinOrCreateRoom(room, timeoutOptions);
-
+    protected override prepareForNewRoom() {
         this.stopSending();
+        this.forgetRoom();
+    }
+
+    protected override startRoomActivity() {
+        this.sendIntervalId = globalThis.setInterval(() => {
+            this.sendScheduler.schedule();
+        }, this.getSendIntervalMilliseconds());
+    }
+
+    protected override stopRoomActivity() {
+        this.stopSending();
+    }
+
+    protected override forgetRoom() {
         this.roomClientIds = undefined;
         this.hostClientId = undefined;
         this.removeAllRemoteClients();
-        this.singleplayer = false;
-        this.roomConnection = assertWrap.isDefined(
-            this.roomController.currentConnection,
-            'Cannot start p2p-authoritative-client multiplayer: room connection is missing.',
-        );
-        this.watchHost();
-        this.sendIntervalId = globalThis.setInterval(
-            () => {
-                /**
-                 * Browsers stop animation frames in hidden pages but keep running timers. Waiting
-                 * for one stops a hidden host from sending, so its members drop it and recreate the
-                 * room instead of playing on with a host that only sends occasionally.
-                 */
-                this.sendAnimationFrameId ??= globalThis.requestAnimationFrame(() => {
-                    this.sendAnimationFrameId = undefined;
-                    this.sendClientStates();
-                });
-            },
-            convertDuration(this.params.sendInterval || defaultSendInterval, {
-                milliseconds: true,
-            }).milliseconds,
-        );
-        this.debugLog(
-            `attached p2p-authoritative-client connection; client=${this.clientId} host=${this.isHost()}`,
-        );
     }
 
-    /** Leave the current room or single player connection. */
-    public override leaveRoom() {
-        this.stopSending();
-        this.roomClientIds = undefined;
-        this.hostClientId = undefined;
-        this.removeAllRemoteClients();
-        super.leaveRoom();
-    }
-
-    /** Cleanup everything. */
-    public override destroy() {
-        this.stopSending();
-        super.destroy();
+    /** The `sendInterval` param, or the default when it is omitted. */
+    protected getSendIntervalMilliseconds() {
+        return convertDuration(this.params.sendInterval || defaultSendInterval, {
+            milliseconds: true,
+        }).milliseconds;
     }
 
     protected override handleClientStatus(status: Readonly<MultiplayerConnectionUpdate>) {
@@ -507,19 +504,11 @@ export class P2pAuthoritativeClientMultiplayerController<
         });
     }
 
-    /** Per message type, how a received message is handled. */
-    protected readonly messageHandlers: {
-        [Type in P2pAuthoritativeClientMessageType]: {
-            /** Handles the message. */
-            handle: (
-                params: Readonly<{
-                    message: P2pAuthoritativeClientMessageByType<ClientState>[Type];
-                    sourceClientId: ClientId;
-                }>,
-            ) => void;
-        };
-    } = {
+    protected readonly messageHandlers: P2pMessageHandlers<
+        P2pAuthoritativeClientMessage<ClientState>
+    > = {
         [P2pAuthoritativeClientMessageType.ClientStates]: {
+            receiver: P2pMessageReceiver.Anyone,
             handle: ({message, sourceClientId}) => {
                 const newestSentAts = message.clientStates.reduce<
                     Partial<Record<ClientId, number>>
@@ -552,39 +541,15 @@ export class P2pAuthoritativeClientMultiplayerController<
             },
         },
         [P2pAuthoritativeClientMessageType.ClientList]: {
+            receiver: P2pMessageReceiver.Member,
             handle: ({message}) => {
-                if (!this.isHost()) {
-                    this.roomClientIds = message.clientIds;
-                    this.removeRemoteClientsExcept(message.clientIds);
-                }
+                this.roomClientIds = [
+                    ...message.clientIds,
+                ];
+                this.removeRemoteClientsExcept(message.clientIds);
             },
         },
     };
-
-    /**
-     * Route a received message to its handler in
-     * {@link P2pAuthoritativeClientMultiplayerController.messageHandlers}.
-     */
-    protected override handleReceivedMessage<Type extends P2pAuthoritativeClientMessageType>(
-        sourceClientId: ClientId,
-        message: P2pAuthoritativeClientMessageByType<ClientState>[Type],
-    ) {
-        if (!isValidMessage(message)) {
-            this.debugLog(`dropped an invalid message from client ${sourceClientId}`);
-            return;
-        }
-        if (!this.isHost()) {
-            this.hostClientId = sourceClientId;
-        }
-
-        /** Indexing by `message.type` directly loses the link between the handler and `message`. */
-        const type: Type = message.type;
-
-        this.messageHandlers[type].handle({
-            message,
-            sourceClientId,
-        });
-    }
 
     /**
      * Stores and emits a client state, unless a newer one from that client already arrived or the
@@ -649,20 +614,67 @@ export class P2pAuthoritativeClientMultiplayerController<
     }
 
     /**
-     * On the host, forwards a member's recent states to every other member as soon as they arrive.
-     * Waiting for the host's own send would hold them back, and browsers slow that send to about
-     * once a second while the host's page is hidden.
+     * On the host, queues a member's recent states to relay to the room. Relays are batched into at
+     * most one send per member per send interval. The first state after a quiet interval is relayed
+     * immediately: waiting for the host's own send would hold states back, and browsers slow that
+     * send to about once a second while the host's page is hidden.
      */
     protected relayClientStates(memberClientId: ClientId) {
-        const clientStates = assertWrap.isDefined(this.recentClientStates[memberClientId]);
+        if (!this.pendingRelayClientIds.includes(memberClientId)) {
+            this.pendingRelayClientIds = [
+                ...this.pendingRelayClientIds,
+                memberClientId,
+            ];
+        }
+        if (this.relayTimeoutId != undefined) {
+            return;
+        }
 
-        this.roomConnection?.getConnectedClientIds().forEach((otherClientId) => {
-            if (otherClientId !== memberClientId) {
-                this.roomConnection?.sendToOnlyOneClient(
-                    otherClientId,
+        const waitMilliseconds =
+            this.lastRelayAt == undefined
+                ? 0
+                : this.lastRelayAt + this.getSendIntervalMilliseconds() - performance.now();
+
+        if (waitMilliseconds > 0) {
+            this.relayTimeoutId = globalThis.setTimeout(() => {
+                this.flushRelay();
+            }, waitMilliseconds);
+        } else {
+            this.flushRelay();
+        }
+    }
+
+    /** Sends every queued member's recent states to each connected member, minus its own states. */
+    protected flushRelay() {
+        globalThis.clearTimeout(this.relayTimeoutId);
+        this.relayTimeoutId = undefined;
+
+        const clientStates = keepNewestEchoes(
+            this.pendingRelayClientIds.flatMap((clientId) => {
+                return this.recentClientStates[clientId] || [];
+            }),
+        );
+
+        this.pendingRelayClientIds = [];
+
+        const roomConnection = this.roomConnection;
+
+        if (!roomConnection || !this.isHost() || !clientStates.length) {
+            return;
+        }
+
+        this.lastRelayAt = performance.now();
+        roomConnection.getConnectedClientIds().forEach((recipientClientId) => {
+            const recipientStates = clientStates.filter(({clientId}) => {
+                return clientId !== recipientClientId;
+            });
+
+            if (recipientStates.length) {
+                roomConnection.sendToOnlyOneClient(
+                    recipientClientId,
                     {
                         type: P2pAuthoritativeClientMessageType.ClientStates,
-                        clientStates,
+                        clientStates: recipientStates,
                     },
                     MessageDelivery.Unreliable,
                 );
@@ -751,25 +763,23 @@ export class P2pAuthoritativeClientMultiplayerController<
         receivedAt: number;
     }>) {
         const echo = clientStateUpdate.echoes.find(({clientId}) => clientId === this.clientId);
-        const deliveries = [
-            ...(this.clientDeliveries[clientStateUpdate.clientId] || []).filter((delivery) => {
-                return delivery.receivedAt > receivedAt - deliveryHistory.milliseconds;
-            }),
-            {
-                sequence: clientStateUpdate.sequence,
-                sentAt: clientStateUpdate.sentAt,
-                receivedAt,
-                isRepeat,
-                /** The echoing client held the state from `echo.receivedAt` until it sent this one. */
-                roundTrip: echo
-                    ? receivedAt - echo.sentAt - (clientStateUpdate.sentAt - echo.receivedAt)
-                    : undefined,
-            },
-        ];
-        this.clientDeliveries = {
-            ...this.clientDeliveries,
-            [clientStateUpdate.clientId]: deliveries,
-        };
+        const deliveries = this.clientDeliveries[clientStateUpdate.clientId] || [];
+
+        this.clientDeliveries[clientStateUpdate.clientId] = deliveries;
+        /** Pruned and appended in place: this runs for every received state. */
+        removeLeadingWhile(deliveries, (delivery) => {
+            return delivery.receivedAt <= receivedAt - deliveryHistory.milliseconds;
+        });
+        deliveries.push({
+            sequence: clientStateUpdate.sequence,
+            sentAt: clientStateUpdate.sentAt,
+            receivedAt,
+            isRepeat,
+            /** The echoing client held the state from `echo.receivedAt` until it sent this one. */
+            roundTrip: echo
+                ? receivedAt - echo.sentAt - (clientStateUpdate.sentAt - echo.receivedAt)
+                : undefined,
+        });
 
         const roundTrips = deliveries
             .filter((delivery) => {
@@ -801,15 +811,16 @@ export class P2pAuthoritativeClientMultiplayerController<
         receivedAt: number;
     }>) {
         const previous = this.clientClockSyncs[clientId];
-        const deliveries = [
-            ...(previous?.deliveries || []).filter((delivery) => {
-                return delivery.sentAt > sentAt - clockSyncWindow.milliseconds;
-            }),
-            {
-                sentAt,
-                delay: receivedAt - sentAt,
-            },
-        ];
+        const deliveries = previous?.deliveries || [];
+
+        /** Pruned and appended in place: this runs for every received state. */
+        removeLeadingWhile(deliveries, (delivery) => {
+            return delivery.sentAt <= sentAt - clockSyncWindow.milliseconds;
+        });
+        deliveries.push({
+            sentAt,
+            delay: receivedAt - sentAt,
+        });
         const fastestDelay = Math.min(...deliveries.map(({delay}) => delay));
         const maxChange = previous ? (sentAt - previous.sentAt) * maxClockRateChange : 0;
         const delay = previous
@@ -872,7 +883,9 @@ export class P2pAuthoritativeClientMultiplayerController<
         this.roomConnection.sendMessage(
             {
                 type: P2pAuthoritativeClientMessageType.ClientStates,
-                clientStates: assertWrap.isDefined(this.recentClientStates[this.clientId]),
+                clientStates: keepNewestEchoes(
+                    assertWrap.isDefined(this.recentClientStates[this.clientId]),
+                ),
             },
             MessageDelivery.Unreliable,
         );
@@ -941,10 +954,11 @@ export class P2pAuthoritativeClientMultiplayerController<
     protected stopSending() {
         globalThis.clearInterval(this.sendIntervalId);
         this.sendIntervalId = undefined;
-        if (this.sendAnimationFrameId != undefined) {
-            globalThis.cancelAnimationFrame(this.sendAnimationFrameId);
-            this.sendAnimationFrameId = undefined;
-        }
+        this.sendScheduler.cancel();
+        globalThis.clearTimeout(this.relayTimeoutId);
+        this.relayTimeoutId = undefined;
+        this.pendingRelayClientIds = [];
+        this.lastRelayAt = undefined;
         this.recentClientStates = {};
     }
 }

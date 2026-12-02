@@ -443,6 +443,135 @@ describe(createMultiplayerRoomHandler.name, () => {
         assert.deepEquals(handler.getRoomsForFetching('test-game'), {});
     });
 
+    it('rejects answers that do not come from the room host', () => {
+        const errors: Error[] = [];
+        const handler = createMultiplayerRoomHandler({
+            disablePeriodicCleanup: true,
+            logger: {
+                info() {},
+                error(error) {
+                    errors.push(error);
+                },
+            },
+        });
+        const roomId = createMultiplayerId.room();
+        const memberClientId = createMultiplayerId.client();
+        const hostTransport = createFakeTransport();
+        const memberTransport = createFakeTransport();
+        const attackerTransport = createFakeTransport();
+
+        enqueueAndProcess({
+            handler,
+            message: createOfferMessage({
+                clientSecret: 'host-secret',
+                roomId,
+            }),
+            transport: hostTransport,
+        });
+        enqueueAndProcess({
+            handler,
+            message: createOfferMessage({
+                clientId: memberClientId,
+                roomId,
+            }),
+            transport: memberTransport,
+        });
+        memberTransport.sentMessages.length = 0;
+
+        const forgedAnswer = createAnswerMessage({
+            clientId: memberClientId,
+            roomId,
+        });
+        enqueueAndProcess({
+            handler,
+            message: forgedAnswer,
+            transport: attackerTransport,
+        });
+
+        assert.deepEquals(
+            {
+                attackerMessages: attackerTransport.sentMessages,
+                errorCount: errors.length,
+                memberMessages: memberTransport.sentMessages,
+                stillWaiting: Object.keys(
+                    handler.state.rooms['test-game']?.[roomId]?.clientsAwaitingAnswer || {},
+                ),
+            },
+            {
+                attackerMessages: [
+                    {
+                        messageId: forgedAnswer.messageId,
+                        type: MultiplayerWebSocketMessageType.Error,
+                        errorMessage: 'Only the room host can send answers.',
+                    },
+                ],
+                errorCount: 1,
+                memberMessages: [],
+                stillWaiting: [memberClientId],
+            },
+        );
+
+        const realAnswer = createAnswerMessage({
+            clientId: memberClientId,
+            roomId,
+        });
+        enqueueAndProcess({
+            handler,
+            message: realAnswer,
+            transport: hostTransport,
+        });
+
+        assert.deepEquals(memberTransport.sentMessages, [realAnswer]);
+    });
+
+    it('keeps processing the queue after a message throws', () => {
+        const errors: Error[] = [];
+        const handler = createMultiplayerRoomHandler({
+            disablePeriodicCleanup: true,
+            logger: {
+                info() {},
+                error(error) {
+                    errors.push(error);
+                },
+            },
+        });
+        const throwingTransport: MultiplayerTransportClient = {
+            readyState: createFakeTransport().readyState,
+            send() {
+                throw new Error('send failed');
+            },
+        };
+        const healthyTransport = createFakeTransport();
+        const healthyOffer = createOfferMessage();
+
+        handler.enqueueMessage({
+            gameId: 'test-game',
+            message: createOfferMessage(),
+            transport: throwingTransport,
+        });
+        handler.enqueueMessage({
+            gameId: 'test-game',
+            message: healthyOffer,
+            transport: healthyTransport,
+        });
+        handler.processQueue();
+
+        assert.deepEquals(
+            {
+                errors: errors.map((error) => error.message),
+                healthyMessageTypes: healthyTransport.sentMessages.map((sent) => sent.type),
+                isProcessingQueue: handler.state.isProcessingQueue,
+                queueLength: handler.state.messageQueue.length,
+            },
+            {
+                errors: ['send failed'],
+                healthyMessageTypes: [MultiplayerWebSocketMessageType.OfferResult],
+                isProcessingQueue: false,
+                queueLength: 0,
+            },
+        );
+    });
+
     it('handles queue guards, missing rooms, periodic cleanup, and silent logger paths', async () => {
         await withCapturedInterval(({runIntervalCallback}) => {
             const handler = createMultiplayerRoomHandler();

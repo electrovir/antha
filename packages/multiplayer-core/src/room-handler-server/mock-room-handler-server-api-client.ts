@@ -8,7 +8,10 @@ import {
     multiplayerRootEndpoint,
     type MultiplayerClientRooms,
 } from '../multiplayer-api/multiplayer-api.js';
-import {createMultiplayerRoomHandler} from './multiplayer-room-handler.js';
+import {
+    createMultiplayerRoomHandler,
+    type MultiplayerTransportClient,
+} from './multiplayer-room-handler.js';
 
 /**
  * Creates a mock multiplayer API client that can be used without running a backend server. The
@@ -60,6 +63,27 @@ export function createMockRoomHandlerServerApiClient(
     const roomHandler = createMultiplayerRoomHandler({
         disablePeriodicCleanup: true,
     });
+    /** The room handler identifies a room's host by its transport object, so each socket keeps one. */
+    const transports = new WeakMap<object, MultiplayerTransportClient>();
+    function getTransport(webSocket: Readonly<MultiplayerTransportClient>) {
+        const existingTransport = transports.get(webSocket);
+
+        if (existingTransport) {
+            return existingTransport;
+        }
+
+        const transport: MultiplayerTransportClient = {
+            send(hostMessage) {
+                webSocket.send(hostMessage);
+            },
+            get readyState() {
+                return webSocket.readyState;
+            },
+        };
+        transports.set(webSocket, transport);
+
+        return transport;
+    }
 
     /** Seed any initially provided rooms into the fetching cache. */
     if (options?.rooms) {
@@ -106,14 +130,7 @@ export function createMockRoomHandlerServerApiClient(
                     roomHandler.enqueueMessage({
                         gameId: defaultGameId,
                         message,
-                        transport: {
-                            send(hostMessage) {
-                                webSocket.send(hostMessage);
-                            },
-                            get readyState() {
-                                return webSocket.readyState;
-                            },
-                        },
+                        transport: getTransport(webSocket),
                     });
                     roomHandler.processQueue();
                 },

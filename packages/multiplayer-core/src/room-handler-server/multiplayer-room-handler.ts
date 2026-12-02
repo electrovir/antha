@@ -1,4 +1,5 @@
 import {
+    ensureError,
     getOrSet,
     mapObjectValues,
     omitObjectKeys,
@@ -19,6 +20,9 @@ import {hostPingTimeout, MultiplayerWebSocketMessageType} from '../webrtc/web-rt
 /**
  * A transport-agnostic client handle that the room handler uses to send messages and check
  * connection state. Both real server WebSockets and mock WebSockets implement this.
+ *
+ * The same object must be passed for every message from one connection, because the room handler
+ * identifies a room's host by transport identity.
  *
  * @category Internal
  */
@@ -137,7 +141,11 @@ export function createMultiplayerRoomHandler(options?: Readonly<MultiplayerRoomH
     return {
         state,
 
-        /** Enqueue a message without immediately processing the queue. */
+        /**
+         * Enqueue a message without immediately processing the queue. Pass the same `transport`
+         * object for every message from one connection; the room's host is identified by transport
+         * identity.
+         */
         enqueueMessage(params: {
             gameId: string;
             transport: MultiplayerTransportClient;
@@ -326,6 +334,22 @@ function processQueueItem(
 
         state.logger.info(`Received answer from ${message.clientId}`);
 
+        /**
+         * Answer messages carry no secret, so the connection they arrive on is the only proof of
+         * who sent them. Without this check any socket that knows a room id and a waiting client id
+         * could hand that client its own WebRTC answer.
+         */
+        if (room && transport !== room.hostClient.transport) {
+            const errorMessage = 'Only the room host can send answers.';
+            state.logger.error(new Error(errorMessage));
+            transport.send({
+                messageId: message.messageId,
+                type: MultiplayerWebSocketMessageType.Error,
+                errorMessage,
+            });
+            return;
+        }
+
         const client = room?.clientsAwaitingAnswer[message.clientId];
 
         if (client && client.transport.readyState === CommonWebSocketState.Open) {
@@ -405,8 +429,15 @@ function processQueue(state: MultiplayerRoomHandlerState, disablePeriodicCleanup
 
     let nextItem: (typeof state.messageQueue)[number] | undefined;
 
-    while ((nextItem = state.messageQueue.shift())) {
-        processQueueItem(state, nextItem);
+    try {
+        while ((nextItem = state.messageQueue.shift())) {
+            try {
+                processQueueItem(state, nextItem);
+            } catch (error) {
+                state.logger.error(ensureError(error));
+            }
+        }
+    } finally {
+        state.isProcessingQueue = false;
     }
-    state.isProcessingQueue = false;
 }

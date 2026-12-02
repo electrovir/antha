@@ -35,7 +35,7 @@ type WebrtcMultiplayerControllerInternals<MessageData extends JsonCompatibleValu
             clientId: ClientId;
             destroy(): void;
             isConnected: boolean;
-            sendMessage(data: Readonly<MessageData>): void;
+            sendSerializedMessage(serializedData: string): void;
         }>
     >;
     createNewConnection(clientId: ClientId): Readonly<{
@@ -323,6 +323,9 @@ describe(WebrtcMultiplayerController.name, () => {
             await peerConnection.createOffer([]);
             const peerDataChannel = FakePeerConnection.instances[0]?.createdDataChannels[0];
             assert.isDefined(peerDataChannel);
+            controller.sendMessage({
+                value: 'before open',
+            });
             peerDataChannel.open();
 
             controller.sendMessage({
@@ -548,6 +551,127 @@ describe(WebrtcMultiplayerController.name, () => {
         });
     });
 
+    it('awaits an async connection check before accepting an offer', async () => {
+        await withMockPeerConnection(async () => {
+            const localClientId = createMultiplayerId.client();
+            const connectingClientId = createMultiplayerId.client();
+            const webSocket = new FakeClientWebSocket(localClientId);
+            const capturedApiClient = createCapturingApiClient(webSocket);
+            const offerMessageId = createMultiplayerId.socketMessage();
+            const controller = new WebrtcMultiplayerController<TestMessage>(
+                'mock',
+                capturedApiClient.apiClient,
+                [],
+                createNewRoom(),
+                localClientId,
+                () => Promise.resolve(false),
+            );
+            const internals = extractInternals(controller);
+
+            makeWritable(controller).hostClientId = localClientId;
+            await internals.setupWebSocket();
+            await capturedApiClient.listeners.message({
+                message: {
+                    type: MultiplayerWebSocketMessageType.Offer,
+                    messageId: offerMessageId,
+                    roomId: controller.multiplayerRoom.roomId,
+                    roomName: controller.multiplayerRoom.roomName,
+                    clientId: connectingClientId,
+                    data: {
+                        type: MultiplayerWebSocketMessageType.Offer,
+                        sdp: 'offer',
+                    },
+                },
+                webSocket,
+            });
+
+            assert.deepEquals(
+                {
+                    connectionIds: Object.keys(internals.connections),
+                    sentMessages: webSocket.sentMessages,
+                },
+                {
+                    connectionIds: [],
+                    sentMessages: [
+                        {
+                            type: MultiplayerWebSocketMessageType.Answer,
+                            messageId: offerMessageId,
+                            roomId: controller.multiplayerRoom.roomId,
+                            roomName: controller.multiplayerRoom.roomName,
+                            clientId: connectingClientId,
+                            data: {
+                                rejected: true,
+                            },
+                        },
+                    ],
+                },
+            );
+        });
+    });
+
+    it('destroys and removes an accepted connection that fails to open', async () => {
+        await withMockPeerConnection(async () => {
+            const localClientId = createMultiplayerId.client();
+            const connectingClientId = createMultiplayerId.client();
+            const webSocket = new FakeClientWebSocket(localClientId);
+            const capturedApiClient = createCapturingApiClient(webSocket);
+            const controller = new WebrtcMultiplayerController<TestMessage>(
+                'mock',
+                capturedApiClient.apiClient,
+                [],
+                createNewRoom(),
+                localClientId,
+            );
+            const internals = extractInternals(controller);
+            const originalCreateNewConnection = internals.createNewConnection.bind(controller);
+            const destroyedClientIds: ClientId[] = [];
+
+            makeWritable(internals).createNewConnection = (clientId) => {
+                const connection = originalCreateNewConnection(clientId);
+                const originalDestroy = connection.destroy.bind(connection);
+
+                makeWritable(connection).createAnswer = () => {
+                    return Promise.reject(new Error('answer failed'));
+                };
+                makeWritable(connection).destroy = () => {
+                    destroyedClientIds.push(clientId);
+                    originalDestroy();
+                };
+
+                return connection;
+            };
+            makeWritable(controller).hostClientId = localClientId;
+            await internals.setupWebSocket();
+            await capturedApiClient.listeners.message({
+                message: {
+                    type: MultiplayerWebSocketMessageType.Offer,
+                    messageId: createMultiplayerId.socketMessage(),
+                    roomId: controller.multiplayerRoom.roomId,
+                    roomName: controller.multiplayerRoom.roomName,
+                    clientId: connectingClientId,
+                    data: {
+                        type: MultiplayerWebSocketMessageType.Offer,
+                        sdp: 'offer',
+                    },
+                },
+                webSocket,
+            });
+
+            assert.deepEquals(
+                {
+                    connectionIds: Object.keys(internals.connections),
+                    destroyedClientIds,
+                },
+                {
+                    connectionIds: [],
+                    destroyedClientIds: [
+                        connectingClientId,
+                    ],
+                },
+            );
+        });
+    });
+
     it('handles accepted WebSocket offers', async () => {
         await withMockPeerConnection(async () => {
             const localClientId = createMultiplayerId.client();
@@ -622,7 +746,7 @@ describe(WebrtcMultiplayerController.name, () => {
                 clientId: throwingClientId,
                 isConnected: true,
                 destroy() {},
-                sendMessage() {
+                sendSerializedMessage() {
                     throw new Error('send failed');
                 },
             };
@@ -1122,7 +1246,7 @@ describe(WebrtcMultiplayerController.name, () => {
                         destroyedConnections.push(1);
                         globalThis.setTimeout(() => globalThis.dispatchEvent(new Event('online')));
                     },
-                    sendMessage() {},
+                    sendSerializedMessage() {},
                 };
             } else {
                 makeWritable(controller).hostClientId = localClientId;
