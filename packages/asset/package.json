@@ -55,7 +55,7 @@
     },
     "peerDependencies": {
         "@antha/engine": "^0.34.0",
-        "element-vir": "^27"
+        "element-vir": "^27.0.2"
     },
     "engines": {
         "node": ">=22"

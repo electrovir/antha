@@ -20,7 +20,6 @@
         "@antha/engine": "^0.34.0",
         "@antha/entity-2d": "^0.34.0",
         "@antha/entity-3d": "^0.34.0",
-        "@antha/entity-core": "^0.34.0",
         "@antha/fps": "^0.34.0",
         "@antha/gamepad-type": "^0.34.0",
         "@antha/graphics-2d": "^0.34.0",

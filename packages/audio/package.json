@@ -50,8 +50,8 @@
     },
     "peerDependencies": {
         "@antha/engine": "^0.34.0",
-        "element-vir": "^27",
-        "typed-event-target": "^4.3.3"
+        "element-vir": "^27.0.2",
+        "typed-event-target": "^4.3.4"
     },
     "engines": {
         "node": ">=22"

@@ -58,8 +58,8 @@
         "@antha/audio": "^0.34.0",
         "@antha/engine": "^0.34.0",
         "@antha/util": "^0.34.0",
-        "object-shape-tester": "^6",
-        "typed-event-target": "^4.3"
+        "object-shape-tester": "^6.15.3",
+        "typed-event-target": "^4.3.4"
     },
     "engines": {
         "node": ">=22"

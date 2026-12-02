@@ -36,13 +36,14 @@
         "test:docs": "virmator docs check"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.1",
         "@augment-vir/common": "^32.7.1",
         "date-vir": "^9.4.1",
         "typed-event-target": "^4.3.4"
     },
     "devDependencies": {
+        "@antha/engine": "^0.34.0",
         "@antha/multiplayer-core": "^0.34.0",
+        "@augment-vir/assert": "^32.7.1",
         "@augment-vir/test": "^32.7.1",
         "@web/dev-server-esbuild": "^2.0.1",
         "@web/test-runner": "^1.0.1",
@@ -52,6 +53,7 @@
         "typedoc": "^0.28.20"
     },
     "peerDependencies": {
+        "@antha/engine": "^0.34.0",
         "@antha/multiplayer-core": "^0.34.0"
     },
     "engines": {

@@ -37,8 +37,7 @@
     },
     "dependencies": {
         "@augment-vir/assert": "^32.7.1",
-        "@augment-vir/common": "^32.7.1",
-        "date-vir": "^9.4.1"
+        "@augment-vir/common": "^32.7.1"
     },
     "devDependencies": {
         "@antha/asset": "^0.34.0",
@@ -61,9 +60,9 @@
         "@antha/engine": "^0.34.0",
         "@antha/entity-core": "^0.34.0",
         "@antha/graphics-2d": "^0.34.0",
-        "element-vir": "^27",
-        "object-shape-tester": "^6",
-        "pixi.js": "^8"
+        "element-vir": "^27.0.2",
+        "object-shape-tester": "^6.15.3",
+        "pixi.js": "^8.23.0"
     },
     "engines": {
         "node": ">=22"

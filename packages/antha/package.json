@@ -35,7 +35,6 @@
         "test:docs": "virmator docs check"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.1",
         "@augment-vir/common": "^32.7.1"
     },
     "devDependencies": {
@@ -48,6 +47,7 @@
         "@antha/graphics-2d": "^0.34.0",
         "@antha/input": "^0.34.0",
         "@antha/web-test-runner-plugin-pixi": "^0.34.0",
+        "@augment-vir/assert": "^32.7.1",
         "@augment-vir/test": "^32.7.1",
         "@web/dev-server-esbuild": "^2.0.1",
         "@web/test-runner": "^1.0.1",
