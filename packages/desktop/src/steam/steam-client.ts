@@ -1,4 +1,4 @@
-// cspell:words hkcu lsappinfo osascript valvesoftware
+// cspell:words hkcu ifrunning lsappinfo osascript rungameid valvesoftware
 import {check, waitUntil} from '@augment-vir/assert';
 import {
     type MaybePromise,
@@ -52,6 +52,36 @@ const linuxSteamDirRelativePaths = [
 
 function isFlatpakSteamDir({homeDirPath, steamDirPath}: Readonly<SteamDirParams>) {
     return steamDirPath === join(homeDirPath, ...flatpakSteamDirRelativePath);
+}
+
+/**
+ * The command and args that start Linux Steam with the given Steam args: `flatpak run` for Flatpak
+ * Steam, the install's `steam.sh` for any other.
+ *
+ * @category Internal
+ */
+export function createLinuxSteamCommand({
+    args,
+    isFlatpak,
+    steamDirPath,
+}: Readonly<{
+    args: ReadonlyArray<string>;
+    isFlatpak: boolean;
+    steamDirPath: string;
+}>) {
+    return isFlatpak
+        ? {
+              command: 'flatpak',
+              args: [
+                  'run',
+                  flatpakSteamAppId,
+                  ...args,
+              ],
+          }
+        : {
+              command: join(steamDirPath, 'steam.sh'),
+              args,
+          };
 }
 
 function hasSteamUsers(steamDirPath: string) {
@@ -170,6 +200,52 @@ async function findRunningFlatpakSteamProcessId() {
     return processId ? Number(processId) : undefined;
 }
 
+function createRunGameUrl(gameId: bigint) {
+    return `steam://rungameid/${gameId}`;
+}
+
+async function isGamingModeRunning() {
+    return await wrapInTry(
+        async () => {
+            await execFileAsync('systemctl', [
+                '--user',
+                'is-active',
+                '--quiet',
+                gamingModeSteamService,
+            ]);
+            return true;
+        },
+        {
+            fallbackValue: false,
+        },
+    );
+}
+
+async function launchLinuxSteamGame({
+    gameId,
+    homeDirPath,
+    steamDirPath,
+}: Readonly<LaunchSteamGameParams>) {
+    const isFlatpak = isFlatpakSteamDir({
+        homeDirPath,
+        steamDirPath,
+    });
+
+    const {command, args} = createLinuxSteamCommand({
+        /** `-ifrunning` hands the URL to the Steam that is already running. */
+        args: [
+            '-ifrunning',
+            createRunGameUrl(gameId),
+        ],
+        isFlatpak,
+        steamDirPath,
+    });
+
+    await execFileAsync(command, args, {
+        env: createSteamEnvironment(),
+    });
+}
+
 /**
  * In SteamOS Gaming Mode this stops Steam's systemd service, which takes the Gaming Mode UI down
  * with it until Steam starts again.
@@ -183,22 +259,7 @@ async function closeLinuxSteam({
         homeDirPath,
         steamDirPath,
     });
-    const isGamingMode =
-        !isFlatpak &&
-        (await wrapInTry(
-            async () => {
-                await execFileAsync('systemctl', [
-                    '--user',
-                    'is-active',
-                    '--quiet',
-                    gamingModeSteamService,
-                ]);
-                return true;
-            },
-            {
-                fallbackValue: false,
-            },
-        ));
+    const isGamingMode = !isFlatpak && (await isGamingModeRunning());
     /**
      * Steam needs its original display and session variables to start again, which a terminal or
      * SSH session running this may not have.
@@ -224,20 +285,17 @@ async function closeLinuxSteam({
                 gamingModeSteamService,
             ]);
         } else {
-            spawn(
-                isFlatpak ? 'flatpak' : join(steamDirPath, 'steam.sh'),
-                isFlatpak
-                    ? [
-                          'run',
-                          flatpakSteamAppId,
-                      ]
-                    : [],
-                {
-                    detached: true,
-                    env: steamEnvironment,
-                    stdio: 'ignore',
-                },
-            ).unref();
+            const {command, args} = createLinuxSteamCommand({
+                args: [],
+                isFlatpak,
+                steamDirPath,
+            });
+
+            spawn(command, args, {
+                detached: true,
+                env: steamEnvironment,
+                stdio: 'ignore',
+            }).unref();
         }
     }
 
@@ -247,29 +305,19 @@ async function closeLinuxSteam({
             'stop',
             gamingModeSteamService,
         ]);
-    } else if (isFlatpak) {
-        /** A second Steam passes `-shutdown` on to the running one. */
-        await execFileAsync(
-            'flatpak',
-            [
-                'run',
-                flatpakSteamAppId,
-                '-shutdown',
-            ],
-            {
-                env: steamEnvironment,
-            },
-        );
     } else {
-        await execFileAsync(
-            join(steamDirPath, 'steam.sh'),
-            [
+        /** A second Flatpak Steam passes `-shutdown` on to the running one. */
+        const {command, args} = createLinuxSteamCommand({
+            args: [
                 '-shutdown',
             ],
-            {
-                env: steamEnvironment,
-            },
-        );
+            isFlatpak,
+            steamDirPath,
+        });
+
+        await execFileAsync(command, args, {
+            env: steamEnvironment,
+        });
     }
     return await waitForSteamExit({
         restartSteam,
@@ -319,6 +367,20 @@ async function closeMacSteam({steamProcessId}: Readonly<CloseSteamParams>) {
         },
         steamProcessId,
     });
+}
+
+async function launchMacSteamGame({gameId}: Readonly<LaunchSteamGameParams>) {
+    await execFileAsync(
+        'open',
+        [
+            '-b',
+            macSteamBundleId,
+            createRunGameUrl(gameId),
+        ],
+        {
+            env: createSteamEnvironment(),
+        },
+    );
 }
 
 async function readWindowsSteamRegistryValue({
@@ -394,6 +456,21 @@ async function closeWindowsSteam({steamDirPath, steamProcessId}: Readonly<CloseS
         steamProcessId,
     });
 }
+
+/** A second `steam.exe` passes the URL on to the running one. */
+function launchWindowsSteamGame({gameId, steamDirPath}: Readonly<LaunchSteamGameParams>) {
+    spawn(
+        join(steamDirPath, 'steam.exe'),
+        [
+            createRunGameUrl(gameId),
+        ],
+        {
+            detached: true,
+            env: createSteamEnvironment(),
+            stdio: 'ignore',
+        },
+    ).unref();
+}
 /* node:coverage enable */
 
 /**
@@ -417,7 +494,18 @@ export type CloseSteamParams = SteamDirParams & {
 };
 
 /**
- * Finds and restarts the Steam client on one platform, and finds where it is installed.
+ * Params for {@link SteamClient.launchGame}.
+ *
+ * @category Internal
+ */
+export type LaunchSteamGameParams = SteamDirParams & {
+    /** The 64-bit id Steam launches a game by, which is not the shortcut's app id. */
+    gameId: bigint;
+};
+
+/**
+ * Finds, restarts, and launches games through the Steam client on one platform, and finds where it
+ * is installed.
  *
  * @category Internal
  */
@@ -432,6 +520,11 @@ export type SteamClient = {
      * @returns A function that starts Steam again the way it was running.
      */
     close: (params: Readonly<CloseSteamParams>) => Promise<() => MaybePromise<void>>;
+    /**
+     * Asks the running Steam client to launch a game once, through `steam://rungameid`. A launch
+     * Steam gets before its UI has loaded hangs on "launching" and blocks every later one.
+     */
+    launchGame: (params: Readonly<LaunchSteamGameParams>) => MaybePromise<void>;
 };
 
 /**
@@ -444,15 +537,18 @@ export const steamClients: Record<OperatingSystem, SteamClient> = {
         findDirPath: findLinuxSteamDirPath,
         findRunningProcessId: findRunningLinuxSteamProcessId,
         close: closeLinuxSteam,
+        launchGame: launchLinuxSteamGame,
     },
     [OperatingSystem.Mac]: {
         findDirPath: findMacSteamDirPath,
         findRunningProcessId: findRunningMacSteamProcessId,
         close: closeMacSteam,
+        launchGame: launchMacSteamGame,
     },
     [OperatingSystem.Windows]: {
         findDirPath: findWindowsSteamDirPath,
         findRunningProcessId: findRunningWindowsSteamProcessId,
         close: closeWindowsSteam,
+        launchGame: launchWindowsSteamGame,
     },
 };

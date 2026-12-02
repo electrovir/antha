@@ -13,6 +13,7 @@ export * from './electron/app-log.js';
 export * from './electron/electron-node-mode-env-key.js';
 export * from './electron/electron-preload-file-name.js';
 export * from './electron/find-bundled-file.js';
+export * from './electron/find-steam-client-process.js';
 export * from './electron/linux-rumble.js';
 export * from './electron/start-desktop-app-options.js';
 export * from './electron/steam-gamepad-shim.js';

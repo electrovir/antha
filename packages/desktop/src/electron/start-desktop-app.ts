@@ -1,10 +1,23 @@
 /* node:coverage disable: this only runs inside the Electron main process. */
+// cspell:word backgrounding
 import {type AnthaDesktopApi, anthaDesktopIpcChannels} from '@antha/util';
 import {check} from '@augment-vir/assert';
 import {getObjectTypedEntries, mapObjectValues} from '@augment-vir/common';
 import {currentOperatingSystem, OperatingSystem} from '@augment-vir/node';
-import {app, BrowserWindow, dialog, ipcMain, net, protocol, shell} from 'electron';
+import {convertDuration} from 'date-vir';
+import {
+    app,
+    BrowserWindow,
+    dialog,
+    ipcMain,
+    Menu,
+    net,
+    powerSaveBlocker,
+    protocol,
+    shell,
+} from 'electron';
 import {spawn} from 'node:child_process';
+import {readFile} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -31,6 +44,11 @@ import {
 import {electronNodeModeEnvKey} from './electron-node-mode-env-key.js';
 import {electronPreloadFileName} from './electron-preload-file-name.js';
 import {findBundledFilePath} from './find-bundled-file.js';
+import {
+    findSteamClientProcess,
+    isSameProcessRunning,
+    type ProcessStat,
+} from './find-steam-client-process.js';
 import {type StartDesktopAppOptions} from './start-desktop-app-options.js';
 import {watchSteamGamepads} from './watch-steam-gamepads.js';
 
@@ -161,6 +179,63 @@ function logAppFailures(appLog: AppLog) {
     });
 }
 
+async function readProcessStatFile(pid: number) {
+    try {
+        return await readFile(join('/proc', `${pid}`, 'stat'), 'utf8');
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Quits once the Steam client that launched the game exits.
+ *
+ * Restarting Steam in Gaming Mode (`systemctl --user stop steam-launcher.service`) kills Steam's
+ * launch wrapper but not the game, which runs in its own systemd scope. The new Steam never tracks
+ * the old game, so its Exit game cannot close it.
+ */
+async function quitWhenSteamExits(appLog: AppLog) {
+    const steamProcess = await findSteamClientProcess({
+        pid: process.ppid,
+        readStat: readProcessStatFile,
+    });
+
+    if (!steamProcess) {
+        return;
+    }
+
+    async function quitIfSteamExited(steamClient: Readonly<ProcessStat>) {
+        if (
+            !isSameProcessRunning({
+                process: steamClient,
+                currentStat: await readProcessStatFile(steamClient.pid),
+            })
+        ) {
+            clearInterval(intervalId);
+            appLog.write({
+                level: AppLogLevel.Info,
+                source: AppLogSource.Desktop,
+                message: `Steam (pid ${steamClient.pid}) exited.`,
+            });
+            app.quit();
+        }
+    }
+
+    const intervalId = setInterval(
+        async () => {
+            await quitIfSteamExited(steamProcess);
+        },
+        convertDuration(
+            {
+                seconds: 1,
+            },
+            {
+                milliseconds: true,
+            },
+        ).milliseconds,
+    );
+}
+
 /**
  * Opens the game in a fullscreen window. Must be called from the Electron main process before the
  * app is ready. Startup failures are shown in an error dialog, then the app exits.
@@ -197,12 +272,30 @@ export function startDesktopApp(
     /** Chromium reads these switches only before the app is ready. */
     app.commandLine.appendSwitch('enable-logging', 'file');
     app.commandLine.appendSwitch('log-file', join(logDirPath, 'chromium.log'));
+    app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+    /** Asks dual-GPU Windows and macOS laptops for the dedicated GPU. */
+    app.commandLine.appendSwitch('force_high_performance_gpu');
+    /** Keeps a hidden window's process priority up so lock-step peers don't fall behind. */
+    app.commandLine.appendSwitch('disable-renderer-backgrounding');
+    /** Leaves the keyboard's media keys to the OS instead of the page's `<audio>` and `<video>`. */
+    app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling');
     appLog.write({
         level: AppLogLevel.Info,
         source: AppLogSource.Desktop,
         message: `Starting version ${app.getVersion()} with args: ${process.argv.join(' ')}`,
     });
     logAppFailures(appLog);
+
+    if (currentOperatingSystem === OperatingSystem.Linux) {
+        quitWhenSteamExits(appLog).catch((error: unknown) => {
+            appLog.write({
+                level: AppLogLevel.Warning,
+                source: AppLogSource.Desktop,
+                message: 'Failed to watch Steam',
+                error,
+            });
+        });
+    }
 
     /**
      * Web builds reference files by absolute path (`/assets/...`) and single-page-app routes need
@@ -294,6 +387,11 @@ async function openGameWindow({
     windowIconPath,
 }: Readonly<StartDesktopAppOptions & {appLog: AppLog}>) {
     await app.whenReady();
+    /**
+     * Controller input alone may not count as activity to the OS, so the screen could sleep
+     * mid-game.
+     */
+    powerSaveBlocker.start('prevent-display-sleep');
 
     if (dockIconPath) {
         app.dock?.setIcon(dockIconPath);
@@ -321,10 +419,28 @@ async function openGameWindow({
         return await net.fetch(pathToFileURL(filePath).href);
     });
 
+    /**
+     * Electron's default menu keeps its shortcuts even while hidden: reload, DevTools, zoom, and
+     * leaving fullscreen. macOS keeps its app and edit menus so Cmd+Q and copy/paste still work.
+     */
+    Menu.setApplicationMenu(
+        currentOperatingSystem === OperatingSystem.Mac
+            ? Menu.buildFromTemplate([
+                  {
+                      role: 'appMenu',
+                  },
+                  {
+                      role: 'editMenu',
+                  },
+              ])
+            : null,
+    );
+
     /** Only Linux has Steam Input virtual gamepads. */
     const isLinux = currentOperatingSystem === OperatingSystem.Linux;
     const window = new BrowserWindow({
         autoHideMenuBar: true,
+        backgroundColor: '#000000',
         fullscreen: true,
         ...(windowIconPath
             ? {
@@ -335,7 +451,29 @@ async function openGameWindow({
             preload: join(app.getAppPath(), electronPreloadFileName),
             /** Electron only runs ES module preload scripts outside its sandbox. */
             sandbox: false,
+            autoplayPolicy: 'no-user-gesture-required',
+            /**
+             * A hidden or covered window would otherwise slow its timers and fall behind lock-step
+             * peers.
+             */
+            backgroundThrottling: false,
+            spellcheck: false,
         },
+    });
+
+    /** Not reloaded: whatever crashed the page would most likely crash it again. */
+    window.webContents.on('render-process-gone', (event, details) => {
+        if (details.reason === 'clean-exit') {
+            return;
+        }
+        dialog.showErrorBox(
+            'The game crashed.',
+            [
+                `Reason: ${details.reason}`,
+                `Log: ${appLog.logFilePath}`,
+            ].join('\n\n'),
+        );
+        app.exit(1);
     });
 
     getObjectTypedEntries(desktopApiHandlers).forEach(

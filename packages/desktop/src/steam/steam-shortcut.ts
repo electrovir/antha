@@ -1,14 +1,20 @@
-// cspell:word appname valvesoftware
-import {assertWrap, check} from '@augment-vir/assert';
+// cspell:words appname gameprocess loginusers rungameid valvesoftware webhelper
+import {assertWrap, check, waitUntil} from '@augment-vir/assert';
 import {
+    extractErrorMessage,
     extractExtension,
     getObjectTypedEntries,
     getObjectTypedValues,
+    log,
+    mapEnumToObject,
+    type MaybePromise,
     typedObjectFromEntries,
+    wrapInTry,
 } from '@augment-vir/common';
+import {type AnyDuration} from 'date-vir';
 import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
+import {mkdir, readdir, readFile, stat, writeFile} from 'node:fs/promises';
 import {basename, dirname, join} from 'node:path';
 import {crc32} from 'node:zlib';
 import {defineShape, parseJsonWithShape, recordShape} from 'object-shape-tester';
@@ -39,6 +45,142 @@ export function generateShortcutAppId({
     exe: string;
 }>) {
     return (crc32(exe + appName) | 0x80_00_00_00) >>> 0;
+}
+
+/**
+ * The id `steam://rungameid` takes to launch a non-Steam game, built from its shortcut's app id.
+ *
+ * @category Internal
+ * @example
+ *
+ * ```ts
+ * toShortcutGameId(3_255_622_915); // 13982793948066742272n
+ * ```
+ */
+export function toShortcutGameId(appId: number) {
+    return (BigInt(appId >>> 0) << 32n) | 0x02_00_00_00n;
+}
+
+/** Files in Steam's `logs` directory. */
+enum SteamLog {
+    GameProcess = 'gameprocess_log.txt',
+    SteamUi = 'webhelper_js.txt',
+}
+
+async function readSteamLogSizes(steamDirPath: string) {
+    return await mapEnumToObject(SteamLog, async (log) => {
+        const logPath = join(steamDirPath, 'logs', log);
+
+        return existsSync(logPath) ? (await stat(logPath)).size : 0;
+    });
+}
+
+/** Resolves `false` when the line doesn't show up in time. */
+async function waitForSteamLogLine({
+    linePattern,
+    log,
+    logSizes,
+    steamDirPath,
+    timeout,
+}: Readonly<{
+    linePattern: RegExp;
+    log: SteamLog;
+    /** From before Steam started again, so only lines logged since then count. */
+    logSizes: Readonly<Record<SteamLog, number>>;
+    steamDirPath: string;
+    timeout: Readonly<AnyDuration>;
+}>) {
+    const logPath = join(steamDirPath, 'logs', log);
+
+    return await wrapInTry(
+        async () => {
+            await waitUntil.isTrue(
+                async () => {
+                    if (!existsSync(logPath)) {
+                        return false;
+                    }
+
+                    const contents = await readFile(logPath);
+                    /** A log that shrank was started over, so all of it is new. */
+                    const newContents = contents.subarray(
+                        contents.length < logSizes[log] ? 0 : logSizes[log],
+                    );
+
+                    return linePattern.test(newContents.toString('utf8'));
+                },
+                {
+                    interval: {
+                        milliseconds: 250,
+                    },
+                    timeout,
+                },
+            );
+            return true;
+        },
+        {
+            fallbackValue: false,
+        },
+    );
+}
+
+/**
+ * Steam's Home "Recently played" shelf leaves out a non-Steam game until Steam has launched it,
+ * whatever the shortcut's `LastPlayTime` says.
+ *
+ * The launch request goes out once, after Steam's UI logs that it finished loading for the
+ * signed-in user. A request the UI handles before its app list has loaded fails to look up the
+ * shortcut, is left "launching" forever, and swallows every later request.
+ */
+async function launchAfterSteamRestart({
+    appId,
+    homeDirPath,
+    logSizes,
+    steamClient,
+    steamDirPath,
+}: Readonly<{
+    appId: number;
+    homeDirPath: string;
+    logSizes: Readonly<Record<SteamLog, number>>;
+    steamClient: Readonly<Pick<SteamClient, 'launchGame'>>;
+    steamDirPath: string;
+}>) {
+    const gameId = toShortcutGameId(appId);
+    /* node:coverage disable: a Steam UI that never loads waits out the whole timeout. */
+    if (
+        !(await waitForSteamLogLine({
+            linePattern: /SteamApp Init - After Login total time/,
+            log: SteamLog.SteamUi,
+            logSizes,
+            steamDirPath,
+            timeout: {
+                minutes: 10,
+            },
+        }))
+    ) {
+        return false;
+    }
+    /* node:coverage enable */
+
+    try {
+        await steamClient.launchGame({
+            gameId,
+            homeDirPath,
+            steamDirPath,
+        });
+    } catch (error) {
+        log.warning(`Steam did not launch the new shortcut: ${extractErrorMessage(error)}`);
+        return false;
+    }
+
+    return await waitForSteamLogLine({
+        linePattern: new RegExp(`AppID ${gameId} adding PID`),
+        log: SteamLog.GameProcess,
+        logSizes,
+        steamDirPath,
+        timeout: {
+            minutes: 1,
+        },
+    });
 }
 
 function quote(value: string) {
@@ -75,8 +217,44 @@ function findShortcutAppId(shortcuts: Readonly<BinaryVdfMap>, exePath: string) {
           });
 }
 
+/** Added to a `userdata` directory's account id, it gives the account's SteamID64. */
+const steamId64Offset = 76_561_197_960_265_728n;
+
+/**
+ * Profile names keyed by account id, for accounts Steam remembers signing in. `loginusers.vdf` is
+ * text VDF whose per-account blocks hold only flat key/value pairs.
+ */
+async function readSteamPersonaNames(steamDirPath: string) {
+    const loginUsersFilePath = join(steamDirPath, 'config', 'loginusers.vdf');
+    const contents = existsSync(loginUsersFilePath)
+        ? await readFile(loginUsersFilePath, 'utf8')
+        : '';
+
+    return typedObjectFromEntries(
+        [...contents.matchAll(/"(\d+)"\s*\{([^{}]*)\}/g)].flatMap(
+            ([
+                ,
+                steamId64 = '',
+                fields = '',
+            ]) => {
+                const personaName = /"PersonaName"\s*"((?:[^"\\]|\\.)*)"/.exec(fields)?.[1];
+
+                return personaName
+                    ? [
+                          [
+                              String(BigInt(steamId64) - steamId64Offset),
+                              personaName.replaceAll(/\\(.)/g, '$1'),
+                          ] as const,
+                      ]
+                    : [];
+            },
+        ),
+    );
+}
+
 async function readSteamUsers(steamDirPath: string) {
     const userDataDirPath = join(steamDirPath, 'userdata');
+    const personaNames = await readSteamPersonaNames(steamDirPath);
     /** Steam keeps a `0` directory that is not a signed-in account. */
     const userIds = (await readdir(userDataDirPath)).filter(
         (name) => /^\d+$/.test(name) && name !== '0',
@@ -91,6 +269,8 @@ async function readSteamUsers(steamDirPath: string) {
                 : {};
 
             return {
+                userId,
+                personaName: personaNames[userId],
                 shortcutsFilePath,
                 gridDirPath: join(configDirPath, 'grid'),
                 shortcutsFile,
@@ -284,6 +464,8 @@ async function writeSteamImages({
  *
  * Steam rewrites its list of non-Steam games from memory when it exits, so when a shortcut needs
  * adding while Steam runs, Steam is closed with `steamClient` first and started again afterwards.
+ * Steam is then asked to launch the new game once, which is what puts it in Home's "Recently
+ * played". The game stays open.
  *
  * @category Internal
  */
@@ -332,15 +514,59 @@ export async function addGameToSteam({
           })
         : undefined;
 
+    const {logSizes, shortcuts} = await writeShortcutsWhileSteamIsClosed({
+        appName,
+        exePath,
+        imagePaths,
+        logoPosition,
+        reopenSteam,
+        steamDirPath,
+        users,
+    });
+    const newAppId = shortcuts.find((shortcut) => shortcut.isNewShortcut)?.appId;
+
+    return {
+        /**
+         * Only launches when Steam was running and got restarted. A Steam that wasn't running loads
+         * the shortcut when it next starts.
+         */
+        isLaunched:
+            logSizes && newAppId != undefined
+                ? await launchAfterSteamRestart({
+                      appId: newAppId,
+                      homeDirPath,
+                      logSizes,
+                      steamClient,
+                      steamDirPath,
+                  })
+                : false,
+        shortcuts,
+    };
+}
+
+async function writeShortcutsWhileSteamIsClosed({
+    reopenSteam,
+    steamDirPath,
+    users,
+    ...params
+}: Readonly<
+    Omit<Parameters<typeof writeSteamShortcuts>[0], 'users'> & {
+        reopenSteam: (() => MaybePromise<void>) | undefined;
+        steamDirPath: string;
+        users: Parameters<typeof writeSteamShortcuts>[0]['users'];
+    }
+>) {
     try {
-        return await writeSteamShortcuts({
-            appName,
-            exePath,
-            imagePaths,
-            logoPosition,
-            /** Steam rewrites the shortcut files from memory as it exits. */
-            users: reopenSteam ? await readSteamUsers(steamDirPath) : users,
-        });
+        const logSizes = reopenSteam ? await readSteamLogSizes(steamDirPath) : undefined;
+
+        return {
+            logSizes,
+            shortcuts: await writeSteamShortcuts({
+                ...params,
+                /** Steam rewrites the shortcut files from memory as it exits. */
+                users: reopenSteam ? await readSteamUsers(steamDirPath) : users,
+            }),
+        };
     } finally {
         await reopenSteam?.();
     }
@@ -417,8 +643,8 @@ async function writeSteamShortcuts({
                                 DevkitGameID: '',
                                 DevkitOverrideAppID: 0,
                                 /**
-                                 * Steam leaves a non-Steam game out of Recent Games until this is
-                                 * set, which normally happens on its first launch.
+                                 * This alone does not put the game in Home's "Recently played". A
+                                 * launch through Steam does.
                                  */
                                 LastPlayTime: Math.floor(Date.now() / 1000),
                                 FlatpakAppID: '',
@@ -431,6 +657,8 @@ async function writeSteamShortcuts({
 
             return {
                 appId,
+                userId: user.userId,
+                personaName: user.personaName,
                 isNewShortcut: existingAppId == undefined,
                 writtenImagePaths,
             };

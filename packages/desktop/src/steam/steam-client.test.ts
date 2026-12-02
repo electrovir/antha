@@ -1,11 +1,48 @@
-// cspell:words valvesoftware
+// cspell:words ifrunning valvesoftware
 import {assert} from '@augment-vir/assert';
 import {OperatingSystem} from '@augment-vir/node';
 import {describe, it} from '@augment-vir/test';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {withScratchDir} from '../test-util/with-scratch-dir.js';
-import {steamClients} from './steam-client.js';
+import {createLinuxSteamCommand, steamClients} from './steam-client.js';
+
+describe(createLinuxSteamCommand.name, () => {
+    it('runs Flatpak Steam through flatpak and any other Steam through steam.sh', () => {
+        const steamDirPath = join('home', 'deck', '.steam', 'steam');
+
+        assert.deepEquals(
+            [
+                true,
+                false,
+            ].map((isFlatpak) => {
+                return createLinuxSteamCommand({
+                    args: [
+                        '-ifrunning',
+                    ],
+                    isFlatpak,
+                    steamDirPath,
+                });
+            }),
+            [
+                {
+                    command: 'flatpak',
+                    args: [
+                        'run',
+                        'com.valvesoftware.Steam',
+                        '-ifrunning',
+                    ],
+                },
+                {
+                    command: join(steamDirPath, 'steam.sh'),
+                    args: [
+                        '-ifrunning',
+                    ],
+                },
+            ],
+        );
+    });
+});
 
 describe('Linux steamClients', () => {
     it('finds SteamOS Steam', async () => {

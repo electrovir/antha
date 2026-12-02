@@ -1,3 +1,4 @@
+import {check} from '@augment-vir/assert';
 import {mapObjectValues, type PartialWithUndefined} from '@augment-vir/common';
 import {parseArgs} from 'cli-vir';
 import {dirname, resolve} from 'node:path';
@@ -56,7 +57,7 @@ const appCliCommands: Record<
             );
         }
 
-        const results = await addGameToSteam({
+        const {isLaunched, shortcuts} = await addGameToSteam({
             appName: productName,
             exePath: launcherPath,
             homeDirPath,
@@ -65,15 +66,24 @@ const appCliCommands: Record<
             steamClient,
         });
 
-        return results
-            .map(({isNewShortcut, writtenImagePaths}) => {
+        return [
+            ...shortcuts.map(({isNewShortcut, personaName, userId, writtenImagePaths}) => {
+                const account = personaName ? `'${personaName}'` : userId;
+
                 return [
                     isNewShortcut
-                        ? `Added '${productName}' to Steam`
-                        : `'${productName}' was already in Steam`,
+                        ? `Added '${productName}' to Steam account ${account}`
+                        : `'${productName}' was already in Steam account ${account}`,
                     ` with ${writtenImagePaths.length} ${writtenImagePaths.length === 1 ? 'image' : 'images'}.`,
                 ].join('');
-            })
+            }),
+            isLaunched
+                ? `Launched '${productName}' through Steam so it shows in Recently played.`
+                : shortcuts.some((shortcut) => shortcut.isNewShortcut)
+                  ? `'${productName}' shows in Steam's Recently played after its first launch from Steam.`
+                  : undefined,
+        ]
+            .filter(check.isTruthy)
             .join('\n');
     },
 };
@@ -112,7 +122,7 @@ export async function runAppCli({
                 position: 0,
                 required: true,
                 type: AppCliCommand,
-                description: `'${AppCliCommand.AddToSteam}' adds the game to Steam with its artwork, restarting Steam if it is running.`,
+                description: `'${AppCliCommand.AddToSteam}' adds the game to Steam with its artwork. A running Steam is restarted and then launches the game once.`,
             },
         },
         {

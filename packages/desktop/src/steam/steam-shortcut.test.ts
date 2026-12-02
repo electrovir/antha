@@ -1,16 +1,21 @@
-// cspell:word appname
+// cspell:words appname gameprocess rungameid webhelper
 import {assert, assertWrap, check} from '@augment-vir/assert';
-import {type MaybePromise} from '@augment-vir/common';
+import {wait, type MaybePromise, type PartialWithUndefined} from '@augment-vir/common';
 import {OperatingSystem} from '@augment-vir/node';
 import {describe, it} from '@augment-vir/test';
 import {mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
+import {dirname, join, resolve} from 'node:path';
 import {withScratchDir} from '../test-util/with-scratch-dir.js';
 import {parseBinaryVdf, toBinaryVdf, type BinaryVdfMap} from './binary-vdf.js';
 import {steamClients, type SteamClient} from './steam-client.js';
 import {SteamImage} from './steam-image.js';
 import {SteamLogoPin} from './steam-logo-position.js';
-import {addGameToSteam, generateShortcutAppId, installSteamImages} from './steam-shortcut.js';
+import {
+    addGameToSteam,
+    generateShortcutAppId,
+    installSteamImages,
+    toShortcutGameId,
+} from './steam-shortcut.js';
 
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
 const imagePath = join(packageDirPath, 'test-files', 'web', 'sprites', 'player.png');
@@ -18,24 +23,65 @@ const exePath = '/home/deck/Games/My Game/my-game';
 const steamUserDirRelativePath = join('.local', 'share', 'Steam', 'userdata', '12345');
 const steamUserConfigRelativePath = join(steamUserDirRelativePath, 'config');
 
-/** Stands in for the real Steam client, recording each restart. */
-function createFakeSteam(
-    runningProcessId?: number | undefined,
-    onClose?: (() => Promise<void>) | undefined,
-) {
+const uiLoadedLogLine =
+    '[2026-11-29 12:30:04] SteamUI: VERBOSE: SteamApp Init - After Login total time: 992.6 ms\n';
+
+/**
+ * Stands in for the real Steam client, recording each restart and launch. Like the real Steam, it
+ * logs its UI loading when it starts again and logs each game it launches.
+ */
+function createFakeSteam({
+    isLogDelayed,
+    isUiLogStartedOver,
+    onClose,
+    runningProcessId,
+}: PartialWithUndefined<{
+    /** Steam logs its UI loading and launching a game a little after it is asked to. */
+    isLogDelayed: boolean;
+    /** Steam replaces its UI log instead of adding to it when it starts again. */
+    isUiLogStartedOver: boolean;
+    onClose: () => Promise<void>;
+    runningProcessId: number;
+}> = {}) {
+    const events: string[] = [];
     const restarts: {
         closedProcessId: number;
         wasReopened: boolean;
     }[] = [];
 
+    /** A delayed log write is left running, the way Steam keeps going after it is asked. */
+    async function writeLog({
+        contents,
+        event,
+        logPath,
+    }: Readonly<{
+        contents: string;
+        event: string;
+        logPath: string;
+    }>) {
+        if (isLogDelayed) {
+            await wait({
+                milliseconds: 500,
+            });
+        }
+        events.push(event);
+        await mkdir(dirname(logPath), {
+            recursive: true,
+        });
+        await writeFile(logPath, contents, {
+            flag: isUiLogStartedOver && event === 'UI loaded' ? 'w' : 'a',
+        });
+    }
+
     return {
+        events,
         restarts,
         steamClient: {
             findDirPath: steamClients[OperatingSystem.Linux].findDirPath,
             findRunningProcessId() {
                 return Promise.resolve(runningProcessId);
             },
-            async close({steamProcessId}: Readonly<{steamProcessId: number}>) {
+            async close({steamDirPath, steamProcessId}) {
                 const restart = {
                     closedProcessId: steamProcessId,
                     wasReopened: false,
@@ -43,10 +89,24 @@ function createFakeSteam(
                 restarts.push(restart);
                 await onClose?.();
 
-                return () => {
+                return async () => {
                     restart.wasReopened = true;
-                    return Promise.resolve();
+                    const uiLoad = writeLog({
+                        contents: uiLoadedLogLine,
+                        event: 'UI loaded',
+                        logPath: join(steamDirPath, 'logs', 'webhelper_js.txt'),
+                    });
+                    await (isLogDelayed ? undefined : uiLoad);
                 };
+            },
+            async launchGame({gameId, steamDirPath}) {
+                events.push(`launch ${gameId}`);
+                const launch = writeLog({
+                    contents: `[2026-11-29 07:17:00] AppID ${gameId} adding PID 1234 as a tracked process\n`,
+                    event: 'launched',
+                    logPath: join(steamDirPath, 'logs', 'gameprocess_log.txt'),
+                });
+                await (isLogDelayed ? undefined : launch);
             },
         } satisfies SteamClient,
     };
@@ -114,7 +174,7 @@ describe(addGameToSteam.name, () => {
     it('adds a shortcut and its artwork', async () => {
         await withHomeDir(async (homeDirPath) => {
             const startSeconds = Math.floor(Date.now() / 1000);
-            const results = await addGameToSteam({
+            const {isLaunched, shortcuts} = await addGameToSteam({
                 ...gameInput,
                 homeDirPath,
             });
@@ -131,7 +191,8 @@ describe(addGameToSteam.name, () => {
 
             assert.deepEquals(
                 {
-                    results: results.map(({writtenImagePaths, ...result}) => {
+                    isLaunched,
+                    results: shortcuts.map(({writtenImagePaths, ...result}) => {
                         return {
                             ...result,
                             imageCount: writtenImagePaths.length,
@@ -141,9 +202,13 @@ describe(addGameToSteam.name, () => {
                     shortcut: comparableShortcut,
                 },
                 {
+                    /** Steam wasn't running, so it has nothing to launch the game. */
+                    isLaunched: false,
                     results: [
                         {
                             appId,
+                            userId: '12345',
+                            personaName: undefined,
                             isNewShortcut: true,
                             imageCount: 2,
                         },
@@ -192,7 +257,9 @@ describe(addGameToSteam.name, () => {
 
             assert.deepEquals(
                 {
-                    imageCount: results.map(({writtenImagePaths}) => writtenImagePaths.length),
+                    imageCount: results.shortcuts.map(
+                        ({writtenImagePaths}) => writtenImagePaths.length,
+                    ),
                     logoPositionFile: JSON.parse(
                         await readFile(
                             join(homeDirPath, steamUserConfigRelativePath, 'grid', `${appId}.json`),
@@ -231,7 +298,7 @@ describe(addGameToSteam.name, () => {
 
                 assert.deepEquals(
                     {
-                        isNewShortcut: results[0]?.isNewShortcut,
+                        isNewShortcut: results.shortcuts[0]?.isNewShortcut,
                         shortcutKeys: Object.keys(
                             assertWrap.isObject((await readShortcutsFile(homeDirPath)).shortcuts),
                         ),
@@ -266,7 +333,7 @@ describe(addGameToSteam.name, () => {
                 });
 
                 assert.deepEquals(
-                    results.map((result) => result.appId),
+                    results.shortcuts.map((result) => result.appId),
                     [
                         generateShortcutAppId({
                             appName: 'Old Name',
@@ -296,7 +363,7 @@ describe(addGameToSteam.name, () => {
                 });
 
                 assert.deepEquals(
-                    results.map((result) => result.appId),
+                    results.shortcuts.map((result) => result.appId),
                     [
                         generateShortcutAppId({
                             appName: '',
@@ -318,8 +385,10 @@ describe(addGameToSteam.name, () => {
     });
     it('restarts a running Steam around adding a shortcut', async () => {
         await withHomeDir(async (homeDirPath) => {
-            const fakeSteam = createFakeSteam(process.pid);
-            await addGameToSteam({
+            const fakeSteam = createFakeSteam({
+                runningProcessId: process.pid,
+            });
+            const {isLaunched} = await addGameToSteam({
                 ...gameInput,
                 steamClient: fakeSteam.steamClient,
                 homeDirPath,
@@ -330,10 +399,18 @@ describe(addGameToSteam.name, () => {
 
             assert.deepEquals(
                 {
+                    events: fakeSteam.events,
+                    isLaunched,
                     restarts: fakeSteam.restarts,
                     shortcutCount: Object.keys(shortcuts).length,
                 },
                 {
+                    events: [
+                        'UI loaded',
+                        `launch ${toShortcutGameId(appId)}`,
+                        'launched',
+                    ],
+                    isLaunched: true,
                     restarts: [
                         {
                             closedProcessId: process.pid,
@@ -345,22 +422,108 @@ describe(addGameToSteam.name, () => {
             );
         });
     });
+    it('still returns the shortcuts when launching the game fails', async () => {
+        await withHomeDir(async (homeDirPath) => {
+            const fakeSteam = createFakeSteam({
+                runningProcessId: process.pid,
+            });
+            const {isLaunched, shortcuts} = await addGameToSteam({
+                ...gameInput,
+                steamClient: {
+                    ...fakeSteam.steamClient,
+                    launchGame() {
+                        return Promise.reject(new Error('launch failed'));
+                    },
+                },
+                homeDirPath,
+            });
+
+            assert.deepEquals(
+                {
+                    isLaunched,
+                    shortcutCount: shortcuts.length,
+                },
+                {
+                    isLaunched: false,
+                    shortcutCount: 1,
+                },
+            );
+        });
+    });
+    it("launches only once Steam's UI has loaded again", async () => {
+        await withHomeDir(async (homeDirPath) => {
+            const steamDirPath = join(homeDirPath, '.local', 'share', 'Steam');
+            await mkdir(join(steamDirPath, 'logs'));
+            /** Logged before the restart, so it must not count. */
+            await writeFile(
+                join(steamDirPath, 'logs', 'webhelper_js.txt'),
+                uiLoadedLogLine.repeat(3),
+            );
+            const fakeSteam = createFakeSteam({
+                isLogDelayed: true,
+                runningProcessId: process.pid,
+            });
+            const {isLaunched} = await addGameToSteam({
+                ...gameInput,
+                steamClient: fakeSteam.steamClient,
+                homeDirPath,
+            });
+
+            assert.deepEquals(
+                {
+                    events: fakeSteam.events,
+                    isLaunched,
+                },
+                {
+                    events: [
+                        'UI loaded',
+                        `launch ${toShortcutGameId(appId)}`,
+                        'launched',
+                    ],
+                    isLaunched: true,
+                },
+            );
+        });
+    });
+    it('reads all of a log that Steam started over', async () => {
+        await withHomeDir(async (homeDirPath) => {
+            const steamDirPath = join(homeDirPath, '.local', 'share', 'Steam');
+            await mkdir(join(steamDirPath, 'logs'));
+            await writeFile(
+                join(steamDirPath, 'logs', 'webhelper_js.txt'),
+                uiLoadedLogLine.repeat(3),
+            );
+            const {isLaunched} = await addGameToSteam({
+                ...gameInput,
+                steamClient: createFakeSteam({
+                    isUiLogStartedOver: true,
+                    runningProcessId: process.pid,
+                }).steamClient,
+                homeDirPath,
+            });
+
+            assert.isTrue(isLaunched);
+        });
+    });
     it('keeps shortcuts Steam saves as it closes', async () => {
         await withHomeDir(async (homeDirPath) => {
             await addGameToSteam({
                 ...gameInput,
-                steamClient: createFakeSteam(process.pid, async () => {
-                    await writeFile(
-                        join(homeDirPath, steamUserConfigRelativePath, 'shortcuts.vdf'),
-                        toBinaryVdf({
-                            shortcuts: {
-                                0: {
-                                    AppName: 'Other Game',
-                                    Exe: '"/usr/bin/other"',
+                steamClient: createFakeSteam({
+                    runningProcessId: process.pid,
+                    async onClose() {
+                        await writeFile(
+                            join(homeDirPath, steamUserConfigRelativePath, 'shortcuts.vdf'),
+                            toBinaryVdf({
+                                shortcuts: {
+                                    0: {
+                                        AppName: 'Other Game',
+                                        Exe: '"/usr/bin/other"',
+                                    },
                                 },
-                            },
-                        }),
-                    );
+                            }),
+                        );
+                    },
                 }).steamClient,
                 homeDirPath,
             });
@@ -414,6 +577,15 @@ describe(addGameToSteam.name, () => {
                 hasSteam: false,
             },
         );
+    });
+});
+
+describe(toShortcutGameId.name, () => {
+    it('matches the id Steam launched a real shortcut by', () => {
+        assert.strictEquals(toShortcutGameId(3_255_622_915), 13_982_793_948_066_742_272n);
+    });
+    it('reads a signed app id the way Steam stores it', () => {
+        assert.strictEquals(toShortcutGameId(3_255_622_915 | 0), 13_982_793_948_066_742_272n);
     });
 });
 
