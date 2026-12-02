@@ -382,6 +382,247 @@ describe(AnthaEngine.name, () => {
 
             assert.isAbove(engine.currentTick, 0);
         });
+
+        it('keeps ticking and logs once when a tick keeps throwing', async () => {
+            const errors: string[] = [];
+            let executionCount = 0;
+            const engine = new AnthaEngine({
+                mods: [
+                    {
+                        modName: 'test',
+                        execute() {
+                            executionCount++;
+                            throw new Error('broken mod');
+                        },
+                    },
+                ],
+                engineOptions: {
+                    logger: {
+                        ...defaultAnthaEngineOptions.logger,
+                        error(message) {
+                            errors.push(String(message));
+                        },
+                    },
+                },
+            });
+
+            engine.startLoop();
+            await waitUntil.isTrue(() => executionCount >= 3);
+            engine.stopLoop();
+
+            assert.deepEquals(errors, [
+                'Error: Engine tick failed: broken mod',
+            ]);
+        });
+
+        it('logs again when a tick fails after a successful tick', async () => {
+            const errors: string[] = [];
+            let executionCount = 0;
+            const engine = new AnthaEngine({
+                mods: [
+                    {
+                        modName: 'test',
+                        execute() {
+                            executionCount++;
+                            if (executionCount !== 2) {
+                                throw new Error('broken mod');
+                            }
+                        },
+                    },
+                ],
+                engineOptions: {
+                    logger: {
+                        ...defaultAnthaEngineOptions.logger,
+                        error(message) {
+                            errors.push(String(message));
+                        },
+                    },
+                },
+            });
+
+            engine.startLoop();
+            await waitUntil.isTrue(() => executionCount >= 4);
+            engine.stopLoop();
+
+            assert.deepEquals(errors, [
+                'Error: Engine tick failed: broken mod',
+                'Error: Engine tick failed: broken mod',
+            ]);
+        });
+
+        it('logs a different error within the same failing streak', async () => {
+            const errors: string[] = [];
+            let executionCount = 0;
+            const engine = new AnthaEngine({
+                mods: [
+                    {
+                        modName: 'test',
+                        execute() {
+                            executionCount++;
+                            throw new Error(executionCount === 1 ? 'first error' : 'second error');
+                        },
+                    },
+                ],
+                engineOptions: {
+                    logger: {
+                        ...defaultAnthaEngineOptions.logger,
+                        error(message) {
+                            errors.push(String(message));
+                        },
+                    },
+                },
+            });
+
+            engine.startLoop();
+            await waitUntil.isTrue(() => executionCount >= 3);
+            engine.stopLoop();
+
+            assert.deepEquals(errors, [
+                'Error: Engine tick failed: first error',
+                'Error: Engine tick failed: second error',
+            ]);
+        });
+
+        /**
+         * Restarts the loop with `restart`, then counts ticks and animation frames until the loop
+         * has run for a while.
+         */
+        async function countTicksAfterRestart(
+            restart: (engine: AnthaEngine) => Promise<void> | void,
+        ) {
+            const counts = {
+                executionCount: 0,
+                frameCount: 0,
+            };
+            const engine = new AnthaEngine({
+                mods: [
+                    {
+                        modName: 'test',
+                        execute() {
+                            counts.executionCount++;
+                        },
+                    },
+                ],
+            });
+
+            function countFrames() {
+                counts.frameCount++;
+                if (engine.isLoopRunning) {
+                    requestAnimationFrame(countFrames);
+                }
+            }
+
+            await restart(engine);
+            counts.executionCount = 0;
+            engine.startLoop();
+            requestAnimationFrame(countFrames);
+            await wait({
+                milliseconds: 200,
+            });
+            engine.stopLoop();
+
+            return counts;
+        }
+
+        it('runs a single loop after a quick stop and restart', async () => {
+            const {executionCount, frameCount} = await countTicksAfterRestart((engine) => {
+                engine.startLoop();
+                engine.stopLoop();
+            });
+
+            assert.isAtMost(executionCount, frameCount + 2);
+        });
+
+        it('ends the old loop when the loop is turned off directly and started again', async () => {
+            const {executionCount, frameCount} = await countTicksAfterRestart(async (engine) => {
+                engine.startLoop();
+                await wait({
+                    milliseconds: 50,
+                });
+                engine.isLoopRunning = false;
+            });
+
+            assert.isAtMost(executionCount, frameCount + 2);
+        });
+
+        it('runs one loop after restarting twice during a slow tick', async () => {
+            let runningCount = 0;
+            let maxRunningCount = 0;
+            const engine = new AnthaEngine({
+                mods: [
+                    {
+                        modName: 'test',
+                        async execute() {
+                            runningCount++;
+                            maxRunningCount = Math.max(maxRunningCount, runningCount);
+                            await wait({
+                                milliseconds: 150,
+                            });
+                            runningCount--;
+                        },
+                    },
+                ],
+            });
+
+            engine.startLoop();
+            await wait({
+                milliseconds: 10,
+            });
+            engine.stopLoop();
+            engine.startLoop();
+            engine.stopLoop();
+            engine.startLoop();
+            await wait({
+                milliseconds: 500,
+            });
+            engine.stopLoop();
+            await waitUntil.isFalse(() => engine.isTickRunning);
+
+            assert.strictEquals(maxRunningCount, 1);
+        });
+
+        it('does not overlap ticks when restarted during a slow tick', async () => {
+            let runningCount = 0;
+            let maxRunningCount = 0;
+            const engine = new AnthaEngine({
+                mods: [
+                    {
+                        modName: 'test',
+                        async execute() {
+                            runningCount++;
+                            maxRunningCount = Math.max(maxRunningCount, runningCount);
+                            await wait({
+                                milliseconds: 50,
+                            });
+                            runningCount--;
+                        },
+                    },
+                ],
+            });
+
+            engine.startLoop();
+            await wait({
+                milliseconds: 10,
+            });
+            engine.stopLoop();
+            engine.startLoop();
+            await wait({
+                milliseconds: 300,
+            });
+            engine.stopLoop();
+            await waitUntil.isFalse(() => engine.isTickRunning);
+
+            assert.deepEquals(
+                {
+                    maxRunningCount,
+                    hasTickedAgain: engine.currentTick > 1,
+                },
+                {
+                    maxRunningCount: 1,
+                    hasTickedAgain: true,
+                },
+            );
+        });
     });
 
     describe('screen wake lock', () => {
@@ -393,6 +634,7 @@ describe(AnthaEngine.name, () => {
                     releases: EventTarget[];
                     setPageHidden: (hidden: boolean) => void;
                     rejectNextRequest: () => void;
+                    rejectNextRelease: () => void;
                 }>,
             ) => Promise<void>,
         ) {
@@ -401,6 +643,7 @@ describe(AnthaEngine.name, () => {
             const page = {
                 hidden: false,
                 rejectNextRequest: false,
+                rejectNextRelease: false,
             };
 
             Object.defineProperty(globalThis.navigator, 'wakeLock', {
@@ -415,6 +658,10 @@ describe(AnthaEngine.name, () => {
                         const sentinel = new EventTarget();
                         Object.assign(sentinel, {
                             release() {
+                                if (page.rejectNextRelease) {
+                                    page.rejectNextRelease = false;
+                                    return Promise.reject(new Error('release failed'));
+                                }
                                 releases.push(sentinel);
                                 sentinel.dispatchEvent(new Event('release'));
                                 return Promise.resolve();
@@ -442,6 +689,9 @@ describe(AnthaEngine.name, () => {
                     },
                     rejectNextRequest() {
                         page.rejectNextRequest = true;
+                    },
+                    rejectNextRelease() {
+                        page.rejectNextRelease = true;
                     },
                 });
             } finally {
@@ -507,6 +757,32 @@ describe(AnthaEngine.name, () => {
                         ],
                     },
                 );
+            });
+        });
+
+        it('warns when the screen wake lock fails to release', async () => {
+            await withFakeWakeLock(async ({requests, rejectNextRelease}) => {
+                const warnings: string[] = [];
+                const engine = new AnthaEngine({
+                    engineOptions: {
+                        logger: {
+                            ...defaultAnthaEngineOptions.logger,
+                            warning(message) {
+                                warnings.push(String(message));
+                            },
+                        },
+                    },
+                });
+
+                engine.startLoop();
+                await waitUntil.isLengthExactly(1, () => requests);
+                rejectNextRelease();
+                engine.stopLoop();
+                await waitUntil.isLengthExactly(1, () => warnings);
+
+                assert.deepEquals(warnings, [
+                    'Error: Failed to let the screen sleep: release failed',
+                ]);
             });
         });
     });
@@ -624,6 +900,77 @@ describe(AnthaEngine.name, () => {
             await engine.runSingleTick();
 
             assert.isLengthExactly(engine.observable.value, 1);
+        });
+
+        it('only updates the observable when a template changes', async () => {
+            const template = html`
+                <p>static</p>
+            `;
+            const engine = new AnthaEngine({
+                mods: [
+                    {
+                        modName: 'unchanged',
+                        execute() {
+                            return SkipExecution;
+                        },
+                    },
+                    {
+                        modName: 'no ui',
+                        execute() {},
+                    },
+                ],
+            });
+            const firstMod = assertWrap.isDefined(engine.currentMods[0]);
+            let updateCount = 0;
+            engine.observable.listen(false, () => {
+                updateCount++;
+            });
+
+            engine.currentTemplateMap.set(firstMod, template);
+            await engine.runSingleTick();
+            await engine.runSingleTick();
+            await engine.runSingleTick();
+
+            assert.strictEquals(updateCount, 1);
+        });
+
+        it('updates the observable after a tick that threw following a template change', async () => {
+            let changingCount = 0;
+            let throwingCount = 0;
+            const engine = new AnthaEngine({
+                mods: [
+                    {
+                        modName: 'changing',
+                        execute() {
+                            changingCount++;
+                            return changingCount <= 2
+                                ? html`
+                                      <p>${changingCount}</p>
+                                  `
+                                : SkipExecution;
+                        },
+                    },
+                    {
+                        modName: 'throwing',
+                        execute() {
+                            throwingCount++;
+                            if (throwingCount === 2) {
+                                throw new Error('broken mod');
+                            }
+                        },
+                    },
+                ],
+            });
+            let updateCount = 0;
+
+            await engine.runSingleTick();
+            engine.observable.listen(false, () => {
+                updateCount++;
+            });
+            await assert.throws(() => engine.runSingleTick());
+            await engine.runSingleTick();
+
+            assert.strictEquals(updateCount, 1);
         });
 
         it('passes correct params to mod execute', async () => {

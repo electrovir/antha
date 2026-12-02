@@ -434,6 +434,16 @@ export class AnthaEngine<State extends AnyObject = AnyObject> extends GenericLis
     public isLoopRunning = false;
     /** Indicates whether a tick is currently running or not. This should not be modified externally. */
     public readonly isTickRunning = false as boolean;
+    /** Increments whenever the loop starts or stops so that a stale loop knows to end. */
+    protected loopId = 0;
+    /** The `requestAnimationFrame` id of the loop's next scheduled tick. */
+    protected loopFrameId: number | undefined;
+    /**
+     * The message of the last logged loop tick failure, cleared by a successful tick. A failure
+     * with the same message as this is not logged again, so a mod that throws every tick only logs
+     * once.
+     */
+    protected lastTickErrorMessage: string | undefined;
     /** Events waiting for their triggered mod's next normal tick. */
     protected eventTriggeredMods = new Map<AnthaMod, Event[]>();
     /** The screen wake lock held while the loop runs, or being requested. */
@@ -496,12 +506,23 @@ export class AnthaEngine<State extends AnyObject = AnyObject> extends GenericLis
      * @returns Whether the loop was stopped or not.
      */
     public stopLoop(): boolean {
-        if (this.isLoopRunning) {
-            this.isLoopRunning = false;
-            return true;
-        } else {
+        if (!this.isLoopRunning) {
             return false;
         }
+
+        this.isLoopRunning = false;
+        this.loopId++;
+        if (this.loopFrameId != undefined) {
+            cancelAnimationFrame(this.loopFrameId);
+            this.loopFrameId = undefined;
+        }
+        void this.releaseScreenWakeLock().catch((error: unknown) => {
+            this.log.warning(
+                ensureErrorAndPrependMessage(error, 'Failed to let the screen sleep.'),
+            );
+        });
+
+        return true;
     }
 
     /** Reset the engine back to its initial state and run all mod cleanup callbacks. */
@@ -549,23 +570,55 @@ export class AnthaEngine<State extends AnyObject = AnyObject> extends GenericLis
 
         this.engineStartTime = performance.now();
         this.isLoopRunning = true;
+        this.loopId++;
         globalThis.document.addEventListener('visibilitychange', this.handleVisibilityChange);
         this.keepScreenOn();
 
-        void this.runTickInLoop();
+        void this.runTickInLoop(this.loopId);
         return true;
     }
 
-    /** Execute a single tick on each render frame. */
-    protected async runTickInLoop() {
+    /**
+     * Execute a single tick on each render frame. A tick that throws is logged through the engine's
+     * logger and the loop keeps going.
+     */
+    protected async runTickInLoop(loopId: number) {
+        this.loopFrameId = undefined;
         if (!this.isLoopRunning) {
             await this.releaseScreenWakeLock();
             return;
+        } else if (loopId !== this.loopId) {
+            return;
         }
 
-        await this.runSingleTick();
+        if (this.isTickRunning) {
+            /**
+             * A tick from before a stop and restart is still running. `waitUntil` always waits one
+             * interval, so it only runs here instead of on every frame.
+             */
+            await waitUntil.isFalse(() => this.isTickRunning);
+            if (loopId !== this.loopId) {
+                return;
+            }
+        }
 
-        requestAnimationFrame(() => this.runTickInLoop());
+        try {
+            await this.runSingleTick();
+            this.lastTickErrorMessage = undefined;
+        } catch (error) {
+            const tickError = ensureErrorAndPrependMessage(error, 'Engine tick failed.');
+            if (tickError.message !== this.lastTickErrorMessage) {
+                this.log.error(tickError);
+            }
+            this.lastTickErrorMessage = tickError.message;
+        }
+
+        /** The loop was stopped or restarted while this tick ran. */
+        if (loopId !== this.loopId) {
+            return;
+        }
+
+        this.loopFrameId = requestAnimationFrame(() => this.runTickInLoop(loopId));
     }
 
     /**
@@ -580,8 +633,7 @@ export class AnthaEngine<State extends AnyObject = AnyObject> extends GenericLis
             /** Construct a new map so that the new triggers can populate fresh. */
             this.eventTriggeredMods = new Map();
 
-            /** Clear the array as we're about to populate it. */
-            this.currentTemplateArray.length = 0;
+            let hasTemplateChanged = this.currentTemplateArray.length !== this.currentMods.length;
             const executionStart = performance.now();
             this.engineTime = createEngineTime({
                 milliseconds: executionStart - this.engineStartTime,
@@ -657,7 +709,10 @@ export class AnthaEngine<State extends AnyObject = AnyObject> extends GenericLis
                             : undefined
                         : this.currentTemplateMap.get(mod);
 
-                this.currentTemplateArray[index] = modTemplate;
+                if (this.currentTemplateArray[index] !== modTemplate) {
+                    hasTemplateChanged = true;
+                    this.currentTemplateArray[index] = modTemplate;
+                }
 
                 if (shouldExecute && !skipped) {
                     this.currentTemplateMap.set(mod, modTemplate);
@@ -668,8 +723,16 @@ export class AnthaEngine<State extends AnyObject = AnyObject> extends GenericLis
                 }
             }
 
-            this.observable.setValue(this.currentTemplateArray);
+            this.currentTemplateArray.length = this.currentMods.length;
+            /** Lit templates can't be compared by content, so only re-render when a mod's changed. */
+            if (hasTemplateChanged) {
+                this.observable.setValue(this.currentTemplateArray);
+            }
             this.currentTick++;
+        } catch (error) {
+            /** Some slots may have been updated without rendering, so make the next tick render. */
+            this.currentTemplateArray.length = 0;
+            throw error;
         } finally {
             makeWritable(this).isTickRunning = false;
         }
