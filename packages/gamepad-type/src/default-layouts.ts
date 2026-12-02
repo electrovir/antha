@@ -481,3 +481,38 @@ export const defaultGamepadLayouts: ReadonlyArray<Readonly<GamepadLayout>> = [
         },
     },
 ];
+
+/**
+ * The layout for a gamepad whose model is unknown, or has no layout, but whose browser reports
+ * `mapping: 'standard'`. It follows the W3C Gamepad API's standard button and axe order, so the
+ * input names are right on any such gamepad, while the device keeps its raw name.
+ *
+ * @category Defaults
+ */
+export const standardMappingGamepadLayout: Readonly<GamepadLayout> = {
+    gamepadModels: [],
+    inputMappings: {
+        'axe-0': KnownInput.LeftStickX,
+        'axe-1': KnownInput.LeftStickY,
+        'axe-2': KnownInput.RightStickX,
+        'axe-3': KnownInput.RightStickY,
+        'button-0': KnownInput.FaceAccept,
+        'button-1': KnownInput.FaceCancel,
+        'button-2': KnownInput.FaceAlt1,
+        'button-3': KnownInput.FaceAlt2,
+        'button-4': KnownInput.L1,
+        'button-5': KnownInput.R1,
+        'button-6': KnownInput.L2,
+        'button-7': KnownInput.R2,
+        'button-8': KnownInput.Select,
+        'button-9': KnownInput.Start,
+        'button-10': KnownInput.L3,
+        'button-11': KnownInput.R3,
+        'button-12': KnownInput.DPadUp,
+        'button-13': KnownInput.DPadDown,
+        'button-14': KnownInput.DPadLeft,
+        'button-15': KnownInput.DPadRight,
+        'button-16': KnownInput.Home,
+    },
+    systemVersions: [],
+};

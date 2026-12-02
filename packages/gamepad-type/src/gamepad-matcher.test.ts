@@ -2,8 +2,9 @@
 
 import {assert, assertWrap} from '@augment-vir/assert';
 import {describe, it, itCases} from '@augment-vir/test';
-import {defaultGamepadLayouts} from './default-layouts.js';
+import {defaultGamepadLayouts, standardMappingGamepadLayout} from './default-layouts.js';
 import {defaultGamepadModelMap} from './default-models.js';
+import {mockGamepads} from './demo/util/gamepad.mock.js';
 import {mockLayouts} from './gamepad-layout.mock.js';
 import {
     GamepadMatcher,
@@ -60,6 +61,29 @@ describe(GamepadMatcher.prototype.findLayout.name, () => {
             input: {
                 gamepad: {
                     deviceName: 'hi this is not real',
+                },
+            },
+            expect: undefined,
+        },
+        {
+            it: 'falls back to the standard layout for an unknown standard gamepad',
+            input: {
+                gamepad: {
+                    ...mockGamepads[0]!,
+                    deviceName: 'hi this is not real',
+                },
+            },
+            expect: standardMappingGamepadLayout,
+        },
+        {
+            it: 'finds nothing for an unknown gamepad without the standard mapping',
+            input: {
+                gamepad: {
+                    deviceName: 'hi this is not real',
+                    deviceDetails: {
+                        ...mockGamepads[0]!.deviceDetails,
+                        mapping: '',
+                    },
                 },
             },
             expect: undefined,

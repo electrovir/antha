@@ -5,7 +5,7 @@ import {
     type PartialWithUndefined,
 } from '@augment-vir/common';
 import {type InputDevice} from 'input-device-handler';
-import {defaultGamepadLayouts} from './default-layouts.js';
+import {defaultGamepadLayouts, standardMappingGamepadLayout} from './default-layouts.js';
 import {defaultGamepadBrandMap, defaultGamepadModelMap} from './default-models.js';
 import {type GamepadLayout} from './gamepad-layout.js';
 import {
@@ -33,11 +33,18 @@ export type GamepadMatcherOptions = PartialWithUndefined<{
 }>;
 
 /**
- * A gamepad to match: its id / name or a device from the input-device-handler package.
+ * A gamepad to match: its id / name or a device from the input-device-handler package. Only a
+ * device carries the browser's `mapping`, which {@link GamepadMatcher.findLayout} needs to fall back
+ * to {@link standardMappingGamepadLayout}.
  *
  * @category Internal
  */
-export type GamepadToMatch = string | Readonly<Pick<InputDevice, 'deviceName'>> | undefined;
+export type GamepadToMatch =
+    | string
+    | Readonly<
+          Pick<InputDevice, 'deviceName'> & PartialWithUndefined<Pick<InputDevice, 'deviceDetails'>>
+      >
+    | undefined;
 
 /**
  * Matches gamepad names to their model, brand, and layout. Model lookups are cached by gamepad
@@ -92,10 +99,21 @@ export class GamepadMatcher {
     }
 
     /**
-     * Finds the layout for the gamepad's model that best matches the system versions. Returns
-     * `undefined` when the gamepad's model is not known or has no layout.
+     * Finds the layout for the gamepad's model that best matches the system versions. When the
+     * gamepad's model is not known or has no layout, returns {@link standardMappingGamepadLayout}
+     * for a device whose browser reports `mapping: 'standard'`, and `undefined` otherwise.
      */
     public findLayout(gamepad: GamepadToMatch): GamepadLayout | undefined {
+        return (
+            this.findModelLayout(gamepad) ??
+            (!check.isString(gamepad) && gamepad?.deviceDetails?.mapping === 'standard'
+                ? standardMappingGamepadLayout
+                : undefined)
+        );
+    }
+
+    /** Finds the layout for the gamepad's model that best matches the system versions. */
+    protected findModelLayout(gamepad: GamepadToMatch): GamepadLayout | undefined {
         const gamepadModel = this.findGamepadModel(gamepad);
 
         if (!gamepadModel) {
