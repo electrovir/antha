@@ -4,10 +4,18 @@ import {assert, assertWrap} from '@augment-vir/assert';
 import {awaitedBlockingMap, awaitedForEach, createArray} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {createAnthaEntity3dSuite} from './antha-entity-3d.mod.js';
+import {type JointDefinition3d} from './entity-joint.js';
 import {EntityStore3d} from './entity-store-3d.js';
 import {createTestStore, emptyEntityUpdateParams} from './entity-store-3d.mock.js';
 import {type ViewCreation3d} from './entity.js';
-import {JointType, ShapeType, type JointDefinition3d} from './physics.js';
+import {JointType} from './joint-settings.js';
+import {ShapeType} from './shape-definitions.js';
+
+function createContainerViewCreation(): ViewCreation3d {
+    return {
+        view: new Container3D(),
+    };
+}
 
 describe(EntityStore3d.name, () => {
     it('places views blended between the last two steps', async () => {
@@ -21,9 +29,7 @@ describe(EntityStore3d.name, () => {
             },
         }) {
             public override createView(): ViewCreation3d {
-                return {
-                    view: new Container3D(),
-                };
+                return createContainerViewCreation();
             }
         }
 
@@ -57,7 +63,7 @@ describe(EntityStore3d.name, () => {
         };
         store.lastStepTime = performance.now() - store.stepDuration.milliseconds / 2;
         await store.renderAllEntities(emptyEntityUpdateParams);
-        const {position, quaternion} = mover.view;
+        const {position, quaternion} = assertWrap.isDefined(mover.view);
 
         const progress = position.x / 2;
         /** A quaternion around y turns by twice the arc cosine of `w`. */
@@ -79,6 +85,92 @@ describe(EntityStore3d.name, () => {
                     6,
                 ],
                 angleMatchesPosition: true,
+            },
+        );
+        store.destroy();
+    });
+
+    it('leaves the view alone while the body is at rest', async () => {
+        const suite = createAnthaEntity3dSuite();
+        const store = await createTestStore(suite);
+
+        class Still extends suite.defineEntity({
+            key: 'Still',
+            physics: {
+                type: BodyType.Static,
+            },
+        }) {
+            public override createView(): ViewCreation3d {
+                return createContainerViewCreation();
+            }
+        }
+
+        const still = await store.addEntity(Still);
+        await store.renderAllEntities(emptyEntityUpdateParams);
+        const view = assertWrap.isDefined(still.view);
+        view.position.x = 7;
+        await store.renderAllEntities(emptyEntityUpdateParams);
+
+        assert.strictEquals(view.position.x, 7);
+        store.destroy();
+    });
+
+    it('moves the view of a sleeping body that is teleported', async () => {
+        const suite = createAnthaEntity3dSuite();
+        const store = await createTestStore(suite);
+
+        class Sleeper extends suite.defineEntity({
+            key: 'Sleeper',
+            physics: {
+                type: BodyType.Dynamic,
+                shapes: [
+                    {
+                        type: ShapeType.Sphere,
+                        radius: 1,
+                    },
+                ],
+            },
+        }) {
+            public override createView(): ViewCreation3d {
+                return createContainerViewCreation();
+            }
+        }
+
+        const sleeper = await store.addEntity(Sleeper);
+        sleeper.physics.setAwake(false);
+        await awaitedForEach(
+            createArray(2, () => undefined),
+            async () => {
+                await store.updateAllEntities(emptyEntityUpdateParams);
+            },
+        );
+        await store.renderAllEntities(emptyEntityUpdateParams);
+        const view = assertWrap.isDefined(sleeper.view);
+        const asleepX = view.position.x;
+
+        sleeper.physics.setPosition({
+            x: 5,
+            y: 3,
+            z: 1,
+        });
+        await store.renderAllEntities(emptyEntityUpdateParams);
+
+        assert.deepEquals(
+            {
+                asleepX,
+                teleportedPosition: [
+                    view.position.x,
+                    view.position.y,
+                    view.position.z,
+                ].map((value) => Math.round(value * 100) / 100),
+            },
+            {
+                asleepX: 0,
+                teleportedPosition: [
+                    5,
+                    3,
+                    1,
+                ],
             },
         );
         store.destroy();

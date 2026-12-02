@@ -3,11 +3,11 @@ import {BodyType, EntityDestroyEvent, EntityEvent} from '@antha/entity-core';
 import {assert} from '@augment-vir/assert';
 import {describe, it} from '@augment-vir/test';
 import {defineShape} from 'object-shape-tester';
-import {Graphics, ParticleContainer} from 'pixi.js';
+import {Graphics} from 'pixi.js';
 import {createAnthaEntity2dSuite} from './antha-entity-2d.mod.js';
 import {createTestStore, emptyEntityUpdateParams} from './entity-store-2d.mock.js';
 import {type ViewCreation2d} from './entity.js';
-import {ShapeType} from './physics.js';
+import {ShapeType} from './shape-definitions.js';
 
 const coordsParamsShape = defineShape({
     x: 0,
@@ -323,7 +323,7 @@ describe('ViewEntity', () => {
         store.destroy();
     });
 
-    it('creates a hidden ParticleContainer when createView returns no view', async () => {
+    it('creates no view, and is never in bounds, when createView returns no view', async () => {
         const suite = createAnthaEntity2dSuite();
         const store = await createTestStore(suite);
 
@@ -338,8 +338,17 @@ describe('ViewEntity', () => {
         }
 
         const instance = await store.addEntity(NoView);
-        assert.instanceOf(instance.view, ParticleContainer);
-        assert.isFalse(instance.view.visible);
+
+        assert.deepEquals(
+            {
+                view: instance.view,
+                isInBounds: instance.isInBounds(),
+            },
+            {
+                view: undefined,
+                isInBounds: false,
+            },
+        );
     });
 
     it('preserves asset keys', () => {

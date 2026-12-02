@@ -1,12 +1,12 @@
 import {BodyType} from '@antha/entity-core';
 import {Container3D} from '@antha/graphics-3d';
-import {assert} from '@augment-vir/assert';
+import {assert, assertWrap} from '@augment-vir/assert';
 import {awaitedForEach, createArray} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {createAnthaEntity3dSuite} from './antha-entity-3d.mod.js';
 import {createTestStore, emptyEntityUpdateParams} from './entity-store-3d.mock.js';
 import {type ViewCreation3d} from './entity.js';
-import {ShapeType, type EntityPhysicsDefinition} from './physics.js';
+import {type EntityPhysicsDefinition, ShapeType} from './shape-definitions.js';
 
 const ballPhysics = {
     type: BodyType.Dynamic,
@@ -50,7 +50,7 @@ describe('BaseEntity3d', () => {
                 z: 3,
             },
         });
-        const view = ball.view;
+        const view = assertWrap.isDefined(ball.view);
         const placement = {
             isInScene: view.parent === store.view3d.root,
             position: {
@@ -87,12 +87,13 @@ describe('BaseEntity3d', () => {
         const {store, Ball} = await createBallStore();
 
         const ball = await store.addEntity(Ball);
+        const destroyedView = assertWrap.isDefined(ball.view);
         store.removeEntity(ball);
 
         assert.deepEquals(
             {
-                isInScene: !!ball.view.parent,
-                isDestroyed: ball.view.destroyed,
+                isInScene: !!destroyedView.parent,
+                isDestroyed: destroyedView.destroyed,
             },
             {
                 isInScene: false,
@@ -102,7 +103,7 @@ describe('BaseEntity3d', () => {
         store.destroy();
     });
 
-    it('creates a hidden view outside the scene when createView returns no view', async () => {
+    it('creates no view when createView returns no view', async () => {
         const suite = createAnthaEntity3dSuite();
         const store = await createTestStore(suite);
 
@@ -112,16 +113,7 @@ describe('BaseEntity3d', () => {
 
         const logic = await store.addEntity(Logic);
 
-        assert.deepEquals(
-            {
-                isVisible: logic.view.visible,
-                hasParent: !!logic.view.parent,
-            },
-            {
-                isVisible: false,
-                hasParent: false,
-            },
-        );
+        assert.isUndefined(logic.view);
         store.destroy();
     });
 

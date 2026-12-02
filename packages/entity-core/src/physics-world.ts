@@ -79,16 +79,16 @@ export type EntityHit<Hit> = {
  * @category Internal
  */
 export type ContactEvents<Hit = unknown> = {
-    started: ContactPair[];
-    ended: ContactPair[];
+    started: ReadonlyArray<ContactPair>;
+    ended: ReadonlyArray<ContactPair>;
     /** Each pair is the sensor's entity id, then the id of the entity that entered it. */
-    sensorStarted: ContactPair[];
+    sensorStarted: ReadonlyArray<ContactPair>;
     /** Each pair is the sensor's entity id, then the id of the entity that left it. */
-    sensorEnded: ContactPair[];
+    sensorEnded: ReadonlyArray<ContactPair>;
     /** Each collision appears twice, once as each of its entities sees it. */
-    hits: EntityHit<Hit>[];
+    hits: ReadonlyArray<EntityHit<Hit>>;
     /** The `jointId` of each joint that pulled harder than its force or torque threshold. */
-    strainedJoints: number[];
+    strainedJoints: ReadonlyArray<number>;
 };
 
 /**

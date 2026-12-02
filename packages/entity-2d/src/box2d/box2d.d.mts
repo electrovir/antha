@@ -32,6 +32,7 @@ interface WasmModule {
   _removeShapes(_0: number, _1: number): void;
   _setSleepEnabled(_0: number, _1: number, _2: number): void;
   _readBody(_0: number, _1: number): number;
+  _readBodyTransform(_0: number, _1: number): number;
   _setTransform(_0: number, _1: number, _2: number, _3: number, _4: number, _5: number): void;
   _setVelocity(_0: number, _1: number, _2: number, _3: number): void;
   _setAngularVelocity(_0: number, _1: number, _2: number): void;

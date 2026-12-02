@@ -14,13 +14,10 @@ import {
 } from '@antha/entity-core';
 import {type View3D} from '@antha/graphics-3d';
 import {type AnyObject, type Writable} from '@augment-vir/common';
+import {bodyStateShape, type InitialBodyState} from './body-state.js';
+import {jointDefinition3dShape} from './entity-joint.js';
 import {type BaseEntity3d, type Entity3dConstructor} from './entity.js';
-import {
-    bodyStateShape,
-    jointDefinition3dShape,
-    type InitialBodyState,
-    type PhysicsWorld3d,
-} from './physics.js';
+import {type PhysicsWorld3d} from './physics-world.js';
 
 /**
  * Options for {@link EntityStore.addEntity}.
@@ -116,8 +113,20 @@ export class EntityStore3d<State extends AnyObject = any> extends EntityStore<
 
     /** Moves and turns the view to the body's transform, blended between the last two steps. */
     protected override placeView(entity: BaseEntity3d, progress: number) {
+        const {view} = entity;
         const {previousTransform, currentTransform} = entity.physics;
-        entity.view.position.set(
+        if (
+            !view ||
+            !entity.viewPlacement.recordPlacement({
+                view,
+                previous: previousTransform,
+                current: currentTransform,
+                progress,
+            })
+        ) {
+            return;
+        }
+        view.position.set(
             interpolate({
                 start: previousTransform.position.x,
                 end: currentTransform.position.x,
@@ -134,14 +143,14 @@ export class EntityStore3d<State extends AnyObject = any> extends EntityStore<
                 progress,
             }),
         );
-        entity.view.quaternion
+        view.quaternion
             .copyFrom(previousTransform.rotation)
             .slerp(currentTransform.rotation, progress);
     }
 
     /** Removes the view from the 3D scene. */
     protected override detachView(entity: BaseEntity3d) {
-        entity.view.removeFromParent();
+        entity.view?.removeFromParent();
     }
 
     /** Destroys the entity store, all entities contained inside it, and its physics world. */

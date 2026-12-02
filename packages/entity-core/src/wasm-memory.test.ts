@@ -2,7 +2,9 @@ import {assert} from '@augment-vir/assert';
 import {describe, it} from '@augment-vir/test';
 import {
     readFilterBits,
+    readWasmFloat32At,
     readWasmFloat32s,
+    readWasmInt32At,
     readWasmInt32s,
     readWasmOverlaps,
     writeWasmInputBytes,
@@ -56,6 +58,20 @@ describe(readWasmInt32s.name, () => {
                 ],
             },
         );
+    });
+});
+
+describe('out-of-range reads', () => {
+    it('throws for pointers past the end, below zero, or between elements', () => {
+        const wasmModule = createWasmModule();
+
+        assert.throws(() => readWasmInt32s(wasmModule, 6, 1));
+        assert.throws(() => readWasmFloat32s(wasmModule, 6, 1));
+
+        assert.throws(() => readWasmInt32s(wasmModule, 64, 1));
+        assert.throws(() => readWasmInt32s(wasmModule, -4, 1));
+        assert.throws(() => readWasmFloat32s(wasmModule, 64, 1));
+        assert.throws(() => readWasmFloat32s(wasmModule, -4, 1));
     });
 });
 
@@ -123,6 +139,51 @@ describe(readFilterBits.name, () => {
                 high: 1,
             }),
             0x1_ff_ff_ff_ffn,
+        );
+    });
+});
+
+describe('single value reads', () => {
+    it('reads single values and returns NaN out of range', () => {
+        const wasmModule = createWasmModule();
+        wasmModule.HEAP32.set(
+            [
+                5,
+                6,
+            ],
+            2,
+        );
+        wasmModule.HEAPF32.set([2.5], 6);
+
+        assert.deepEquals(
+            [
+                readWasmInt32At({
+                    wasmModule,
+                    pointer: 8,
+                    index: 1,
+                }),
+                readWasmFloat32At({
+                    wasmModule,
+                    pointer: 24,
+                    index: 0,
+                }),
+                readWasmInt32At({
+                    wasmModule,
+                    pointer: 8,
+                    index: 1000,
+                }),
+                readWasmFloat32At({
+                    wasmModule,
+                    pointer: 24,
+                    index: 1000,
+                }),
+            ],
+            [
+                6,
+                2.5,
+                Number.NaN,
+                Number.NaN,
+            ],
         );
     });
 });

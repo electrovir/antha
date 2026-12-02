@@ -301,6 +301,50 @@ describe(EntityStore.name, () => {
         ]);
     });
 
+    it('waits for async updates and renders before moving on', async () => {
+        const suite = createTestSuite();
+        const log: string[] = [];
+
+        class Slow extends suite.defineEntity({
+            key: 'Slow',
+            paramsShape: defineShape({
+                name: '',
+            }),
+        }) {
+            public override async update() {
+                await Promise.resolve();
+                log.push(`${this.params.name} updated`);
+            }
+
+            public override async render() {
+                await Promise.resolve();
+                log.push(`${this.params.name} rendered`);
+            }
+        }
+
+        const store = createTestStore();
+        await store.addEntity(Slow, {
+            params: {
+                name: 'first',
+            },
+        });
+        await store.addEntity(Slow, {
+            params: {
+                name: 'second',
+            },
+        });
+
+        await store.updateAllEntities(emptyEntityUpdateParams);
+        await store.renderAllEntities(emptyEntityUpdateParams);
+
+        assert.deepEquals(log, [
+            'first updated',
+            'second updated',
+            'first rendered',
+            'second rendered',
+        ]);
+    });
+
     it('defaults to 120 steps per second', () => {
         const store = createTestStore();
 

@@ -11,7 +11,7 @@ import {
     type AnthaEntity2dModState,
 } from './antha-entity-2d.mod.js';
 import {emptyEntityUpdateParams} from './entity-store-2d.mock.js';
-import {ShapeType, type EntityPhysicsDefinition} from './physics.js';
+import {ShapeType, type EntityPhysicsDefinition} from './shape-definitions.js';
 
 const ballPhysics = {
     type: BodyType.Dynamic,

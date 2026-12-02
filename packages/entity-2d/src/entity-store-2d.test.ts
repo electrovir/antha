@@ -1,20 +1,17 @@
 import {BodyType} from '@antha/entity-core';
 import {assert, assertWrap} from '@augment-vir/assert';
-import {awaitedForEach, createArray, type Coords} from '@augment-vir/common';
+import {awaitedForEach, type Coords, createArray} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {defineShape} from 'object-shape-tester';
 import {Graphics} from 'pixi.js';
 import {createAnthaEntity2dSuite} from './antha-entity-2d.mod.js';
+import {bodyStateShape} from './body-state.js';
+import {type JointDefinition2d} from './entity-joint.js';
 import {EntityStore2d, type SerializedEntity2d} from './entity-store-2d.js';
 import {createTestStore, emptyEntityUpdateParams} from './entity-store-2d.mock.js';
 import {type BaseEntity2d, type ViewCreation2d} from './entity.js';
-import {
-    bodyStateShape,
-    JointType,
-    ShapeType,
-    type EntityPhysicsDefinition,
-    type JointDefinition2d,
-} from './physics.js';
+import {JointType} from './joint-settings.js';
+import {type EntityPhysicsDefinition, ShapeType} from './shape-definitions.js';
 
 const ballPhysics = {
     type: BodyType.Dynamic,
@@ -74,6 +71,12 @@ function roundCoords(coords: Readonly<Coords>): Coords {
     return {
         x: Math.round(coords.x * 100) / 100,
         y: Math.round(coords.y * 100) / 100,
+    };
+}
+
+function createGraphicsViewCreation(): ViewCreation2d {
+    return {
+        view: new Graphics(),
     };
 }
 
@@ -377,7 +380,11 @@ describe(EntityStore2d.name, () => {
         class Mover extends suite.defineEntity({
             key: 'Mover',
             physics: ballPhysics,
-        }) {}
+        }) {
+            public override createView(): ViewCreation2d {
+                return createGraphicsViewCreation();
+            }
+        }
 
         const mover = await store.addEntity(Mover, {
             velocity: {
@@ -386,17 +393,18 @@ describe(EntityStore2d.name, () => {
             },
         });
         await store.renderAllEntities(emptyEntityUpdateParams);
-        const beforeAnyStep = mover.view.x;
+        const moverView = assertWrap.isDefined(mover.view);
+        const beforeAnyStep = moverView.x;
 
         await stepTimes(store, 1);
         const lastStepTime = performance.now() - 50;
         store.lastStepTime = lastStepTime;
         await store.renderAllEntities(emptyEntityUpdateParams);
-        const halfwayX = mover.view.x;
+        const halfwayX = moverView.x;
 
         store.lastStepTime = performance.now() + 1000;
         await store.renderAllEntities(emptyEntityUpdateParams);
-        const beforeStepX = mover.view.x;
+        const beforeStepX = moverView.x;
 
         store.lastStepTime = performance.now() - 1000;
         await store.renderAllEntities(emptyEntityUpdateParams);
@@ -406,13 +414,58 @@ describe(EntityStore2d.name, () => {
                 beforeAnyStep,
                 isHalfway: halfwayX > 0.4 && halfwayX < 0.6,
                 beforeStepX,
-                afterStepX: Math.round(mover.view.x * 100) / 100,
+                afterStepX: Math.round(moverView.x * 100) / 100,
             },
             {
                 beforeAnyStep: 0,
                 isHalfway: true,
                 beforeStepX: 0,
                 afterStepX: 1,
+            },
+        );
+        store.destroy();
+    });
+
+    it('moves the view of a sleeping body that is teleported', async () => {
+        const suite = createAnthaEntity2dSuite();
+        const store = await createTestStore(suite);
+
+        class Sleeper extends suite.defineEntity({
+            key: 'Sleeper',
+            physics: ballPhysics,
+        }) {
+            public override createView(): ViewCreation2d {
+                return createGraphicsViewCreation();
+            }
+        }
+
+        const sleeper = await store.addEntity(Sleeper);
+        sleeper.physics.setAwake(false);
+        await stepTimes(store, 2);
+        await store.renderAllEntities(emptyEntityUpdateParams);
+        const view = assertWrap.isDefined(sleeper.view);
+        const asleepPosition = roundCoords(view.position);
+
+        sleeper.physics.setPosition({
+            x: 5,
+            y: 3,
+        });
+        await store.renderAllEntities(emptyEntityUpdateParams);
+
+        assert.deepEquals(
+            {
+                asleepPosition,
+                teleportedPosition: roundCoords(view.position),
+            },
+            {
+                asleepPosition: {
+                    x: 0,
+                    y: 0,
+                },
+                teleportedPosition: {
+                    x: 5,
+                    y: 3,
+                },
             },
         );
         store.destroy();
@@ -425,7 +478,11 @@ describe(EntityStore2d.name, () => {
         class Spinner extends suite.defineEntity({
             key: 'Spinner',
             physics: ballPhysics,
-        }) {}
+        }) {
+            public override createView(): ViewCreation2d {
+                return createGraphicsViewCreation();
+            }
+        }
 
         const spinner = await store.addEntity(Spinner);
         spinner.physics.previousTransform = {
@@ -445,7 +502,7 @@ describe(EntityStore2d.name, () => {
         store.lastStepTime = performance.now() - store.stepDuration.milliseconds / 2;
         await store.renderAllEntities(emptyEntityUpdateParams);
 
-        assert.isTrue(Math.abs(spinner.view.rotation - Math.PI) < 0.02);
+        assert.isTrue(Math.abs(assertWrap.isDefined(spinner.view).rotation - Math.PI) < 0.02);
         store.destroy();
     });
 
@@ -504,7 +561,7 @@ describe(EntityStore2d.name, () => {
             {
                 foundBefore,
                 foundAfter: [...store.getEntities(Ball)],
-                isViewOnStage: store.pixi.stage.children.includes(ball.view),
+                isViewOnStage: store.pixi.stage.children.includes(assertWrap.isDefined(ball.view)),
             },
             {
                 foundBefore: [

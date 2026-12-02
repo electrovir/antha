@@ -12,14 +12,11 @@ import {
 } from '@antha/entity-core';
 import {type PixiApplication} from '@antha/graphics-2d';
 import {type AnyObject, type Writable} from '@augment-vir/common';
+import {bodyStateShape, type InitialBodyState} from './body-state.js';
+import {jointDefinition2dShape} from './entity-joint.js';
 import {type BaseEntity2d, type Entity2dConstructor} from './entity.js';
-import {
-    bodyStateShape,
-    jointDefinition2dShape,
-    type InitialBodyState,
-    type PhysicsOptions,
-    type PhysicsWorld2d,
-} from './physics.js';
+import {type PhysicsWorld2d} from './physics-world.js';
+import {type PhysicsOptions} from './world-settings.js';
 
 /**
  * Options for {@link EntityStore.addEntity}.
@@ -127,8 +124,20 @@ export class EntityStore2d<State extends AnyObject = any> extends EntityStore<
 
     /** Moves and turns the view to the body's transform, blended between the last two steps. */
     protected override placeView(entity: BaseEntity2d, progress: number) {
+        const {view} = entity;
         const {previousTransform, currentTransform} = entity.physics;
-        entity.view.position.set(
+        if (
+            !view ||
+            !entity.viewPlacement.recordPlacement({
+                view,
+                previous: previousTransform,
+                current: currentTransform,
+                progress,
+            })
+        ) {
+            return;
+        }
+        view.position.set(
             interpolate({
                 start: previousTransform.position.x,
                 end: currentTransform.position.x,
@@ -140,7 +149,7 @@ export class EntityStore2d<State extends AnyObject = any> extends EntityStore<
                 progress,
             }),
         );
-        entity.view.rotation = interpolateAngle({
+        view.rotation = interpolateAngle({
             start: previousTransform.rotation,
             end: currentTransform.rotation,
             progress,
@@ -149,8 +158,10 @@ export class EntityStore2d<State extends AnyObject = any> extends EntityStore<
 
     /** Removes the view from the PixiJS stage. */
     protected override detachView(entity: BaseEntity2d) {
-        // eslint-disable-next-line unicorn/prefer-dom-node-remove
-        this.pixi.stage.removeChild(entity.view);
+        if (entity.view) {
+            // eslint-disable-next-line unicorn/prefer-dom-node-remove
+            this.pixi.stage.removeChild(entity.view);
+        }
     }
 
     /** Destroys the entity store, all entities contained inside it, and its physics world. */

@@ -17,7 +17,7 @@ import {
     type EntityStore2dPhysicsOptions,
 } from './entity-store-2d.js';
 import {BaseEntity2d, type Entity2dConstructor} from './entity.js';
-import {PhysicsWorld2d} from './physics.js';
+import {PhysicsWorld2d} from './physics-world.js';
 
 /**
  * Params for `defineLogicEntity`.

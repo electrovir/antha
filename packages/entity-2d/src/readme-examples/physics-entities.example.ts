@@ -76,7 +76,7 @@ class BallEntity extends defineEntity({
     }
 
     public override contactStart(otherEntity: BaseEntity2d) {
-        if (otherEntity instanceof FloorEntity) {
+        if (this.view && otherEntity instanceof FloorEntity) {
             this.view.tint = '#ff4444';
         }
     }

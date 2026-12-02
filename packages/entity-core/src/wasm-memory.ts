@@ -1,5 +1,4 @@
-import {assertWrap} from '@augment-vir/assert';
-import {createArray, removeDuplicates} from '@augment-vir/common';
+import {removeDuplicates, type Tuple} from '@augment-vir/common';
 
 /**
  * The parts of an Emscripten-built physics module that the wasm memory helpers use.
@@ -23,8 +22,17 @@ function copyWasmNumbers<const Count extends number>(
     count: Count,
 ) {
     const start = pointer / memory.BYTES_PER_ELEMENT;
+    if (!(Number.isInteger(start) && start >= 0 && start + count <= memory.length)) {
+        throw new Error(
+            `Cannot read ${count} wasm numbers at ${pointer}: memory only holds ${memory.length}.`,
+        );
+    }
+    const copy: number[] = [];
     /** Spreading a `subarray` instead is several times slower, and this runs for every body read. */
-    return createArray(count, (index) => assertWrap.isDefined(memory[start + index]));
+    for (let index = 0; index < count; index++) {
+        copy.push(memory[start + index] satisfies number | undefined as number);
+    }
+    return copy satisfies number[] as Tuple<number, Count>;
 }
 
 /**
@@ -40,6 +48,44 @@ export function readWasmInt32s<const Count extends number>(
     count: Count,
 ) {
     return copyWasmNumbers(wasmModule.HEAP32, pointer, count);
+}
+
+/**
+ * Reads one int32 that a binding wrote into wasm memory, `index` ints after `pointer`. Copies
+ * nothing into an array, for bindings read after every step. Unlike {@link readWasmInt32s}, an
+ * out-of-range read returns `NaN` instead of throwing.
+ *
+ * @category Internal
+ */
+export function readWasmInt32At({
+    wasmModule,
+    pointer,
+    index,
+}: Readonly<{
+    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAP32'>>;
+    pointer: number;
+    index: number;
+}>) {
+    return wasmModule.HEAP32[pointer / Int32Array.BYTES_PER_ELEMENT + index] ?? Number.NaN;
+}
+
+/**
+ * Reads one float32 that a binding wrote into wasm memory, `index` floats after `pointer`. Copies
+ * nothing into an array, for bindings read after every step. Unlike {@link readWasmFloat32s}, an
+ * out-of-range read returns `NaN` instead of throwing.
+ *
+ * @category Internal
+ */
+export function readWasmFloat32At({
+    wasmModule,
+    pointer,
+    index,
+}: Readonly<{
+    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAPF32'>>;
+    pointer: number;
+    index: number;
+}>) {
+    return wasmModule.HEAPF32[pointer / Float32Array.BYTES_PER_ELEMENT + index] ?? Number.NaN;
 }
 
 /**

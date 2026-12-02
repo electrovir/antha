@@ -1,0 +1,1939 @@
+import {BodyType} from '@antha/entity-core';
+import {assert, assertWrap} from '@augment-vir/assert';
+import {awaitedForEach, createArray, mapObjectValues, round, selectFrom} from '@augment-vir/common';
+import {describe, it} from '@augment-vir/test';
+import {checkValidShape} from 'object-shape-tester';
+import {bodyStateShape, type BodyState} from './body-state.js';
+import {EntityPhysics2d} from './entity-physics.js';
+import {PhysicsWorld2d} from './physics-world.js';
+import {
+    ballDefinition,
+    createWall,
+    roundCoords,
+    stepWorld,
+    touchingFilter,
+} from './physics-world.mock.js';
+import {ShapeType, type PhysicsShapeDefinition} from './shape-definitions.js';
+
+describe(EntityPhysics2d.name, () => {
+    it('reads and writes body state', async () => {
+        const world = await PhysicsWorld2d.create();
+        const ball = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                position: {
+                    x: 1,
+                    y: 2,
+                },
+                rotation: 0.5,
+                velocity: {
+                    x: 3,
+                    y: 4,
+                },
+                angularVelocity: 1,
+            },
+        });
+        const initialState = ball.getState();
+
+        ball.setPosition({
+            x: 10,
+            y: 20,
+        });
+        ball.setRotation(-1);
+        ball.setVelocity({
+            x: 0,
+            y: 0,
+        });
+        ball.setAngularVelocity(2);
+
+        assert.deepEquals(
+            {
+                initialState: {
+                    ...initialState,
+                    sleepThreshold: round(initialState.sleepThreshold, {
+                        digits: 3,
+                    }),
+                    rotation:
+                        Math.round(
+                            Math.atan2(initialState.rotation.sine, initialState.rotation.cosine) *
+                                100,
+                        ) / 100,
+                },
+                position: ball.getPosition(),
+                rotation: Math.round(ball.getRotation() * 100) / 100,
+                velocity: ball.getVelocity(),
+                angularVelocity: ball.getAngularVelocity(),
+            },
+            {
+                initialState: {
+                    position: {
+                        x: 1,
+                        y: 2,
+                    },
+                    rotation: 0.5,
+                    velocity: {
+                        x: 3,
+                        y: 4,
+                    },
+                    angularVelocity: 1,
+                    type: BodyType.Dynamic,
+                    gravityScale: 1,
+                    linearDamping: 0,
+                    angularDamping: 0,
+                    sleepThreshold: 0.05,
+                    isSleepDisabled: false,
+                    enableHitEvents: false,
+                    isDisabled: false,
+                    isBullet: false,
+                    motionLocks: {
+                        linearX: false,
+                        linearY: false,
+                        angularZ: false,
+                    },
+                    material: {},
+                    shapes: undefined,
+                    massData: undefined,
+                },
+                position: {
+                    x: 10,
+                    y: 20,
+                },
+                rotation: -1,
+                velocity: {
+                    x: 0,
+                    y: 0,
+                },
+                angularVelocity: 2,
+            },
+        );
+        world.destroy();
+    });
+
+    it('locks motion along locked axes and turning', async () => {
+        const world = await PhysicsWorld2d.create();
+        const body = world.createBody({
+            definition: {
+                ...ballDefinition,
+                motionLocks: {
+                    linearY: true,
+                    angularZ: true,
+                },
+            },
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                velocity: {
+                    x: 1,
+                    y: 2,
+                },
+                angularVelocity: 3,
+            },
+        });
+        world.step(1 / 60);
+
+        assert.deepEquals(
+            {
+                velocity: roundCoords(body.getVelocity()),
+                angularVelocity: body.getAngularVelocity(),
+            },
+            {
+                velocity: {
+                    x: 1,
+                    y: 0,
+                },
+                angularVelocity: 0,
+            },
+        );
+        world.destroy();
+    });
+
+    it('reads and changes body settings', async () => {
+        const world = await PhysicsWorld2d.create();
+        world.setGravity({
+            x: 0,
+            y: -10,
+        });
+        const floating = world.createBody({
+            definition: {
+                ...ballDefinition,
+                gravityScale: 0,
+                isBullet: true,
+                motionLocks: {
+                    linearX: true,
+                },
+            },
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {},
+        });
+        const disabled = world.createBody({
+            definition: {
+                ...ballDefinition,
+                isDisabled: true,
+            },
+            filter: touchingFilter,
+            entityId: 2,
+            bodyState: {
+                position: {
+                    x: 10,
+                    y: 0,
+                },
+            },
+        });
+        /** Body state wins over the definition, as when loading a snapshot. */
+        const restored = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 3,
+            bodyState: {
+                ...floating.getState(),
+                position: {
+                    x: 20,
+                    y: 0,
+                },
+            },
+        });
+        world.step(1 / 60);
+        const initial = {
+            floating: floating.getState(),
+            disabled: disabled.getState(),
+            restoredVelocityY: restored.getVelocity().y,
+        };
+
+        floating.setType(BodyType.Kinematic);
+        floating.setBullet(false);
+        floating.setGravityScale(3);
+        floating.setMotionLocks({
+            angularZ: true,
+        });
+        disabled.setEnabled(true);
+        restored.setAwake(false);
+
+        assert.deepEquals(
+            {
+                floating: selectFrom(initial.floating, {
+                    velocity: true,
+                    type: true,
+                    gravityScale: true,
+                    isDisabled: true,
+                    isBullet: true,
+                    motionLocks: true,
+                }),
+                disabledPosition: initial.disabled.position,
+                disabledIsDisabled: initial.disabled.isDisabled,
+                restoredVelocityY: initial.restoredVelocityY,
+                changed: {
+                    type: floating.getType(),
+                    isBullet: floating.isBullet(),
+                    gravityScale: floating.getGravityScale(),
+                    motionLocks: floating.getMotionLocks(),
+                    disabledIsEnabled: disabled.isEnabled(),
+                    restoredIsAwake: restored.isAwake(),
+                    floatingIsAwake: floating.isAwake(),
+                },
+            },
+            {
+                floating: {
+                    velocity: {
+                        x: 0,
+                        y: 0,
+                    },
+                    type: BodyType.Dynamic,
+                    gravityScale: 0,
+                    isDisabled: false,
+                    isBullet: true,
+                    motionLocks: {
+                        linearX: true,
+                        linearY: false,
+                        angularZ: false,
+                    },
+                },
+                disabledPosition: {
+                    x: 10,
+                    y: 0,
+                },
+                disabledIsDisabled: true,
+                restoredVelocityY: 0,
+                changed: {
+                    type: BodyType.Kinematic,
+                    isBullet: false,
+                    gravityScale: 3,
+                    motionLocks: {
+                        linearX: false,
+                        linearY: false,
+                        angularZ: true,
+                    },
+                    disabledIsEnabled: true,
+                    restoredIsAwake: false,
+                    floatingIsAwake: true,
+                },
+            },
+        );
+        world.destroy();
+    });
+
+    it('snaps the previous transform on teleports but not on steps', async () => {
+        const world = await PhysicsWorld2d.create();
+        const ball = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                velocity: {
+                    x: 1,
+                    y: 0,
+                },
+            },
+        });
+
+        world.step(1);
+        ball.recordStep();
+        const afterStep = {
+            previous: ball.previousTransform.position.x,
+            current: ball.currentTransform.position.x,
+        };
+        ball.setPosition({
+            x: 5,
+            y: 0,
+        });
+        const afterTeleport = {
+            previous: ball.previousTransform.position.x,
+            current: ball.currentTransform.position.x,
+        };
+        ball.setRotation(1);
+
+        assert.deepEquals(
+            {
+                afterStep,
+                afterTeleport,
+                rotationsMatch: ball.previousTransform.rotation === ball.currentTransform.rotation,
+            },
+            {
+                afterStep: {
+                    previous: 0,
+                    current: 1,
+                },
+                afterTeleport: {
+                    previous: 5,
+                    current: 5,
+                },
+                rotationsMatch: true,
+            },
+        );
+        world.destroy();
+    });
+
+    it('keeps bodies without shapes moving', async () => {
+        const world = await PhysicsWorld2d.create();
+        const spinner = world.createBody({
+            definition: {
+                type: BodyType.Kinematic,
+            },
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                angularVelocity: 2,
+            },
+        });
+        await awaitedForEach(
+            createArray(240, () => undefined),
+            () => {
+                world.step(1 / 120);
+            },
+        );
+
+        assert.strictEquals(spinner.getAngularVelocity(), 2);
+        world.destroy();
+    });
+
+    it('applies forces and impulses', async () => {
+        const world = await PhysicsWorld2d.create();
+        const pushed = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {},
+        });
+        const kicked = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 2,
+            bodyState: {
+                position: {
+                    x: 10,
+                    y: 0,
+                },
+            },
+        });
+
+        pushed.applyForce({
+            x: pushed.getMass(),
+            y: 0,
+        });
+        kicked.applyImpulse({
+            x: 0,
+            y: kicked.getMass(),
+        });
+        world.step(1);
+
+        assert.deepEquals(
+            {
+                pushed: pushed.getVelocity(),
+                kicked: kicked.getVelocity(),
+            },
+            {
+                pushed: {
+                    x: 1,
+                    y: 0,
+                },
+                kicked: {
+                    x: 0,
+                    y: 1,
+                },
+            },
+        );
+        world.destroy();
+    });
+
+    it('pushes and spins bodies at points', async () => {
+        const world = await PhysicsWorld2d.create();
+        const [
+            pushed,
+            kicked,
+            twisted,
+            spun,
+        ] = createArray(4, (index) => {
+            return world.createBody({
+                definition: ballDefinition,
+                filter: {
+                    category: 1n,
+                    mask: 0n,
+                },
+                entityId: index + 1,
+                bodyState: {
+                    position: {
+                        x: index * 10,
+                        y: 0,
+                    },
+                },
+            });
+        });
+        /** A solid circle of radius 1 resists spinning with half of its mass. */
+        const inertia = pushed.getMass() / 2;
+        const stepSeconds = 1 / 60;
+
+        pushed.applyForceAtPoint({
+            force: {
+                x: 0,
+                y: pushed.getMass() / stepSeconds,
+            },
+            point: {
+                x: 1,
+                y: 0,
+            },
+        });
+        kicked.applyImpulseAtPoint({
+            impulse: {
+                x: 0,
+                y: kicked.getMass(),
+            },
+            point: {
+                x: 11,
+                y: 0,
+            },
+        });
+        twisted.applyTorque(inertia / stepSeconds);
+        spun.applyAngularImpulse(inertia);
+        world.step(stepSeconds);
+
+        assert.deepEquals(
+            [
+                pushed,
+                kicked,
+                twisted,
+                spun,
+            ].map((body) => {
+                return {
+                    velocity: roundCoords(body.getVelocity()),
+                    angularVelocity: round(body.getAngularVelocity(), {
+                        digits: 3,
+                    }),
+                };
+            }),
+            [
+                {
+                    velocity: {
+                        x: 0,
+                        y: 1,
+                    },
+                    angularVelocity: 2,
+                },
+                {
+                    velocity: {
+                        x: 0,
+                        y: 1,
+                    },
+                    angularVelocity: 2,
+                },
+                {
+                    velocity: {
+                        x: 0,
+                        y: 0,
+                    },
+                    angularVelocity: 1,
+                },
+                {
+                    velocity: {
+                        x: 0,
+                        y: 0,
+                    },
+                    angularVelocity: 1,
+                },
+            ],
+        );
+        world.destroy();
+    });
+
+    it('converts points and vectors between body and world space', async () => {
+        const world = await PhysicsWorld2d.create();
+        const body = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                position: {
+                    x: 1,
+                    y: 2,
+                },
+                rotation: Math.PI / 2,
+                angularVelocity: 1,
+            },
+        });
+
+        assert.deepEquals(
+            {
+                worldPoint: roundCoords(
+                    body.getWorldPoint({
+                        x: 1,
+                        y: 0,
+                    }),
+                ),
+                localPoint: roundCoords(
+                    body.getLocalPoint({
+                        x: 1,
+                        y: 3,
+                    }),
+                ),
+                worldVector: roundCoords(
+                    body.getWorldVector({
+                        x: 1,
+                        y: 0,
+                    }),
+                ),
+                localVector: roundCoords(
+                    body.getLocalVector({
+                        x: 0,
+                        y: 1,
+                    }),
+                ),
+                pointVelocity: roundCoords(
+                    body.getPointVelocity({
+                        x: 2,
+                        y: 2,
+                    }),
+                ),
+            },
+            {
+                worldPoint: {
+                    x: 1,
+                    y: 3,
+                },
+                localPoint: {
+                    x: 1,
+                    y: 0,
+                },
+                worldVector: {
+                    x: 0,
+                    y: 1,
+                },
+                localVector: {
+                    x: 1,
+                    y: 0,
+                },
+                pointVelocity: {
+                    x: 0,
+                    y: 1,
+                },
+            },
+        );
+        world.destroy();
+    });
+
+    it('changes shape materials and keeps them in body state', async () => {
+        const world = await PhysicsWorld2d.create();
+        const wall = createWall(world);
+        const ball = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                position: {
+                    x: 5,
+                    y: 3,
+                },
+                velocity: {
+                    x: 0,
+                    y: -10,
+                },
+            },
+        });
+        const originalMass = ball.getMass();
+        ball.setMaterial({
+            density: 2,
+            restitution: 1,
+        });
+        ball.setMaterial({
+            friction: 0.1,
+            restitution: undefined,
+        });
+        const copy = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 2,
+            bodyState: {
+                position: {
+                    x: 20,
+                    y: 0,
+                },
+                material: ball.getState().material,
+            },
+        });
+        stepWorld(world, 30);
+
+        assert.deepEquals(
+            {
+                masses: [
+                    originalMass,
+                    ball.getMass(),
+                    copy.getMass(),
+                ].map((mass) => {
+                    return round(mass, {
+                        digits: 2,
+                    });
+                }),
+                material: ball.getMaterial(),
+                copyMaterial: copy.getMaterial(),
+                isBouncingUp: ball.getVelocity().y > 5,
+                wallMaterial: wall.getState().material,
+            },
+            {
+                masses: [
+                    3.14,
+                    6.28,
+                    6.28,
+                ],
+                material: {
+                    density: 2,
+                    restitution: 1,
+                    friction: 0.1,
+                },
+                copyMaterial: {
+                    density: 2,
+                    restitution: 1,
+                    friction: 0.1,
+                },
+                isBouncingUp: true,
+                wallMaterial: {},
+            },
+        );
+        world.destroy();
+    });
+
+    it('moves kinematic bodies to their target transforms', async () => {
+        const world = await PhysicsWorld2d.create();
+        const platform = world.createBody({
+            definition: {
+                type: BodyType.Kinematic,
+                shapes: ballDefinition.shapes,
+            },
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {},
+        });
+        platform.setTargetTransform({
+            position: {
+                x: 1,
+                y: 2,
+            },
+            rotation: 0.5,
+            stepSeconds: 1 / 60,
+        });
+        world.step(1 / 60);
+        const first = {
+            position: roundCoords(platform.getPosition()),
+            rotation: round(platform.getRotation(), {
+                digits: 2,
+            }),
+        };
+        platform.setTargetTransform({
+            position: {
+                x: 3,
+                y: 2,
+            },
+            stepSeconds: 1 / 60,
+        });
+        world.step(1 / 60);
+
+        assert.deepEquals(
+            {
+                first,
+                second: {
+                    position: roundCoords(platform.getPosition()),
+                    rotation: round(platform.getRotation(), {
+                        digits: 2,
+                    }),
+                },
+            },
+            {
+                first: {
+                    position: {
+                        x: 1,
+                        y: 2,
+                    },
+                    rotation: 0.5,
+                },
+                second: {
+                    position: {
+                        x: 3,
+                        y: 2,
+                    },
+                    rotation: 0.5,
+                },
+            },
+        );
+        world.destroy();
+    });
+
+    it('only collides one-way shapes from the side they point to', async () => {
+        /** A 20 wide, 2 tall platform centered on the origin, in a world with downward gravity. */
+        async function createPlatformWorld(rotation: Readonly<BodyState['rotation']>) {
+            const world = await PhysicsWorld2d.create();
+            world.setGravity({
+                x: 0,
+                y: -10,
+            });
+            world.createBody({
+                definition: {
+                    type: BodyType.Static,
+                    shapes: [
+                        {
+                            type: ShapeType.Box,
+                            width: 20,
+                            height: 2,
+                            oneWayDirection: {
+                                x: 0,
+                                y: 1,
+                            },
+                        },
+                    ],
+                },
+                filter: touchingFilter,
+                entityId: 0,
+                bodyState: {
+                    rotation,
+                },
+            });
+            return world;
+        }
+        const world = await createPlatformWorld(bodyStateShape.default.rotation);
+        const [
+            landing,
+            risingThrough,
+            fastRising,
+            fastFalling,
+            stoppingHalfway,
+        ] = [
+            {
+                x: -8,
+                y: 3,
+                velocityY: 0,
+            },
+            {
+                x: -4,
+                y: -3,
+                velocityY: 12,
+            },
+            {
+                x: 0,
+                y: -3,
+                velocityY: 400,
+            },
+            {
+                x: 4,
+                y: 3,
+                velocityY: -400,
+            },
+            /** Peaks with its center half a unit above the platform's center. */
+            {
+                x: 8,
+                y: -3,
+                velocityY: Math.sqrt(2 * 10 * 3.5),
+            },
+        ].map(({x, y, velocityY}, index) => {
+            return world.createBody({
+                definition: ballDefinition,
+                filter: touchingFilter,
+                entityId: index + 1,
+                bodyState: {
+                    position: {
+                        x,
+                        y,
+                    },
+                    velocity: {
+                        x: 0,
+                        y: velocityY,
+                    },
+                },
+            });
+        });
+        world.step(1 / 60);
+        const fastRisingAfterOneStep = assertWrap.isDefined(fastRising).getPosition().y;
+        stepWorld(world, 179);
+
+        const flippedWorld = await createPlatformWorld({
+            cosine: -1,
+            sine: 0,
+        });
+        const fallingThroughFlipped = flippedWorld.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                position: {
+                    x: 0,
+                    y: 3,
+                },
+            },
+        });
+        createArray(120, () => flippedWorld.step(1 / 60));
+
+        assert.deepEquals(
+            {
+                isFastRisingAboveAfterOneStep: fastRisingAfterOneStep > 1,
+                restingHeights: [
+                    landing,
+                    risingThrough,
+                    fastFalling,
+                ].map((ball) => {
+                    return round(assertWrap.isDefined(ball).getPosition().y, {
+                        digits: 1,
+                    });
+                }),
+                isStoppingHalfwayBelow: assertWrap.isDefined(stoppingHalfway).getPosition().y < -3,
+                isFallingThroughFlipped: fallingThroughFlipped.getPosition().y < -3,
+            },
+            {
+                isFastRisingAboveAfterOneStep: true,
+                restingHeights: [
+                    2,
+                    2,
+                    2,
+                ],
+                isStoppingHalfwayBelow: true,
+                isFallingThroughFlipped: true,
+            },
+        );
+        world.destroy();
+        flippedWorld.destroy();
+    });
+
+    it('collides shapes by collision group over their filters', async () => {
+        const world = await PhysicsWorld2d.create();
+        const pairs = (
+            [
+                {
+                    collisionGroup: 1,
+                    filter: {
+                        category: 1n,
+                        mask: 0n,
+                    },
+                },
+                {
+                    collisionGroup: -1,
+                    filter: touchingFilter,
+                },
+                {
+                    collisionGroup: undefined,
+                    filter: touchingFilter,
+                },
+            ] as const
+        ).map(({collisionGroup, filter}, pairIndex) => {
+            return createArray(2, (index) => {
+                return world.createBody({
+                    definition: {
+                        type: BodyType.Dynamic,
+                        shapes: [
+                            {
+                                ...ballDefinition.shapes[0],
+                                collisionGroup,
+                            },
+                        ],
+                    },
+                    filter,
+                    entityId: pairIndex * 2 + index + 1,
+                    bodyState: {
+                        position: {
+                            x: index,
+                            y: pairIndex * 10,
+                        },
+                    },
+                });
+            });
+        });
+        stepWorld(world, 30);
+
+        assert.deepEquals(
+            pairs.map(
+                ([
+                    first,
+                    second,
+                ]) => {
+                    return second.getPosition().x - first.getPosition().x > 1.9;
+                },
+            ),
+            [
+                true,
+                false,
+                true,
+            ],
+        );
+        world.destroy();
+    });
+
+    it('rolls and slides bodies by surface material', async () => {
+        const world = await PhysicsWorld2d.create();
+        world.setGravity({
+            x: 0,
+            y: -10,
+        });
+        const floorShape = {
+            type: ShapeType.Box,
+            width: 10,
+            height: 1,
+        } as const satisfies PhysicsShapeDefinition;
+        const bodies = (
+            [
+                {
+                    rollingResistance: 0,
+                },
+                {
+                    rollingResistance: 0.5,
+                },
+                {
+                    tangentSpeed: 2,
+                },
+            ] as const
+        ).map((floorMaterial, index) => {
+            world.createBody({
+                definition: {
+                    type: BodyType.Static,
+                    shapes: [
+                        {
+                            ...floorShape,
+                            material: floorMaterial,
+                        },
+                    ],
+                },
+                filter: touchingFilter,
+                entityId: index * 2 + 1,
+                bodyState: {
+                    position: {
+                        x: index * 20,
+                        y: 0,
+                    },
+                },
+            });
+            return world.createBody({
+                definition: {
+                    type: BodyType.Dynamic,
+                    shapes: [
+                        index === 2
+                            ? {
+                                  type: ShapeType.Box,
+                                  width: 1,
+                                  height: 1,
+                              }
+                            : ballDefinition.shapes[0],
+                    ],
+                },
+                filter: touchingFilter,
+                entityId: index * 2 + 2,
+                bodyState: {
+                    position: {
+                        x: index * 20,
+                        y: 1.5,
+                    },
+                    velocity: {
+                        x: index === 2 ? 0 : 4,
+                        y: 0,
+                    },
+                },
+            });
+        });
+        stepWorld(world, 60);
+
+        assert.deepEquals(
+            {
+                rolledSpeeds: bodies.slice(0, 2).map((body) => body.getVelocity().x > 2),
+                conveyorSpeed: round(bodies[2]?.getVelocity().x ?? 0, {
+                    digits: 1,
+                }),
+            },
+            {
+                rolledSpeeds: [
+                    true,
+                    false,
+                ],
+                conveyorSpeed: 2,
+            },
+        );
+        world.destroy();
+    });
+
+    it('replaces shapes and keeps them in body state', async () => {
+        const world = await PhysicsWorld2d.create();
+        const boxShapes = [
+            {
+                type: ShapeType.Box,
+                width: 2,
+                height: 4,
+            },
+        ] as const satisfies ReadonlyArray<PhysicsShapeDefinition>;
+        const ball = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {},
+        });
+        const definitionShapes = ball.getShapes();
+        ball.setMaterial({
+            density: 2,
+        });
+        ball.setShapes(boxShapes);
+        const state = ball.getState();
+        const copy = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 2,
+            bodyState: {
+                ...state,
+                position: {
+                    x: 20,
+                    y: 0,
+                },
+            },
+        });
+        const failedReplacements = [
+            [
+                {
+                    type: ShapeType.Polygon,
+                    points: createArray(3, (index) => {
+                        return {
+                            x: index,
+                            y: 0,
+                        };
+                    }),
+                },
+            ],
+            [
+                {
+                    type: ShapeType.Box,
+                    width: 2,
+                    height: 2,
+                    cornerRadius: 2,
+                },
+            ],
+        ] as const satisfies ReadonlyArray<ReadonlyArray<PhysicsShapeDefinition>>;
+        const failureMessages = failedReplacements.map((shapes) => {
+            try {
+                ball.setShapes(shapes);
+                return undefined;
+            } catch (error) {
+                return assertWrap.instanceOf(error, Error).message;
+            }
+        });
+
+        assert.deepEquals(
+            {
+                definitionShapes,
+                stateShapes: state.shapes,
+                shapes: ball.getShapes(),
+                masses: [
+                    ball.getMass(),
+                    copy.getMass(),
+                ],
+                failureMessages,
+                isValidState: checkValidShape(state, bodyStateShape),
+            },
+            {
+                definitionShapes: [...ballDefinition.shapes],
+                stateShapes: [...boxShapes],
+                shapes: [...boxShapes],
+                masses: [
+                    16,
+                    16,
+                ],
+                failureMessages: [
+                    'Polygon points must not all lie on one line.',
+                    'A box corner radius must be from 0 to half its smallest side, got 2.',
+                ],
+                isValidState: true,
+            },
+        );
+        world.destroy();
+    });
+
+    it('lets shapeless bodies sleep once they get shapes', async () => {
+        const world = await PhysicsWorld2d.create();
+        const body = world.createBody({
+            definition: {
+                type: BodyType.Dynamic,
+            },
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {},
+        });
+        body.setShapes(ballDefinition.shapes);
+        stepWorld(world, 120);
+
+        assert.isFalse(body.isAwake());
+        world.destroy();
+    });
+
+    it('records the final transform of a body that falls asleep, then records again once it wakes', async () => {
+        const world = await PhysicsWorld2d.create();
+        const body = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                position: {
+                    x: 3,
+                    y: 0,
+                },
+            },
+        });
+        stepWorld(world, 120);
+        body.recordStep();
+        const asleepTransform = body.currentTransform;
+        body.recordStep();
+
+        assert.deepEquals(
+            {
+                isAwake: body.isAwake(),
+                previousIsCurrent: body.previousTransform === body.currentTransform,
+                x: body.currentTransform.position.x,
+                unchangedWhileAsleep: body.currentTransform === asleepTransform,
+            },
+            {
+                isAwake: false,
+                previousIsCurrent: true,
+                x: 3,
+                unchangedWhileAsleep: true,
+            },
+        );
+
+        body.setVelocity({
+            x: 1,
+            y: 0,
+        });
+        world.step(1 / 60);
+        body.recordStep();
+
+        assert.deepEquals(
+            {
+                previousIsAsleepTransform: body.previousTransform === asleepTransform,
+                currentIsNew: body.currentTransform !== asleepTransform,
+            },
+            {
+                previousIsAsleepTransform: true,
+                currentIsNew: true,
+            },
+        );
+        world.destroy();
+    });
+
+    it('changes damping, sleep, and hit event settings and keeps them in body state', async () => {
+        const world = await PhysicsWorld2d.create();
+        const body = world.createBody({
+            definition: {
+                ...ballDefinition,
+                linearDamping: 1,
+                angularDamping: 1,
+            },
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                linearDamping: 2,
+                sleepThreshold: 3,
+                isSleepDisabled: true,
+                enableHitEvents: true,
+            },
+        });
+        const initialSettings = {
+            linearDamping: body.getLinearDamping(),
+            angularDamping: body.getAngularDamping(),
+            sleepThreshold: body.getSleepThreshold(),
+            isSleepEnabled: body.isSleepEnabled(),
+            areHitEventsEnabled: body.areHitEventsEnabled(),
+        };
+        body.setLinearDamping(4);
+        body.setAngularDamping(5);
+        body.setSleepThreshold(6);
+        body.setSleepEnabled(true);
+        body.setHitEventsEnabled(false);
+
+        assert.deepEquals(
+            {
+                initialSettings,
+                state: selectFrom(body.getState(), {
+                    linearDamping: true,
+                    angularDamping: true,
+                    sleepThreshold: true,
+                    isSleepDisabled: true,
+                    enableHitEvents: true,
+                }),
+            },
+            {
+                initialSettings: {
+                    linearDamping: 2,
+                    angularDamping: 1,
+                    sleepThreshold: 3,
+                    isSleepEnabled: false,
+                    areHitEventsEnabled: true,
+                },
+                state: {
+                    linearDamping: 4,
+                    angularDamping: 5,
+                    sleepThreshold: 6,
+                    isSleepDisabled: false,
+                    enableHitEvents: false,
+                },
+            },
+        );
+        world.destroy();
+    });
+
+    it('only lets bodies sleep while sleep is enabled and they are slower than the threshold', async () => {
+        const world = await PhysicsWorld2d.create();
+        const bodies = [
+            {
+                isSleepDisabled: true,
+            },
+            {
+                isSleepDisabled: false,
+            },
+            {
+                sleepThreshold: 3,
+                velocity: {
+                    x: 1,
+                    y: 0,
+                },
+            },
+            {
+                velocity: {
+                    x: 1,
+                    y: 0,
+                },
+            },
+        ].map((bodyState, index) => {
+            return world.createBody({
+                definition: ballDefinition,
+                filter: {
+                    category: 1n,
+                    mask: 0n,
+                },
+                entityId: index,
+                bodyState: {
+                    ...bodyState,
+                    position: {
+                        x: index * 10,
+                        y: 0,
+                    },
+                    gravityScale: 0,
+                },
+            });
+        });
+        stepWorld(world, 120);
+        const awakeAfterSteps = bodies.map((body) => body.isAwake());
+        assertWrap.isDefined(bodies[1]).setSleepEnabled(false);
+
+        assert.deepEquals(
+            {
+                awakeAfterSteps,
+                awakeAfterDisablingSleep: assertWrap.isDefined(bodies[1]).isAwake(),
+            },
+            {
+                awakeAfterSteps: [
+                    true,
+                    false,
+                    false,
+                    true,
+                ],
+                awakeAfterDisablingSleep: true,
+            },
+        );
+        world.destroy();
+    });
+
+    it('reports hits only while hit events are enabled', async () => {
+        const world = await PhysicsWorld2d.create();
+        const ball = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                velocity: {
+                    x: 10,
+                    y: 0,
+                },
+            },
+        });
+        createWall(world);
+        const hitsWhileDisabled = stepWorld(world, 60).flatMap((events) => events.hits);
+        ball.setHitEventsEnabled(true);
+        ball.setPosition({
+            x: 0,
+            y: 0,
+        });
+        ball.setVelocity({
+            x: 10,
+            y: 0,
+        });
+        const hitsWhileEnabled = stepWorld(world, 60).flatMap((events) => events.hits);
+        ball.setShapes(ballDefinition.shapes);
+        ball.setPosition({
+            x: 0,
+            y: 0,
+        });
+        ball.setVelocity({
+            x: 10,
+            y: 0,
+        });
+        const hitsWithNewShapes = stepWorld(world, 60).flatMap((events) => events.hits);
+
+        assert.deepEquals(
+            [
+                hitsWhileDisabled,
+                hitsWhileEnabled,
+                hitsWithNewShapes,
+            ].map((hits) => hits.length),
+            [
+                0,
+                2,
+                2,
+            ],
+        );
+        world.destroy();
+    });
+
+    it('overrides mass data through shape, density, and type changes', async () => {
+        const world = await PhysicsWorld2d.create();
+        const massData = {
+            mass: 10,
+            center: {
+                x: 0.5,
+                y: 0,
+            },
+            rotationalInertia: 2,
+        };
+        const body = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {},
+        });
+        const massFromShapes = round(body.getMass(), {
+            digits: 3,
+        });
+        body.setMassData(massData);
+        const overridden = body.getMassData();
+        body.setShapes([
+            {
+                type: ShapeType.Box,
+                width: 2,
+                height: 2,
+            },
+        ]);
+        const afterShapes = body.getMass();
+        body.setMaterial({
+            density: 3,
+        });
+        const afterDensity = body.getMass();
+        body.setType(BodyType.Static);
+        const whileStatic = body.getMass();
+        body.setType(BodyType.Dynamic);
+        const afterType = body.getMass();
+        const state = body.getState().massData;
+        body.setMassData(undefined);
+        const loaded = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 2,
+            bodyState: {
+                massData,
+            },
+        });
+
+        assert.deepEquals(
+            {
+                massFromShapes,
+                overridden,
+                afterShapes,
+                afterDensity,
+                whileStatic,
+                afterType,
+                state,
+                restored: body.getMass(),
+                restoredState: body.getState().massData,
+                loaded: loaded.getMassData(),
+                invalid: [
+                    () => {
+                        return body.setMassData({
+                            ...massData,
+                            mass: -1,
+                        });
+                    },
+                    () => {
+                        return world.createBody({
+                            definition: ballDefinition,
+                            filter: touchingFilter,
+                            entityId: 3,
+                            bodyState: {
+                                massData: {
+                                    ...massData,
+                                    rotationalInertia: Number.NaN,
+                                },
+                            },
+                        });
+                    },
+                ].map((callback) => {
+                    try {
+                        callback();
+                        return undefined;
+                    } catch (error) {
+                        return (error as Error).message;
+                    }
+                }),
+            },
+            {
+                massFromShapes: 3.142,
+                overridden: massData,
+                afterShapes: 10,
+                afterDensity: 10,
+                whileStatic: 0,
+                afterType: 10,
+                state: massData,
+                restored: 12,
+                restoredState: undefined,
+                loaded: massData,
+                invalid: [
+                    'Mass and rotational inertia must be 0 or more, got -1 and 2.',
+                    'Mass and rotational inertia must be 0 or more, got 10 and NaN.',
+                ],
+            },
+        );
+        world.destroy();
+    });
+
+    it('finds points, rays, and bounds on one body', async () => {
+        const world = await PhysicsWorld2d.create();
+        const wall = createWall(world);
+        const blocker = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 4,
+            bodyState: {
+                position: {
+                    x: 2,
+                    y: 0,
+                },
+                gravityScale: 0,
+            },
+        });
+        const segment = world.createBody({
+            definition: {
+                type: BodyType.Static,
+                shapes: [
+                    {
+                        type: ShapeType.Segment,
+                        point1: {
+                            x: -1,
+                            y: 0,
+                        },
+                        point2: {
+                            x: 1,
+                            y: 0,
+                        },
+                    },
+                ],
+            },
+            filter: touchingFilter,
+            entityId: 5,
+            bodyState: {
+                position: {
+                    x: 0,
+                    y: 10,
+                },
+            },
+        });
+        const shapeless = world.createBody({
+            definition: undefined,
+            filter: touchingFilter,
+            entityId: 6,
+            bodyState: {
+                position: {
+                    x: 0,
+                    y: -10,
+                },
+            },
+        });
+        const hit = assertWrap.isDefined(
+            wall.castRay({
+                origin: {
+                    x: 0,
+                    y: 0,
+                },
+                translation: {
+                    x: 10,
+                    y: 0,
+                },
+            }),
+        );
+
+        assert.deepEquals(
+            {
+                bounds: mapObjectValues(wall.getBounds(), (corner, coords) => {
+                    return roundCoords(coords);
+                }),
+                shapelessBounds: shapeless.getBounds(),
+                hit: {
+                    ...hit,
+                    point: roundCoords(hit.point),
+                    normal: roundCoords(hit.normal),
+                    fraction: round(hit.fraction, {
+                        digits: 3,
+                    }),
+                },
+                miss: wall.castRay({
+                    origin: {
+                        x: 0,
+                        y: 5,
+                    },
+                    translation: {
+                        x: 10,
+                        y: 0,
+                    },
+                }),
+                shapelessHit: shapeless.castRay({
+                    origin: {
+                        x: 0,
+                        y: -10,
+                    },
+                    translation: {
+                        x: 1,
+                        y: 0,
+                    },
+                }),
+                closestOutside: wall.getClosestPoint({
+                    x: 0,
+                    y: 0,
+                }),
+                closestInside: wall.getClosestPoint({
+                    x: 5,
+                    y: 0.5,
+                }),
+                closestOnSegment: segment.getClosestPoint({
+                    x: 3,
+                    y: 12,
+                }),
+                closestShapeless: shapeless.getClosestPoint({
+                    x: 0,
+                    y: 0,
+                }),
+                containsPoint: [
+                    wall.containsPoint({
+                        x: 5,
+                        y: 0,
+                    }),
+                    wall.containsPoint({
+                        x: 0,
+                        y: 0,
+                    }),
+                    segment.containsPoint({
+                        x: 0,
+                        y: 10,
+                    }),
+                    blocker.containsPoint({
+                        x: 2.5,
+                        y: 0,
+                    }),
+                ],
+            },
+            {
+                bounds: {
+                    lowerBound: {
+                        x: 3.98,
+                        y: -1.02,
+                    },
+                    upperBound: {
+                        x: 6.02,
+                        y: 1.02,
+                    },
+                },
+                shapelessBounds: {
+                    lowerBound: {
+                        x: 0,
+                        y: -10,
+                    },
+                    upperBound: {
+                        x: 0,
+                        y: -10,
+                    },
+                },
+                hit: {
+                    entityId: 3,
+                    point: {
+                        x: 4,
+                        y: 0,
+                    },
+                    normal: {
+                        x: -1,
+                        y: 0,
+                    },
+                    fraction: 0.4,
+                },
+                miss: undefined,
+                shapelessHit: undefined,
+                closestOutside: {
+                    x: 4,
+                    y: 0,
+                },
+                closestInside: {
+                    x: 5,
+                    y: 0.5,
+                },
+                closestOnSegment: {
+                    x: 1,
+                    y: 10,
+                },
+                closestShapeless: undefined,
+                containsPoint: [
+                    true,
+                    false,
+                    false,
+                    true,
+                ],
+            },
+        );
+        world.destroy();
+    });
+
+    it('reads velocities at points that move with the body', async () => {
+        const world = await PhysicsWorld2d.create();
+        const body = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                position: {
+                    x: 2,
+                    y: 0,
+                },
+                rotation: Math.PI / 2,
+                velocity: {
+                    x: 1,
+                    y: 0,
+                },
+                angularVelocity: 1,
+            },
+        });
+
+        assert.deepEquals(
+            {
+                local: roundCoords(
+                    body.getLocalPointVelocity({
+                        x: 1,
+                        y: 0,
+                    }),
+                ),
+                world: roundCoords(
+                    body.getPointVelocity({
+                        x: 2,
+                        y: 1,
+                    }),
+                ),
+            },
+            {
+                local: {
+                    x: 0,
+                    y: 0,
+                },
+                world: {
+                    x: 0,
+                    y: 0,
+                },
+            },
+        );
+        world.destroy();
+    });
+
+    it('blows bodies with wind and clears forces', async () => {
+        const world = await PhysicsWorld2d.create();
+        /** A square's lift cancels out between its two faces that face the wind. */
+        const tiltedPlate = [
+            {
+                type: ShapeType.Box,
+                width: 2,
+                height: 0.2,
+            },
+        ] as const;
+        const bodies = [
+            {
+                shapes: ballDefinition.shapes,
+                drag: 1,
+            },
+            {
+                shapes: ballDefinition.shapes,
+                drag: 1,
+                velocity: 10,
+            },
+            {
+                shapes: ballDefinition.shapes,
+                drag: 0,
+                velocity: 10,
+            },
+            {
+                shapes: tiltedPlate,
+                drag: 1,
+            },
+            {
+                shapes: tiltedPlate,
+                drag: 1,
+                lift: 1,
+            },
+            {
+                shapes: [
+                    {
+                        type: ShapeType.Segment,
+                        point1: {
+                            x: -1,
+                            y: 0,
+                        },
+                        point2: {
+                            x: 1,
+                            y: 0,
+                        },
+                    },
+                ] as const,
+                drag: 1,
+            },
+        ].map(({shapes, drag, lift, velocity}, index) => {
+            const body = world.createBody({
+                definition: {
+                    type: BodyType.Dynamic,
+                    shapes,
+                },
+                filter: {
+                    category: 1n,
+                    mask: 0n,
+                },
+                entityId: index,
+                bodyState: {
+                    position: {
+                        x: index * 10,
+                        y: 0,
+                    },
+                    rotation: Math.PI / 8,
+                    velocity: {
+                        x: velocity ?? 0,
+                        y: 0,
+                    },
+                    gravityScale: 0,
+                },
+            });
+            body.applyWind({
+                wind: {
+                    x: 10,
+                    y: 0,
+                },
+                drag,
+                lift,
+            });
+            return body;
+        });
+        const cleared = world.createBody({
+            definition: ballDefinition,
+            filter: {
+                category: 1n,
+                mask: 0n,
+            },
+            entityId: 9,
+            bodyState: {
+                position: {
+                    x: 0,
+                    y: 20,
+                },
+                gravityScale: 0,
+            },
+        });
+        cleared.applyForce({
+            x: 10,
+            y: 10,
+        });
+        cleared.clearForces();
+        world.step(1 / 60);
+
+        assert.deepEquals(
+            [
+                ...bodies,
+                cleared,
+            ].map((body) => {
+                return roundCoords(body.getVelocity());
+            }),
+            [
+                {
+                    x: 0.65,
+                    y: 0,
+                },
+                {
+                    x: 10,
+                    y: 0,
+                },
+                {
+                    x: 10.65,
+                    y: 0,
+                },
+                {
+                    x: 2.43,
+                    y: 0,
+                },
+                {
+                    x: 2.43,
+                    y: -1.628,
+                },
+                {
+                    x: 0,
+                    y: 0,
+                },
+                {
+                    x: 0,
+                    y: 0,
+                },
+            ],
+        );
+        world.destroy();
+    });
+
+    it('wakes bodies touching a body', async () => {
+        const world = await PhysicsWorld2d.create();
+        world.setGravity({
+            x: 0,
+            y: 10,
+        });
+        const ground = createWall(world);
+        const ball = world.createBody({
+            definition: ballDefinition,
+            filter: touchingFilter,
+            entityId: 1,
+            bodyState: {
+                position: {
+                    x: 5,
+                    y: -2,
+                },
+            },
+        });
+        stepWorld(world, 180);
+        const awakeBefore = ball.isAwake();
+        ground.wakeTouching();
+
+        assert.deepEquals(
+            {
+                awakeBefore,
+                awakeAfter: ball.isAwake(),
+            },
+            {
+                awakeBefore: false,
+                awakeAfter: true,
+            },
+        );
+        world.destroy();
+    });
+
+    it('reads which entities are inside sensor shapes', async () => {
+        const world = await PhysicsWorld2d.create();
+        const sensor = world.createBody({
+            definition: {
+                type: BodyType.Static,
+                shapes: [
+                    {
+                        type: ShapeType.Box,
+                        width: 4,
+                        height: 4,
+                        isSensor: true,
+                    },
+                    {
+                        type: ShapeType.Box,
+                        width: 4,
+                        height: 4,
+                        isSensor: true,
+                    },
+                    {
+                        type: ShapeType.Circle,
+                        radius: 1,
+                    },
+                ],
+            },
+            filter: touchingFilter,
+            entityId: 5,
+            bodyState: {},
+        });
+        const [
+            kept,
+            destroyed,
+        ] = [
+            1,
+            2,
+        ].map((entityId) => {
+            return world.createBody({
+                definition: ballDefinition,
+                filter: touchingFilter,
+                entityId,
+                bodyState: {
+                    gravityScale: 0,
+                },
+            });
+        });
+        const beforeStep = sensor.getSensorOverlaps();
+        world.step(1 / 60);
+        world.destroyBody(assertWrap.isDefined(destroyed));
+
+        assert.deepEquals(
+            {
+                beforeStep,
+                afterStep: sensor.getSensorOverlaps(),
+                notSensor: assertWrap.isDefined(kept).getSensorOverlaps(),
+            },
+            {
+                beforeStep: [],
+                afterStep: [
+                    1,
+                ],
+                notSensor: [],
+            },
+        );
+        world.destroy();
+    });
+});

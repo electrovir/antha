@@ -393,8 +393,8 @@ EMSCRIPTEN_KEEPALIVE void setHitEventThreshold( uint32_t world, float speed )
 	b2World_SetHitEventThreshold( b2LoadWorldId( world ), speed );
 }
 
-// Settings are in `worldSettingsTemplate`'s order in physics.ts, with booleans inverted where the
-// template names them for being disabled.
+// Settings are in `worldSettingsTemplate`'s order in world-settings.ts, with booleans inverted
+// where the template names them for being disabled.
 EMSCRIPTEN_KEEPALIVE float* readDefaultWorldSettings( void )
 {
 	b2WorldDef def = b2DefaultWorldDef();
@@ -693,6 +693,20 @@ EMSCRIPTEN_KEEPALIVE float* readBody( int32_t index, int32_t tag )
 	written[5] = velocity.x;
 	written[6] = velocity.y;
 	written[7] = b2Body_GetAngularVelocity( bodyId );
+	return written;
+}
+
+// Writes x, y, angle, and 1 if the body is awake or 0 if it is not, all as floats. A cheaper
+// `readBody` for the transform recorded after every step.
+EMSCRIPTEN_KEEPALIVE float* readBodyTransform( int32_t index, int32_t tag )
+{
+	b2BodyId bodyId = loadBodyId( index, tag );
+	b2Transform transform = b2Body_GetTransform( bodyId );
+	float* written = reserveOutput( 4 * sizeof( float ) );
+	written[0] = transform.p.x;
+	written[1] = transform.p.y;
+	written[2] = b2Rot_GetAngle( transform.q );
+	written[3] = b2Body_IsAwake( bodyId ) ? 1.0f : 0.0f;
 	return written;
 }
 

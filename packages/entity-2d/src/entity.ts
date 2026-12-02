@@ -3,6 +3,7 @@ import {
     type BaseEntityAssetDefinitions,
     type EntityConstructor,
     type EntityConstructorParams,
+    ViewPlacement,
 } from '@antha/entity-core';
 import {type PixiApplication} from '@antha/graphics-2d';
 import {
@@ -11,9 +12,9 @@ import {
     type PartialWithUndefined,
     type Writable,
 } from '@augment-vir/common';
-import {ParticleContainer, type Container} from 'pixi.js';
+import {type Container} from 'pixi.js';
 import {type EntityStore2d} from './entity-store-2d.js';
-import {type PhysicsWorld2d} from './physics.js';
+import {type PhysicsWorld2d} from './physics-world.js';
 
 /**
  * A constructor that creates a 2D entity, as well as the static entity data that should be attached
@@ -64,10 +65,14 @@ export abstract class BaseEntity2d<
     /** The entity store to add all entities to. */
     public declare readonly entityStore: EntityStore2d<State>;
     /**
-     * The entity's PixiJS view. If `createView` returns no view, this is an empty container that is
-     * never added to the stage.
+     * The entity's PixiJS view. `undefined` when `createView` returns no view.
+     *
+     * The entity store overwrites this view's position and rotation only when the body moves, so
+     * offset or rotate a child of the view instead of the view itself.
      */
-    public view!: Container;
+    public view: Container | undefined;
+    /** What the entity store last placed the view at. */
+    public readonly viewPlacement = new ViewPlacement();
     /** Original pixi app. */
     public readonly pixi: PixiApplication;
 
@@ -102,27 +107,27 @@ export abstract class BaseEntity2d<
         if (view) {
             this.view = view;
             /** Pixi can draw a frame before the entity store first places this view. */
-            this.view.position.set(
+            view.position.set(
                 this.physics.currentTransform.position.x,
                 this.physics.currentTransform.position.y,
             );
-            this.view.rotation = this.physics.currentTransform.rotation;
-            this.pixi.stage.addChild(this.view);
-        } else {
-            this.view = new ParticleContainer();
-            this.view.visible = false;
+            view.rotation = this.physics.currentTransform.rotation;
+            this.pixi.stage.addChild(view);
         }
     }
 
     /** Destroys the view and its children. */
     protected override destroyView() {
-        (this.view as typeof this.view | undefined)?.destroy({
+        this.view?.destroy({
             children: true,
         });
         delete (this as Writable<Partial<BaseEntity2d>>).view;
     }
 
-    /** Detects if the current entity is still within the bounds of the render canvas. */
+    /**
+     * Detects if the current entity is still within the bounds of the render canvas. Always `false`
+     * for an entity without a view.
+     */
     public isInBounds(
         options: PartialWithUndefined<{
             /**
@@ -136,6 +141,8 @@ export abstract class BaseEntity2d<
     ): boolean {
         if (this.isDestroyed) {
             throw new Error('Cannot check bounds on destroyed entity.');
+        } else if (!this.view) {
+            return false;
         } else if (options.entirely) {
             return this.pixi.screen.containsRect(this.view.getBounds().rectangle);
         } else {

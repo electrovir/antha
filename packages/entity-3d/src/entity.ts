@@ -3,8 +3,9 @@ import {
     type BaseEntityAssetDefinitions,
     type EntityConstructor,
     type EntityConstructorParams,
+    ViewPlacement,
 } from '@antha/entity-core';
-import {Container3D, type Destroy3DOptions, type View3D} from '@antha/graphics-3d';
+import {type Container3D, type Destroy3DOptions, type View3D} from '@antha/graphics-3d';
 import {
     type AnyObject,
     type MaybePromise,
@@ -12,7 +13,7 @@ import {
     type Writable,
 } from '@augment-vir/common';
 import {type EntityStore3d} from './entity-store-3d.js';
-import {type PhysicsWorld3d} from './physics.js';
+import {type PhysicsWorld3d} from './physics-world.js';
 
 /**
  * A constructor that creates a 3D entity, as well as the static entity data that should be attached
@@ -61,10 +62,14 @@ export abstract class BaseEntity3d<
     /** The entity store to add all entities to. */
     public declare readonly entityStore: EntityStore3d<State>;
     /**
-     * The entity's 3D view. If `createView` returns no view, this is an empty container that is
-     * never added to the scene.
+     * The entity's 3D view. `undefined` when `createView` returns no view.
+     *
+     * The entity store overwrites this view's position and rotation only when the body moves, so
+     * offset or rotate a child of the view instead of the view itself.
      */
-    public view!: Container3D;
+    public view: Container3D | undefined;
+    /** What the entity store last placed the view at. */
+    public readonly viewPlacement = new ViewPlacement();
     /** The 3D scene from `@antha/graphics-3d`. */
     public readonly view3d: View3D;
     /**
@@ -107,19 +112,15 @@ export abstract class BaseEntity3d<
         if (view) {
             this.view = view;
             /** Pixi can draw a frame before the entity store first places this view. */
-            this.view.position.copyFrom(this.physics.currentTransform.position);
-            this.view.quaternion.copyFrom(this.physics.currentTransform.rotation);
-            this.view3d.root.addChild(this.view);
-        } else {
-            this.view = new Container3D({
-                visible: false,
-            });
+            view.position.copyFrom(this.physics.currentTransform.position);
+            view.quaternion.copyFrom(this.physics.currentTransform.rotation);
+            this.view3d.root.addChild(view);
         }
     }
 
     /** Destroys the view with {@link BaseEntity3d.viewDestroyOptions}. */
     protected override destroyView() {
-        (this.view as typeof this.view | undefined)?.destroy(this.viewDestroyOptions);
+        this.view?.destroy(this.viewDestroyOptions);
         delete (this as Writable<Partial<BaseEntity3d>>).view;
     }
 }

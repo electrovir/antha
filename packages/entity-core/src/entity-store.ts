@@ -6,6 +6,7 @@ import {
     awaitedBlockingMap,
     awaitedForEach,
     ConstructorInstanceMap,
+    getOrSetFromMap,
     makeWritable,
     type AbstractConstructor,
     type AnyObject,
@@ -226,6 +227,8 @@ export abstract class EntityStore<
             ];
         }
     >();
+    /** Lets removing an entity find its joints without scanning every joint. */
+    protected readonly jointIdsByEntity = new Map<Entity, Set<number>>();
     /** Validates snapshot entries before {@link EntityStore.loadSnapshot} destroys anything. */
     protected readonly serializedEntityShape: Shape;
     /** Validates snapshot joints before {@link EntityStore.loadSnapshot} destroys anything. */
@@ -304,7 +307,11 @@ export abstract class EntityStore<
                 entity.immediatelyDestroy();
                 continue;
             }
-            await entity.update(updateParams);
+            /** Most updates are synchronous, so only yield to the microtask queue when needed. */
+            const updateResult = entity.update(updateParams);
+            if (updateResult instanceof Promise) {
+                await updateResult;
+            }
             /** Check if the entity was destroyed while updating. */
             // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
             if (entity.isDestroyed) {
@@ -422,7 +429,10 @@ export abstract class EntityStore<
             }
 
             this.placeView(entity, progress);
-            await entity.render(renderParams);
+            const renderResult = entity.render(renderParams);
+            if (renderResult instanceof Promise) {
+                await renderResult;
+            }
         }
     }
 
@@ -469,25 +479,36 @@ export abstract class EntityStore<
             joint,
             entities: [...entities],
         });
+        entities.forEach((entity) => {
+            getOrSetFromMap(this.jointIdsByEntity, entity, () => new Set()).add(jointId);
+        });
         return joint;
     }
 
     /** Disconnects a joint from {@link EntityStore.addJoint}. Does nothing if it was already removed. */
     public removeJoint(joint: JointOf<World>) {
         this.assertNotDestroyed();
-        if (this.jointsById.delete(joint.jointId)) {
-            this.physicsWorld.destroyJoint(joint);
+        const stored = this.jointsById.get(joint.jointId);
+        if (!stored) {
+            return;
         }
+        this.jointsById.delete(joint.jointId);
+        stored.entities.forEach((entity) => {
+            this.jointIdsByEntity.get(entity)?.delete(joint.jointId);
+        });
+        this.physicsWorld.destroyJoint(joint);
     }
 
     /** Remove an entity, and its joints, body, and view, from the store. */
     public removeEntity(entity: Entity) {
         this.assertNotDestroyed();
-        this.jointsById.forEach((stored) => {
-            if (stored.entities.includes(entity)) {
+        this.jointIdsByEntity.get(entity)?.forEach((jointId) => {
+            const stored = this.jointsById.get(jointId);
+            if (stored) {
                 this.removeJoint(stored.joint);
             }
         });
+        this.jointIdsByEntity.delete(entity);
         this.currentEntityInstances.delete(entity);
         this.entityInstanceMap.remove(entity);
         this.entitiesById.delete(entity.entityId);
@@ -760,6 +781,7 @@ export abstract class EntityStore<
         this.currentEntityInstances.clear();
         this.entitiesById.clear();
         this.jointsById.clear();
+        this.jointIdsByEntity.clear();
         this.entityInstanceMap.destroy();
         this.physicsWorld.destroy();
         delete (this as Writable<Partial<EntityStore>>).listenTarget;
