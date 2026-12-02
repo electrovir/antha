@@ -4,14 +4,14 @@ import {describe, it} from '@augment-vir/test';
 import {
     type SteamGamepadRumble,
     type SteamGamepadSnapshot,
-    steamVirtualGamepadIdPart,
     toSteamGamepadId,
 } from '../steam/steam-virtual-gamepad.js';
 import {installSteamGamepadShim} from './steam-gamepad-shim.js';
 
-const otherGamepad = {
-    id: 'Other Gamepad (Vendor: 1234 Product: 5678)',
-    index: 1,
+/** A physical controller Steam also wraps in one of its virtual gamepads. */
+const physicalGamepad = {
+    id: 'Xbox 360 Wireless Receiver (STANDARD GAMEPAD Vendor: 045e Product: 02a1)',
+    index: 0,
 };
 
 function createSnapshot(slot: number): SteamGamepadSnapshot {
@@ -32,11 +32,11 @@ async function withShim(
     ) => MaybePromise<void>,
 ) {
     const nativeGamepads = [
+        physicalGamepad,
         {
             id: toSteamGamepadId('Microsoft X-Box 360 pad 1'),
-            index: 0,
+            index: 1,
         },
-        otherGamepad,
         null,
         null,
     ] satisfies (Pick<Gamepad, 'id' | 'index'> | null)[] as (Gamepad | null)[];
@@ -53,7 +53,6 @@ async function withShim(
         const listeners: ((pads: ReadonlyArray<SteamGamepadSnapshot>) => void)[] = [];
         const sentRumbles: SteamGamepadRumble[] = [];
         installSteamGamepadShim({
-            replacedIdPart: steamVirtualGamepadIdPart,
             sendRumble(rumble) {
                 sentRumbles.push(rumble);
             },
@@ -88,7 +87,7 @@ function readGamepadIds() {
 }
 
 describe(installSteamGamepadShim.name, () => {
-    it('replaces the gamepad Chromium merged with every Steam gamepad', async () => {
+    it('replaces every Chromium gamepad with the Steam gamepads at their slot indexes', async () => {
         await withShim(({sendGamepads}) => {
             sendGamepads([
                 createSnapshot(1),
@@ -100,23 +99,41 @@ describe(installSteamGamepadShim.name, () => {
                     id: toSteamGamepadId('Microsoft X-Box 360 pad 0'),
                     index: 0,
                 },
-                otherGamepad,
                 {
                     id: toSteamGamepadId('Microsoft X-Box 360 pad 1'),
-                    index: 2,
+                    index: 1,
+                },
+            ]);
+        });
+    });
+    it('keeps the other gamepads at their indexes while one is disconnected', async () => {
+        await withShim(({sendGamepads}) => {
+            sendGamepads([
+                createSnapshot(0),
+                createSnapshot(2),
+            ]);
+
+            assert.deepEquals(readGamepadIds(), [
+                {
+                    id: toSteamGamepadId('Microsoft X-Box 360 pad 0'),
+                    index: 0,
                 },
                 null,
+                {
+                    id: toSteamGamepadId('Microsoft X-Box 360 pad 2'),
+                    index: 2,
+                },
             ]);
         });
     });
     it("keeps Chromium's gamepads until Steam gamepads arrive", async () => {
         await withShim(() => {
             assert.deepEquals(readGamepadIds(), [
+                physicalGamepad,
                 {
                     id: toSteamGamepadId('Microsoft X-Box 360 pad 1'),
-                    index: 0,
+                    index: 1,
                 },
-                otherGamepad,
                 null,
                 null,
             ]);
@@ -127,7 +144,7 @@ describe(installSteamGamepadShim.name, () => {
             sendGamepads([
                 createSnapshot(1),
             ]);
-            const actuator = assertWrap.isDefined(navigator.getGamepads()[0]?.vibrationActuator);
+            const actuator = assertWrap.isDefined(navigator.getGamepads()[1]?.vibrationActuator);
 
             const results = await Promise.all([
                 actuator.playEffect('dual-rumble', {
@@ -168,7 +185,7 @@ describe(installSteamGamepadShim.name, () => {
             sendGamepads([
                 createSnapshot(1),
             ]);
-            const actuator = assertWrap.isDefined(navigator.getGamepads()[0]?.vibrationActuator);
+            const actuator = assertWrap.isDefined(navigator.getGamepads()[1]?.vibrationActuator);
             const playing = actuator.playEffect('dual-rumble', {
                 duration: 1000,
                 startDelay: 1000,

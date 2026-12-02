@@ -5,9 +5,9 @@ import {
 
 /**
  * Replaces `navigator.getGamepads` in the game page so it returns the Steam virtual gamepads the
- * Electron main process reads, in place of the ones Chromium reports. Gamepads that are not Steam
- * virtual gamepads keep their Chromium index. Until `subscribe` delivers at least one gamepad,
- * Chromium's own list is returned unchanged.
+ * Electron main process reads, in place of every gamepad Chromium reports, each at the index of its
+ * Steam slot. Until `subscribe` delivers at least one gamepad, Chromium's own list is returned
+ * unchanged.
  *
  * Each Steam virtual gamepad's `vibrationActuator` plays `dual-rumble` effects through
  * `sendRumble`, and rejects `trigger-rumble` effects with a `NotSupportedError`.
@@ -18,12 +18,9 @@ import {
  * @category Internal
  */
 export function installSteamGamepadShim({
-    replacedIdPart,
     sendRumble,
     subscribe,
 }: Readonly<{
-    /** Part of the id of every gamepad Chromium reports that this replaces. */
-    replacedIdPart: string;
     sendRumble: (rumble: SteamGamepadRumble) => void;
     subscribe: (listener: (pads: ReadonlyArray<SteamGamepadSnapshot>) => void) => void;
 }>) {
@@ -118,42 +115,29 @@ export function installSteamGamepadShim({
 
         /**
          * Chromium merges every Steam virtual gamepad into one, which usually reads a gamepad
-         * nobody is using.
+         * nobody is using. Every other gamepad it reports is a physical controller, and Chromium's
+         * ids can't tell which of them Steam already wraps in a virtual gamepad, so keeping them
+         * would report wrapped controllers twice. Chromium also only reports a gamepad after its
+         * first button press, so letting them take indexes would move Steam gamepads between
+         * indexes mid-game.
          */
-        const keptPads = nativePads.filter(
-            (pad): pad is Gamepad => !!pad && !pad.id.includes(replacedIdPart),
-        );
-        const slotCount = nativePads.length + latest.pads.length;
-        const freeIndexes = [...new Array<undefined>(slotCount).keys()].filter(
-            (index) => !keptPads.some((pad) => pad.index === index),
-        );
-        const sortedSteamPads = latest.pads.toSorted((a, b) => a.slot - b.slot);
-        const steamPads = freeIndexes.flatMap((index, order): Gamepad[] => {
-            const steamPad = sortedSteamPads[order];
+        const padCount = Math.max(...latest.pads.map((steamPad) => steamPad.slot)) + 1;
+
+        return [...new Array<undefined>(padCount).keys()].map((slot): Gamepad | null => {
+            const steamPad = latest.pads.find((pad) => pad.slot === slot);
 
             return steamPad
-                ? [
-                      {
-                          axes: steamPad.axes,
-                          buttons: steamPad.buttons,
-                          id: steamPad.id,
-                          index,
-                          connected: true,
-                          mapping: 'standard',
-                          timestamp: latest.timestamp,
-                          vibrationActuator: readActuator(steamPad.slot),
-                      },
-                  ]
-                : [];
-        });
-        const allPads = [
-            ...keptPads,
-            ...steamPads,
-        ];
-        const padCount = Math.max(nativePads.length, ...allPads.map((pad) => pad.index + 1));
-
-        return [...new Array<undefined>(padCount).keys()].map((index) => {
-            return allPads.find((pad) => pad.index === index) ?? null;
+                ? {
+                      axes: steamPad.axes,
+                      buttons: steamPad.buttons,
+                      id: steamPad.id,
+                      index: slot,
+                      connected: true,
+                      mapping: 'standard',
+                      timestamp: latest.timestamp,
+                      vibrationActuator: readActuator(slot),
+                  }
+                : null;
         });
     };
 }

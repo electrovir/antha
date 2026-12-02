@@ -1,4 +1,5 @@
 // cspell:words joydev xpad
+import {assertWrap} from '@augment-vir/assert';
 import {createArray} from '@augment-vir/common';
 import {defineShape} from 'object-shape-tester';
 
@@ -57,7 +58,10 @@ export type StandardGamepadButton = {
 export type SteamGamepadSnapshot = {
     /** Formatted like the id Chromium gives the same gamepad. */
     id: string;
-    /** Stays the same while the gamepad is connected. Lower slots connected earlier. */
+    /**
+     * Stays the same while the gamepad is connected. See {@link chooseSteamGamepadSlot} for a
+     * gamepad that reconnects.
+     */
     slot: number;
     buttons: StandardGamepadButton[];
     axes: number[];
@@ -241,4 +245,38 @@ export function toStandardGamepad(raw: Readonly<RawJoydevState>) {
  */
 export function toSteamGamepadId(deviceName: string) {
     return `${deviceName} (STANDARD GAMEPAD ${steamVirtualGamepadIdPart})`;
+}
+
+/**
+ * Picks the {@link SteamGamepadSnapshot.slot} for a Steam virtual gamepad that just connected: the
+ * slot the last gamepad with the same id had, unless a connected gamepad took it, else the lowest
+ * free slot.
+ *
+ * Steam names each virtual gamepad after its own slot for the controller (`... pad 2`) and keeps
+ * that slot when the controller reconnects, but recreates its gamepads in any order. Taking the
+ * lowest free slot alone would hand players each other's controllers.
+ *
+ * @category Internal
+ */
+export function chooseSteamGamepadSlot({
+    id,
+    lastSlots,
+    takenSlots,
+}: Readonly<{
+    id: string;
+    /** The slot each disconnected gamepad last had, by id. */
+    lastSlots: ReadonlyMap<string, number>;
+    takenSlots: ReadonlyArray<number>;
+}>) {
+    const lastSlot = lastSlots.get(id);
+
+    if (lastSlot != undefined && !takenSlots.includes(lastSlot)) {
+        return lastSlot;
+    }
+
+    return assertWrap.isDefined(
+        createArray(takenSlots.length + 1, (slot) => slot).find(
+            (slot) => !takenSlots.includes(slot),
+        ),
+    );
 }

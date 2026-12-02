@@ -6,6 +6,7 @@ import {readdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {
     applyJoydevEvents,
+    chooseSteamGamepadSlot,
     createRawJoydevState,
     joydevEventByteSize,
     type RawJoydevState,
@@ -129,13 +130,6 @@ function openForceFeedbackDevice(joydevName: string, appLog: AppLog) {
     }
 }
 
-function findFreeSlot(gamepads: ReadonlyMap<string, OpenGamepad>, slot = 0): number {
-    /** Annotated because this recurses. */
-    return [...gamepads.values()].some((gamepad) => gamepad.slot === slot)
-        ? findFreeSlot(gamepads, slot + 1)
-        : slot;
-}
-
 /**
  * Reads every Steam Input virtual gamepad on Linux straight from its joydev device and reports
  * their state whenever it changes, picking up gamepads as they connect and disconnect.
@@ -155,6 +149,7 @@ export function watchSteamGamepads({
     onChange: (gamepads: SteamGamepadSnapshot[]) => void;
 }>) {
     const gamepads = new Map<string, OpenGamepad>();
+    const lastSlots = new Map<string, number>();
     const failedJoydevNames = new Set<string>();
     const rumbleResendTimers = new Map<string, ReturnType<typeof setInterval>>();
     const state: {
@@ -206,6 +201,7 @@ export function watchSteamGamepads({
             closeSync(gamepad.forceFeedback.fileDescriptor);
         }
         gamepads.delete(joydevName);
+        lastSlots.set(gamepad.id, gamepad.slot);
         if (state.steamDeck?.joydevName === joydevName) {
             state.steamDeck.joydevName = undefined;
         }
@@ -240,7 +236,11 @@ export function watchSteamGamepads({
             gamepads.set(joydevName, {
                 fileDescriptor,
                 id,
-                slot: findFreeSlot(gamepads),
+                slot: chooseSteamGamepadSlot({
+                    id,
+                    lastSlots,
+                    takenSlots: [...gamepads.values()].map((gamepad) => gamepad.slot),
+                }),
                 /**
                  * Joydev answers the first read with every button and axis's current state. All
                  * zeros would show both triggers half pressed until the next poll.

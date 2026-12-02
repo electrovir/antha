@@ -3,6 +3,7 @@ import {assert} from '@augment-vir/assert';
 import {describe, it} from '@augment-vir/test';
 import {
     applyJoydevEvents,
+    chooseSteamGamepadSlot,
     createRawJoydevState,
     joydevEventByteSize,
     toStandardGamepad,
@@ -167,6 +168,75 @@ describe(toSteamGamepadId.name, () => {
         assert.strictEquals(
             toSteamGamepadId('Microsoft X-Box 360 pad 0'),
             'Microsoft X-Box 360 pad 0 (STANDARD GAMEPAD Vendor: 28de Product: 11ff)',
+        );
+    });
+});
+
+describe(chooseSteamGamepadSlot.name, () => {
+    const lastSlots = new Map([
+        [
+            toSteamGamepadId('Microsoft X-Box 360 pad 0'),
+            0,
+        ],
+        [
+            toSteamGamepadId('Microsoft X-Box 360 pad 1'),
+            1,
+        ],
+        [
+            toSteamGamepadId('Microsoft X-Box 360 pad 2'),
+            2,
+        ],
+    ]);
+
+    it('gives gamepads that reconnect in reverse order their last slots back', () => {
+        const slots = [
+            'Microsoft X-Box 360 pad 2',
+            'Microsoft X-Box 360 pad 1',
+            'Microsoft X-Box 360 pad 0',
+        ].reduce<number[]>((takenSlots, deviceName) => {
+            return [
+                ...takenSlots,
+                chooseSteamGamepadSlot({
+                    id: toSteamGamepadId(deviceName),
+                    lastSlots,
+                    takenSlots,
+                }),
+            ];
+        }, []);
+
+        assert.deepEquals(
+            slots,
+            [
+                2,
+                1,
+                0,
+            ],
+        );
+    });
+    it('gives the lowest free slot when the last slot was taken', () => {
+        assert.strictEquals(
+            chooseSteamGamepadSlot({
+                id: toSteamGamepadId('Microsoft X-Box 360 pad 1'),
+                lastSlots,
+                takenSlots: [
+                    1,
+                    0,
+                ],
+            }),
+            2,
+        );
+    });
+    it('gives a new gamepad the lowest free slot', () => {
+        assert.strictEquals(
+            chooseSteamGamepadSlot({
+                id: toSteamGamepadId('Microsoft X-Box 360 pad 3'),
+                lastSlots,
+                takenSlots: [
+                    0,
+                    2,
+                ],
+            }),
+            1,
         );
     });
 });

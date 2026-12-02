@@ -4,7 +4,6 @@ import {contextBridge, ipcRenderer} from 'electron';
 import {
     steamGamepadRumbleIpcChannel,
     steamGamepadsIpcChannel,
-    steamVirtualGamepadIdPart,
     type SteamGamepadSnapshot,
 } from '../steam/steam-virtual-gamepad.js';
 import {installSteamGamepadShim} from './steam-gamepad-shim.js';
@@ -21,7 +20,6 @@ if (process.platform === 'linux') {
         func: installSteamGamepadShim,
         args: [
             {
-                replacedIdPart: steamVirtualGamepadIdPart,
                 sendRumble(rumble) {
                     ipcRenderer.send(steamGamepadRumbleIpcChannel, rumble);
                 },
