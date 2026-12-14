@@ -1,5 +1,5 @@
 import {BodyType, recordingPreSolveMessage} from '@antha/entity-core';
-import {getObjectTypedEntries} from '@augment-vir/common';
+import {getObjectTypedEntries, type SelectFrom} from '@augment-vir/common';
 import {
     countSurfaceMaterials,
     maxCompoundMeshMaterialCount,
@@ -22,7 +22,7 @@ function assertValidGeometry(
     shape: Readonly<PhysicsShapeDefinition | CompoundChildDefinition>,
     maxMaterialCount: number,
 ) {
-    assertValidUserMaterialId(shape.material ?? {});
+    assertValidUserMaterialId(shape.material || {});
     const sizes: Partial<Record<'radius' | 'width' | 'height' | 'depth', number>> =
         shape.type === ShapeType.Sphere ||
         shape.type === ShapeType.Box ||
@@ -70,7 +70,7 @@ function assertValidGeometry(
             );
         }
         shape.triangleMaterials?.forEach(assertValidUserMaterialId);
-        const materialCount = countSurfaceMaterials(shape.triangleMaterials ?? []);
+        const materialCount = countSurfaceMaterials(shape.triangleMaterials || []);
         if (materialCount > maxMaterialCount) {
             throw new Error(
                 `This mesh can have at most ${maxMaterialCount} different triangle materials, got ${materialCount}.`,
@@ -89,7 +89,7 @@ const maxUserMaterialId = 2 ** 24;
  * @category Internal
  */
 export function assertValidUserMaterialId(
-    material: Readonly<Pick<SurfaceMaterial, 'userMaterialId'>>,
+    material: Readonly<SelectFrom<SurfaceMaterial, {userMaterialId: true}>>,
 ) {
     if (
         material.userMaterialId != undefined &&
@@ -182,7 +182,7 @@ function assertValidHeightField(
         );
     }
     shape.cellMaterials?.flat().forEach(assertValidUserMaterialId);
-    const materialCount = countSurfaceMaterials(shape.cellMaterials?.flat() ?? []);
+    const materialCount = countSurfaceMaterials(shape.cellMaterials?.flat() || []);
     if (materialCount > maxHeightFieldMaterialCount) {
         throw new Error(
             `A height field can have at most ${maxHeightFieldMaterialCount} different cell materials, got ${materialCount}.`,

@@ -188,7 +188,7 @@ function readGeometryHit(box2d: Box2dModule, pointer: number): GeometryHit2d | u
 }
 
 function writeTransform(box2d: Box2dModule, transform: Readonly<Transform2d> | undefined) {
-    const {position, rotation} = transform ?? identityTransform;
+    const {position, rotation} = transform || identityTransform;
     const {cosine, sine} = makeRotation(box2d, rotation);
     return [
         position.x,
@@ -209,7 +209,7 @@ function writeSweep(box2d: Box2dModule, {start, end, localCenter}: Readonly<Swee
     ].map((transform) => {
         return makeRotation(box2d, transform.rotation);
     });
-    const center = localCenter ?? identityTransform.position;
+    const center = localCenter || identityTransform.position;
     const [
         startCenter,
         endCenter,

@@ -7,6 +7,7 @@ import {
     getObjectTypedEntries,
     type MaybePromise,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {convertDuration, type AnyDuration} from 'date-vir';
 import {type Shape} from 'object-shape-tester';
@@ -188,10 +189,11 @@ export function createEntitySuite<Store extends EntityStore, State extends Entit
                     assetKey,
                     rawAsset,
                 ]) => {
-                    (rawAsset as typeof rawAsset & Pick<Asset, 'assetName'>).assetName = [
-                        key,
-                        assetKey,
-                    ].join(':');
+                    (rawAsset as typeof rawAsset & SelectFrom<Asset, {assetName: true}>).assetName =
+                        [
+                            key,
+                            assetKey,
+                        ].join(':');
                 },
             );
         }

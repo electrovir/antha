@@ -3,6 +3,7 @@ import {
     getObjectTypedValues,
     mapObjectValues,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {type InputDevice} from 'input-device-handler';
 import {defaultGamepadLayouts, standardMappingGamepadLayout} from './default-layouts.js';
@@ -42,7 +43,8 @@ export type GamepadMatcherOptions = PartialWithUndefined<{
 export type GamepadToMatch =
     | string
     | Readonly<
-          Pick<InputDevice, 'deviceName'> & PartialWithUndefined<Pick<InputDevice, 'deviceDetails'>>
+          SelectFrom<InputDevice, {deviceName: true}> &
+              PartialWithUndefined<SelectFrom<InputDevice, {deviceDetails: true}>>
       >
     | undefined;
 
@@ -105,7 +107,7 @@ export class GamepadMatcher {
      */
     public findLayout(gamepad: GamepadToMatch): GamepadLayout | undefined {
         return (
-            this.findModelLayout(gamepad) ??
+            this.findModelLayout(gamepad) ||
             (!check.isString(gamepad) && gamepad?.deviceDetails?.mapping === 'standard'
                 ? standardMappingGamepadLayout
                 : undefined)

@@ -80,7 +80,7 @@ const shapeCreators: {
         }
     },
     [ShapeType.Chain]({box2d, bodyId, shape, materialOverride}) {
-        const segmentMaterials = shape.segmentMaterials ?? [];
+        const segmentMaterials = shape.segmentMaterials || [];
         const floats = [
             ...shape.points.flatMap((point) => {
                 return [

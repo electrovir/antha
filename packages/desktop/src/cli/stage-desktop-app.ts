@@ -1,6 +1,12 @@
 // cspell:words asar koffi koromix
 import {assertWrap} from '@augment-vir/assert';
-import {awaitedForEach, extractExtension, filterObject, mapObjectValues} from '@augment-vir/common';
+import {
+    awaitedForEach,
+    extractExtension,
+    filterObject,
+    mapObjectValues,
+    type SelectFrom,
+} from '@augment-vir/common';
 import {OperatingSystem, readPackageJson, runShellCommand} from '@augment-vir/node';
 import {existsSync} from 'node:fs';
 import {cp, mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
@@ -109,9 +115,15 @@ export async function stageDesktopApp({
     stagingDirPath,
 }: Readonly<{
     config: Readonly<
-        Pick<
+        SelectFrom<
             DesktopConfig,
-            'appIcons' | 'mainProcessModulePath' | 'productName' | 'steam' | 'webDir'
+            {
+                appIcons: true;
+                mainProcessModulePath: true;
+                productName: true;
+                steam: true;
+                webDir: true;
+            }
         >
     >;
     projectDirPath: string;
@@ -140,7 +152,7 @@ export async function stageDesktopApp({
         recursive: true,
     });
     const steamImagePaths = await mapObjectValues(
-        filterObject(config.steam?.images ?? {}, (image, imagePath) => !!imagePath),
+        filterObject(config.steam?.images || {}, (image, imagePath) => !!imagePath),
         async (image, imagePath) => {
             const definedImagePath = assertWrap.isTruthy(imagePath);
             const extension = extractExtension(definedImagePath).extension.toLowerCase();
@@ -177,7 +189,7 @@ export async function stageDesktopApp({
             : undefined,
         outputFilePath: join(appDirPath, electronMainFileName),
         steamImagePaths,
-        steamLogoPosition: config.steam?.logoPosition ?? undefined,
+        steamLogoPosition: config.steam?.logoPosition || undefined,
         webDirPath: stagedWebDirName,
         windowIconPath: linuxIconPath ? stagedWindowIconFileName : undefined,
     });
@@ -185,7 +197,7 @@ export async function stageDesktopApp({
         outputFilePath: join(resourcesDirPath, appCliFileName),
         productName: config.productName,
         steamImagePaths,
-        steamLogoPosition: config.steam?.logoPosition ?? undefined,
+        steamLogoPosition: config.steam?.logoPosition || undefined,
     });
     await writeFile(
         join(appDirPath, 'package.json'),

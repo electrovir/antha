@@ -206,7 +206,7 @@ function flattenMesh({
     fallbackMaterial: Readonly<SurfaceMaterial> | undefined;
 }>) {
     const indexed = indexSurfaceMaterials({
-        materials: shape.triangleMaterials ?? [
+        materials: shape.triangleMaterials || [
             {},
         ],
         override: materialOverride,
@@ -233,7 +233,7 @@ const shapeCreators: {
         box3d._addSphere(bodyId.index, bodyId.tag, center.x, center.y, center.z, shape.radius);
     },
     [ShapeType.Box]({box3d, bodyId, shape}) {
-        const rotation = shape.rotation ?? bodyStateShape.default.rotation;
+        const rotation = shape.rotation || bodyStateShape.default.rotation;
         box3d._addBox(
             bodyId.index,
             bodyId.tag,
@@ -312,7 +312,7 @@ const shapeCreators: {
               })
             : undefined;
         const columnCount = assertWrap.isDefined(shape.heights[0]).length;
-        const holeIndexes = (shape.holes ?? []).map((hole) => {
+        const holeIndexes = (shape.holes || []).map((hole) => {
             return hole.row * (columnCount - 1) + hole.column;
         });
         const hasCellValues = !!cells || !!holeIndexes.length;
@@ -323,7 +323,7 @@ const shapeCreators: {
             },
             hasCellValues
                 ? {
-                      floats: cells?.materials ?? [],
+                      floats: cells?.materials || [],
                       integers: createArray(
                           (columnCount - 1) * (shape.heights.length - 1),
                           (cellIndex) => {
@@ -439,7 +439,7 @@ const compoundChildWriters: {
         ];
     },
     [ShapeType.Box]({child, materialOverride}) {
-        const rotation = child.rotation ?? bodyStateShape.default.rotation;
+        const rotation = child.rotation || bodyStateShape.default.rotation;
         return [
             {
                 floats: [
@@ -531,7 +531,7 @@ export function addShapes({
     enableHitEvents: boolean;
 }>) {
     shapes.forEach((shape) => {
-        const tangentVelocity = materialOverride.tangentVelocity ?? shape.material?.tangentVelocity;
+        const tangentVelocity = materialOverride.tangentVelocity || shape.material?.tangentVelocity;
         box3d._setShapeDefinition(
             filter.category,
             filter.mask,

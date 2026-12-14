@@ -11,7 +11,13 @@ import {
     type MultiplayerRoomConnection,
 } from '@antha/multiplayer-core';
 import {assert, assertWrap, waitUntil} from '@augment-vir/assert';
-import {createArray, type PartialWithUndefined, selectFrom, wait} from '@augment-vir/common';
+import {
+    createArray,
+    type PartialWithUndefined,
+    selectFrom,
+    type SelectFrom,
+    wait,
+} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {type AnyDuration} from 'date-vir';
 import {
@@ -128,8 +134,10 @@ async function createJoinedController({
         },
         ...params,
     });
-    const stateEvents: Pick<ClientStateUpdate<TestClientState>, 'clientId' | 'sentAt' | 'state'>[] =
-        [];
+    const stateEvents: SelectFrom<
+        ClientStateUpdate<TestClientState>,
+        {clientId: true; sentAt: true; state: true}
+    >[] = [];
     const leaveEvents: ClientId[] = [];
 
     controller.roomController.joinOrCreateRoom = () => {
@@ -173,7 +181,7 @@ async function createJoinedController({
 function createStatesMessage(
     clientStates: ReadonlyArray<
         Omit<ClientStateUpdate<TestClientState>, 'sequence' | 'echoes'> &
-            Partial<Pick<ClientStateUpdate<TestClientState>, 'sequence' | 'echoes'>>
+            Partial<SelectFrom<ClientStateUpdate<TestClientState>, {sequence: true; echoes: true}>>
     >,
 ): TestMessage {
     return {

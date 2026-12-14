@@ -62,9 +62,9 @@ export type AnthaInputBindingsModOptions<BindingNames extends string = string> =
  *
  * @category Internal
  */
-export type AnthaInputBindingsModState<BindingNames extends string = string> = Pick<
+export type AnthaInputBindingsModState<BindingNames extends string = string> = SelectFrom<
     AnthaReadRawInputModState,
-    'rawInputs' | 'currentInputDevices'
+    {rawInputs: true; currentInputDevices: true}
 > & {
     /** The engine time when active bindings become available again. */
     inputDisableEndsAt: EngineTime | undefined;
@@ -272,7 +272,7 @@ export function releasePlayerDevices({
     state,
 }: Readonly<{
     playerPositions: ReadonlyArray<number>;
-    state: Partial<Pick<AnthaInputBindingsModState, 'devicePlayerMap'>>;
+    state: Partial<SelectFrom<AnthaInputBindingsModState, {devicePlayerMap: true}>>;
 }>) {
     state.devicePlayerMap = filterObject(
         state.devicePlayerMap || {},
@@ -293,7 +293,7 @@ export function getUnclaimedDevices({
     devicePlayerMap,
 }: Readonly<
     PartialWithUndefined<
-        Pick<AnthaInputBindingsModState, 'currentInputDevices' | 'devicePlayerMap'>
+        SelectFrom<AnthaInputBindingsModState, {currentInputDevices: true; devicePlayerMap: true}>
     >
 >) {
     return getObjectTypedValues(currentInputDevices || {}).filter((device) => {
@@ -335,7 +335,10 @@ export function claimPlayerDevices({
 }: Readonly<{
     joinInputs: Readonly<Partial<Record<InputDeviceType, ReadonlyArray<BindingAssignment>>>>;
     state: Partial<
-        Pick<AnthaInputBindingsModState, 'currentInputDevices' | 'devicePlayerMap' | 'rawInputs'>
+        SelectFrom<
+            AnthaInputBindingsModState,
+            {currentInputDevices: true; devicePlayerMap: true; rawInputs: true}
+        >
     >;
 }>) {
     const currentInputDevices = state.currentInputDevices;
@@ -436,7 +439,10 @@ const modifierKeys = [
  */
 function preventBoundKeyDefaults(
     state: Readonly<
-        Pick<Partial<AnthaInputBindingsModState>, 'bindingAssignments' | 'playerBindingOverrides'>
+        SelectFrom<
+            Partial<AnthaInputBindingsModState>,
+            {bindingAssignments: true; playerBindingOverrides: true}
+        >
     >,
 ) {
     function preventDefault(event: KeyboardEvent) {

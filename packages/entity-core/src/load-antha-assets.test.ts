@@ -1,6 +1,7 @@
 import {AssetLoader} from '@antha/asset';
 import {type AudioPlayer, type AudioSetupParams} from '@antha/audio';
 import {assert} from '@augment-vir/assert';
+import {type SelectFrom} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {createTestSuite} from './entity-store.mock.js';
 import {loadAnthaAssets} from './load-antha-assets.js';
@@ -42,7 +43,7 @@ describe(loadAnthaAssets.name, () => {
                 });
                 return [];
             },
-        } satisfies Pick<AudioPlayer, 'loadFiles'>;
+        } satisfies SelectFrom<AudioPlayer, {loadFiles: true}>;
 
         await loadAnthaAssets({
             assetLoader,

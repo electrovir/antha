@@ -103,6 +103,7 @@ export function hashObject(value: unknown) {
             mixWord(HashTag.Set);
             mixWord(entry.size);
             mixUnordered(entry, mixValue);
+            // eslint-disable-next-line @virmator/no-check-is-object -- any value can be hashed, so there is no shape to define
         } else if (check.isObject(entry)) {
             const keys = Object.keys(entry).sort();
             mixWord(HashTag.Object);

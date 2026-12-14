@@ -124,6 +124,7 @@ export function roundGeometry(value: unknown): unknown {
         return roundNumber(value);
     } else if (check.isArray(value)) {
         return value.map(roundGeometry);
+        // eslint-disable-next-line @virmator/no-check-is-object -- this walks any geometry value, so there is no shape to define
     } else if (check.isObject(value)) {
         return mapObjectValues(value, (key, entry) => {
             return roundGeometry(entry);

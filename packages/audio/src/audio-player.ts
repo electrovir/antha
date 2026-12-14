@@ -8,6 +8,7 @@ import {
     type AnyObject,
     type MaybePromise,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {ListenTarget} from 'typed-event-target';
 import {
@@ -45,7 +46,10 @@ export type AudioLoadProgressCallback = (
  *
  * @category Internal
  */
-export type AudioPlayerOptions = Pick<AudioFileParams, 'fetch' | 'volume' | 'createEffects'> &
+export type AudioPlayerOptions = SelectFrom<
+    AudioFileParams,
+    {fetch: true; volume: true; createEffects: true}
+> &
     PartialWithUndefined<{
         /** Used to pre-populate audio channel gain nodes. The channel name mapped to its volume. */
         initChannels: {
@@ -59,7 +63,7 @@ export type AudioPlayerOptions = Pick<AudioFileParams, 'fetch' | 'volume' | 'cre
  * @category Internal
  */
 export type AudioSetupParams = Readonly<
-    Pick<AudioFileParams, 'sources' | 'volume' | 'fetch' | 'createEffects'>
+    SelectFrom<AudioFileParams, {sources: true; volume: true; fetch: true; createEffects: true}>
 >;
 
 /**

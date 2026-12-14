@@ -5,7 +5,11 @@ import {
     type AssetLoader,
 } from '@antha/asset';
 import {type AudioPlayer, type AudioSetupParams} from '@antha/audio';
-import {getObjectTypedValues, type PartialWithUndefined} from '@augment-vir/common';
+import {
+    getObjectTypedValues,
+    type PartialWithUndefined,
+    type SelectFrom,
+} from '@augment-vir/common';
 import {type EntityConstructor} from './entity.js';
 
 /**
@@ -14,7 +18,7 @@ import {type EntityConstructor} from './entity.js';
  * @category Internal
  */
 export type AnthaAudioFilesToLoad = {
-    audioPlayer: Pick<AudioPlayer, 'loadFiles'>;
+    audioPlayer: SelectFrom<AudioPlayer, {loadFiles: true}>;
     files: ReadonlyArray<Readonly<AudioSetupParams>>;
 } & PartialWithUndefined<{
     /** Label shown for this audio load on the loading screen. */
@@ -32,7 +36,7 @@ export type LoadAnthaAssetsParams = {
     assetLoader: AssetLoader;
 } & PartialWithUndefined<{
     /** Assets declared by these entity classes are loaded. */
-    entities: ReadonlyArray<Pick<EntityConstructor, 'assets'>>;
+    entities: ReadonlyArray<SelectFrom<EntityConstructor, {assets: true}>>;
     /** Audio files to load through their audio player. */
     audio: AnthaAudioFilesToLoad;
     /** Additional assets to load. */

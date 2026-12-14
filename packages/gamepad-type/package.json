@@ -1,6 +1,6 @@
 {
     "name": "@antha/gamepad-type",
-    "version": "0.34.0",
+    "version": "0.35.0",
     "description": "Gamepad type detection and gamepad helper elements for the web.",
     "keywords": [
         "gamepad",
@@ -35,14 +35,14 @@
         "test:docs": "virmator docs check"
     },
     "dependencies": {
-        "@augment-vir/assert": "^32.7.1",
-        "@augment-vir/common": "^32.7.1",
+        "@augment-vir/assert": "^32.8.1",
+        "@augment-vir/common": "^32.8.1",
         "bowser": "^2.15.1",
         "input-device-handler": "^10.0.1"
     },
     "devDependencies": {
-        "@augment-vir/test": "^32.7.1",
-        "@augment-vir/web": "^32.7.1",
+        "@augment-vir/test": "^32.8.1",
+        "@augment-vir/web": "^32.8.1",
         "@web/dev-server-esbuild": "^2.0.1",
         "@web/test-runner": "^1.0.1",
         "@web/test-runner-commands": "^1.1.0",
@@ -56,7 +56,7 @@
         "typedoc": "^0.28.20",
         "typescript": "^6.0.3",
         "vira": "^33.20.0",
-        "vite": "^8.3.8"
+        "vite": "^8.4.2"
     },
     "peerDependencies": {
         "element-vir": "^27.0.2",

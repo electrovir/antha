@@ -43,7 +43,7 @@ export async function createMultiplayerApiClient({
               fetchOverride(url, requestInit, endpoint) {
                   const requestInitWithSignal: RequestInit = {
                       ...requestInit,
-                      signal: abortSignal ?? null,
+                      signal: abortSignal || null,
                   };
 
                   return customPortScanOptions?.fetchOverride

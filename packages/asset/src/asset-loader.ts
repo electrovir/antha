@@ -8,6 +8,7 @@ import {
     ensureErrorAndPrependMessage,
     type MaybePromise,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {defineTypedCustomEvent, ListenTarget} from 'typed-event-target';
 
@@ -60,7 +61,7 @@ export type AssetCleanupCallback = () => MaybePromise<void>;
  *
  * @category Internal
  */
-export type AssetValue<SpecificAsset extends Pick<Asset, 'load'>> = Awaited<
+export type AssetValue<SpecificAsset extends SelectFrom<Asset, {load: true}>> = Awaited<
     ReturnType<SpecificAsset['load']>
 >['value'];
 

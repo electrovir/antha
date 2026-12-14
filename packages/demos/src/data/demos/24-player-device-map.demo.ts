@@ -17,7 +17,12 @@ import {
     type AnthaReadRawInputModState,
 } from '@antha/input';
 import {check} from '@augment-vir/assert';
-import {getObjectTypedEntries, getObjectTypedValues, removeDuplicates} from '@augment-vir/common';
+import {
+    getObjectTypedEntries,
+    getObjectTypedValues,
+    removeDuplicates,
+    type SelectFrom,
+} from '@augment-vir/common';
 import {convertDuration, createUtcFullDate} from 'date-vir';
 import {css, html} from 'element-vir';
 import {ViraIcon, type ViraIconSvg} from 'vira';
@@ -53,7 +58,7 @@ const joinInputs = {
 function getJoinIconSets(
     state: Partial<
         AnthaInputBindingsModState<MenuNavBinding> &
-            Pick<AnthaReadRawInputModState, 'gamepadMatcher'>
+            SelectFrom<AnthaReadRawInputModState, {gamepadMatcher: true}>
     >,
 ) {
     const iconSets = getUnclaimedDevices(state)
@@ -109,7 +114,8 @@ function renderJoinPrompt(iconSets: ReadonlyArray<ReadonlyArray<ViraIconSvg>>) {
 }
 
 const playerDeviceMapDemoMod = defineAnthaMod<
-    AnthaInputBindingsModState<MenuNavBinding> & Pick<AnthaReadRawInputModState, 'gamepadMatcher'>
+    AnthaInputBindingsModState<MenuNavBinding> &
+        SelectFrom<AnthaReadRawInputModState, {gamepadMatcher: true}>
 >({
     modName: 'player-device-map-demo',
     execute({state}) {

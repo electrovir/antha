@@ -1,6 +1,6 @@
 {
     "name": "@antha/scripts",
-    "version": "0.34.0",
+    "version": "0.35.0",
     "private": true,
     "sideEffects": false,
     "type": "module",
@@ -12,12 +12,12 @@
         "test:coverage": "npm test"
     },
     "dependencies": {
-        "@augment-vir/common": "^32.7.1",
-        "@augment-vir/node": "^32.7.1",
+        "@augment-vir/common": "^32.8.1",
+        "@augment-vir/node": "^32.8.1",
         "element-vir": "^27.0.2"
     },
     "devDependencies": {
-        "@types/node": "^26.6.6"
+        "@types/node": "^26.6.11"
     },
     "engines": {
         "node": ">=22"

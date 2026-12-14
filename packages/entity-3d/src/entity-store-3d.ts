@@ -13,7 +13,7 @@ import {
     type SerializedJoint,
 } from '@antha/entity-core';
 import {type View3D} from '@antha/graphics-3d';
-import {type AnyObject, type Writable} from '@augment-vir/common';
+import {type AnyObject, type SelectFrom, type Writable} from '@augment-vir/common';
 import {bodyStateShape, type InitialBodyState} from './body-state.js';
 import {jointDefinition3dShape} from './entity-joint.js';
 import {type BaseEntity3d, type Entity3dConstructor} from './entity.js';
@@ -42,9 +42,9 @@ export type AddEntity3dParams<ThisConstructor extends Entity3dConstructor> = Add
  *
  * @category Internal
  */
-export type EntityStore3dPhysicsOptions = Pick<
+export type EntityStore3dPhysicsOptions = SelectFrom<
     EntityStoreConstructorParams<AnyObject, PhysicsWorld3d>,
-    'stepDuration'
+    {stepDuration: true}
 >;
 
 /**

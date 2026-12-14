@@ -423,7 +423,7 @@ export const VirDemo = defineElement()({
                                 );
 
                                 const layoutToEdit: GamepadLayout = areSystemsEqual
-                                    ? (matchingLayout ?? emptyLayout)
+                                    ? matchingLayout || emptyLayout
                                     : {
                                           ...copyThroughJson(matchingLayout),
                                           systemVersions: emptyLayout.systemVersions,

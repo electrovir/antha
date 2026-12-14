@@ -5,6 +5,7 @@ import {
     omitObjectKeys,
     stringify,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {CommonWebSocketState} from '@rest-vir/api';
 import {convertDuration} from 'date-vir';
@@ -55,7 +56,7 @@ export type RoomHandlerRoom = {
     clientCount: number;
     roomPassword: string;
     lastHostPingTimestamp: number;
-} & Pick<MultiplayerClientRoom, 'roomName' | 'roomId'>;
+} & SelectFrom<MultiplayerClientRoom, {roomName: true; roomId: true}>;
 
 /**
  * A collection of rooms grouped by game id.
@@ -189,9 +190,9 @@ const updateRoomsForFetchingIntervalDuration = convertDuration(
 );
 
 function updateRoomsForFetchingOnInterval(
-    state: Pick<
+    state: SelectFrom<
         MultiplayerRoomHandlerState,
-        'roomsForFetching' | 'rooms' | 'logger' | 'updateRoomsIntervalId'
+        {roomsForFetching: true; rooms: true; logger: true; updateRoomsIntervalId: true}
     >,
 ) {
     if (state.updateRoomsIntervalId) {
@@ -210,9 +211,9 @@ function updateRoomsForFetchingOnInterval(
 
 function updateRoomsForFetching(
     gameId: string,
-    state: Pick<
+    state: SelectFrom<
         MultiplayerRoomHandlerState,
-        'roomsForFetching' | 'rooms' | 'logger' | 'updateRoomsIntervalId'
+        {roomsForFetching: true; rooms: true; logger: true; updateRoomsIntervalId: true}
     >,
 ) {
     const gameRooms = state.rooms[gameId];
@@ -386,7 +387,7 @@ function processQueueItem(
             });
         } else {
             /** Refresh the room, re-establishing it if needed. */
-            const pingedRoom: RoomHandlerRoom = existingRoom ?? {
+            const pingedRoom: RoomHandlerRoom = existingRoom || {
                 clientsAwaitingAnswer: {},
                 hostClient: currentClient,
                 roomId: message.roomId,

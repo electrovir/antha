@@ -1,3 +1,5 @@
+import {type SelectFrom} from '@augment-vir/common';
+
 /**
  * The fields of a Linux `/proc/<pid>/stat` file that identify a process and its parent.
  *
@@ -79,7 +81,7 @@ export function isSameProcessRunning({
     process,
     currentStat,
 }: Readonly<{
-    process: Readonly<Pick<ProcessStat, 'startTime'>>;
+    process: Readonly<SelectFrom<ProcessStat, {startTime: true}>>;
     /** The current `/proc/<pid>/stat` contents, or `undefined` when the process is gone. */
     currentStat: string | undefined;
 }>) {

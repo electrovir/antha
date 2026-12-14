@@ -14,6 +14,7 @@ import {
     filterObject,
     omitObjectKeys,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {
     assertValidMassData,
@@ -83,7 +84,7 @@ export class EntityPhysics2d
         enableHitEvents,
         isSleepDisabled,
     }: Readonly<
-        Pick<EntityPhysics2d, 'bodyId'> & {
+        SelectFrom<EntityPhysics2d, {bodyId: true}> & {
             box2d: Box2dModule;
             material: Readonly<PhysicsMaterial>;
             shapes: ReadonlyArray<Readonly<PhysicsShapeDefinition>> | undefined;
@@ -455,7 +456,7 @@ export class EntityPhysics2d
 
     /** The body's shapes, from its physics definition until {@link EntityPhysics2d.setShapes}. */
     public getShapes(): PhysicsShapeDefinition[] {
-        return structuredClone([...(this.shapes ?? this.shapeSettings.definitionShapes)]);
+        return structuredClone([...(this.shapes || this.shapeSettings.definitionShapes)]);
     }
 
     /**
@@ -466,7 +467,7 @@ export class EntityPhysics2d
      */
     public setShapes(shapes: ReadonlyArray<Readonly<PhysicsShapeDefinition>>) {
         assertValidShapes(shapes, !!this.wasm._isRecordingBody(this.bodyId.index, this.bodyId.tag));
-        const previousShapes = this.shapes ?? this.shapeSettings.definitionShapes;
+        const previousShapes = this.shapes || this.shapeSettings.definitionShapes;
         this.replaceShapes(shapes);
         try {
             this.addShapes(shapes);
@@ -508,7 +509,7 @@ export class EntityPhysics2d
     /** Disabling sleep also wakes the body. */
     public setSleepEnabled(isEnabled: boolean) {
         this.isSleepDisabled = !isEnabled;
-        this.updateSleepEnabled(!!(this.shapes ?? this.shapeSettings.definitionShapes).length);
+        this.updateSleepEnabled(!!(this.shapes || this.shapeSettings.definitionShapes).length);
     }
 
     /** The mass data in use, whether from the body's shapes or {@link EntityPhysics2d.setMassData}. */

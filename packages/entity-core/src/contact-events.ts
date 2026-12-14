@@ -1,4 +1,4 @@
-import {createArray} from '@augment-vir/common';
+import {createArray, type SelectFrom} from '@augment-vir/common';
 import {type ContactEvents, type ContactPair, type EntityHit} from './physics-world.js';
 import {readWasmInt32At, readWasmInt32s, type WasmMemoryModule} from './wasm-memory.js';
 
@@ -23,7 +23,7 @@ function readPairs({
     pointer,
     count,
 }: Readonly<{
-    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAP32'>>;
+    wasmModule: Readonly<SelectFrom<WasmMemoryModule, {HEAP32: true}>>;
     pointer: number;
     count: number;
 }>) {
@@ -63,7 +63,7 @@ export function readContactEvents<Hit>({
     hitWordCount,
     readHit,
 }: Readonly<{
-    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAP32' | 'HEAPF32'>>;
+    wasmModule: Readonly<SelectFrom<WasmMemoryModule, {HEAP32: true; HEAPF32: true}>>;
     /** The pointer the `step` binding returned. */
     pointer: number;
     /** How many int32 or float32 slots each hit takes. */

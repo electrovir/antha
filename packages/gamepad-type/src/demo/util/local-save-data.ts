@@ -25,7 +25,7 @@ export async function resetAllSavedData() {
 
 export async function loadSavedLayouts(): Promise<ReadonlyArray<Readonly<GamepadLayout>>> {
     return (
-        (await loadSavedValue<ReadonlyArray<Readonly<GamepadLayout>>>(savedLayoutsKey)) ??
+        (await loadSavedValue<ReadonlyArray<Readonly<GamepadLayout>>>(savedLayoutsKey)) ||
         defaultGamepadLayouts
     );
 }
@@ -35,7 +35,7 @@ export async function saveLayouts(layouts: ReadonlyArray<Readonly<GamepadLayout>
 }
 
 export async function loadSavedModelMap(): Promise<SavedGamepadModels> {
-    return (await loadSavedValue<SavedGamepadModels>(savedTypesKey)) ?? {};
+    return (await loadSavedValue<SavedGamepadModels>(savedTypesKey)) || {};
 }
 
 /** Puts the user's own picks before the defaults, so they win. */

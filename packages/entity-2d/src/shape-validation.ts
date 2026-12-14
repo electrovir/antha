@@ -1,4 +1,5 @@
 import {recordingPreSolveMessage} from '@antha/entity-core';
+import {type SelectFrom} from '@augment-vir/common';
 import {type PhysicsMaterial, type PhysicsShapeDefinition, ShapeType} from './shape-definitions.js';
 
 /**
@@ -25,7 +26,7 @@ const maxUserMaterialId = 2 ** 31 - 1;
  * @category Internal
  */
 export function assertValidUserMaterialId(
-    material: Readonly<Pick<PhysicsMaterial, 'userMaterialId'>>,
+    material: Readonly<SelectFrom<PhysicsMaterial, {userMaterialId: true}>>,
 ) {
     if (
         material.userMaterialId != undefined &&
@@ -52,7 +53,7 @@ export function assertValidShapes(
     isRecording = false,
 ) {
     shapes.forEach((shape) => {
-        assertValidUserMaterialId(shape.material ?? {});
+        assertValidUserMaterialId(shape.material || {});
         if (isRecording && (shape.oneWayDirection || shape.enablePreSolve)) {
             throw new Error(recordingPreSolveMessage);
         } else if (

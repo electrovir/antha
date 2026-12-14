@@ -147,7 +147,7 @@ const geometrySlotIds: ReadonlyArray<Readonly<Box3dId>> = [
 
 /** Reads a transform as `loadInputTransform` in `bindings.c` does. */
 function flattenTransform(transform: Readonly<Transform3d> | undefined) {
-    const {position, rotation} = transform ?? identityTransform;
+    const {position, rotation} = transform || identityTransform;
     return [
         ...flattenCoords3d(position),
         rotation.x,
@@ -167,7 +167,7 @@ function placeCastShape(
     transform: Readonly<Transform3d> | undefined,
 ) {
     const {points, radius} = readCastShapeProxy(shape);
-    const {position, rotation} = transform ?? identityTransform;
+    const {position, rotation} = transform || identityTransform;
     return {
         floats: points.flatMap((point) => {
             return flattenCoords3d(
@@ -187,7 +187,7 @@ function placeCastShape(
 
 /** Reads a sweep as `loadSweep` in `bindings.c` does. */
 function flattenSweep({start, end, localCenter}: Readonly<Sweep3d>) {
-    const center = localCenter ?? identityTransform.position;
+    const center = localCenter || identityTransform.position;
     return [
         ...flattenCoords3d(center),
         ...[
@@ -969,7 +969,7 @@ export class PhysicsGeometry3d {
             height,
             depth,
         });
-        const center = offset ?? identityTransform.position;
+        const center = offset || identityTransform.position;
         const args = [
             center.x,
             center.y,
@@ -1010,7 +1010,7 @@ export class PhysicsGeometry3d {
             topWidth,
             bottomWidth,
         });
-        const center = offset ?? identityTransform.position;
+        const center = offset || identityTransform.position;
         return readMesh(
             this.box3d,
             this.box3d._createPlatformMesh(

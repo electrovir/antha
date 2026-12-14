@@ -1,6 +1,6 @@
 import {AnthaEngine, createEngineTime} from '@antha/engine';
 import {assert, assertWrap} from '@augment-vir/assert';
-import {selectFrom, type PartialWithUndefined} from '@augment-vir/common';
+import {selectFrom, type PartialWithUndefined, type SelectFrom} from '@augment-vir/common';
 import {describe, it, itCases} from '@augment-vir/test';
 import {
     createButtonName,
@@ -616,7 +616,10 @@ describe(createAnthaInputBindingsMod.name, () => {
             altKey,
         }: Readonly<
             PartialWithUndefined<
-                Pick<KeyboardEventInit, 'key' | 'metaKey' | 'ctrlKey' | 'altKey'> & {
+                SelectFrom<
+                    KeyboardEventInit,
+                    {key: true; metaKey: true; ctrlKey: true; altKey: true}
+                > & {
                     target: EventTarget;
                 }
             > & {
@@ -788,9 +791,9 @@ describe(claimPlayerDevices.name, () => {
 
     function claim(
         state: Partial<
-            Pick<
+            SelectFrom<
                 AnthaInputBindingsModState,
-                'currentInputDevices' | 'devicePlayerMap' | 'rawInputs'
+                {currentInputDevices: true; devicePlayerMap: true; rawInputs: true}
             >
         >,
     ) {
@@ -1262,7 +1265,7 @@ describe(getPlayerBindingAssignments.name, () => {
 
 describe(releasePlayerDevices.name, () => {
     it('removes every device of the released players', () => {
-        const state: Partial<Pick<AnthaInputBindingsModState, 'devicePlayerMap'>> = {
+        const state: Partial<SelectFrom<AnthaInputBindingsModState, {devicePlayerMap: true}>> = {
             devicePlayerMap: {
                 [InputDeviceKey.Keyboard]: 1,
                 [InputDeviceKey.Mouse]: 1,
@@ -1283,7 +1286,7 @@ describe(releasePlayerDevices.name, () => {
     });
 
     it('leaves an empty map when none was set', () => {
-        const state: Partial<Pick<AnthaInputBindingsModState, 'devicePlayerMap'>> = {};
+        const state: Partial<SelectFrom<AnthaInputBindingsModState, {devicePlayerMap: true}>> = {};
 
         releasePlayerDevices({
             playerPositions: [

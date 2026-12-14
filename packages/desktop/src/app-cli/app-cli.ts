@@ -1,5 +1,5 @@
 import {check} from '@augment-vir/assert';
-import {mapObjectValues, type PartialWithUndefined} from '@augment-vir/common';
+import {mapObjectValues, type PartialWithUndefined, type SelectFrom} from '@augment-vir/common';
 import {parseArgs} from 'cli-vir';
 import {dirname, resolve} from 'node:path';
 import {type SteamClient} from '../steam/steam-client.js';
@@ -34,7 +34,7 @@ const appCliCommands: Record<
     AppCliCommand,
     (
         params: Readonly<
-            Pick<AppCliOptions, 'productName' | 'steamLogoPosition'> & {
+            SelectFrom<AppCliOptions, {productName: true; steamLogoPosition: true}> & {
                 homeDirPath: string;
                 imagePaths: Partial<Record<SteamImage, string>>;
                 launcherPath: string | undefined;
@@ -108,7 +108,7 @@ export async function runAppCli({
         args: ReadonlyArray<string>;
         homeDirPath: string;
         /** The bundled CLI script's. Steam image paths are relative to its directory. */
-        importMeta: Readonly<Pick<ImportMeta, 'filename'>>;
+        importMeta: Readonly<SelectFrom<ImportMeta, {filename: true}>>;
         /** The path the packaged app's launcher exports, which Steam shortcuts launch. */
         launcherPath: string | undefined;
         /** Finds and restarts Steam on the platform this runs on. */
@@ -136,7 +136,7 @@ export async function runAppCli({
 
     return await appCliCommands[command]({
         homeDirPath,
-        imagePaths: mapObjectValues(steamImagePaths ?? {}, (image, imagePath) => {
+        imagePaths: mapObjectValues(steamImagePaths || {}, (image, imagePath) => {
             return resolve(dirname(importMeta.filename), imagePath);
         }),
         launcherPath,

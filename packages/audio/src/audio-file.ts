@@ -49,7 +49,10 @@ export type AudioFileParams = Readonly<
          *
          * @default globalThis.fetch
          */
-        fetch: (url: string) => Promise<Pick<Response, 'arrayBuffer'>>;
+        fetch: (url: string) => Promise<{
+            /** The same as `Response.arrayBuffer`. */
+            arrayBuffer: Response['arrayBuffer'];
+        }>;
         /** A value between `0` and `1` to control volume. */
         volume: number;
         outputNode: AudioNode;
@@ -568,7 +571,7 @@ export class AudioFile extends ListenTarget<AllAudioFileEvents> {
     protected startPlayback(playback: AudioPlayback) {
         const bufferSource = this.audioContext.createBufferSource();
         bufferSource.buffer = playback.audioBuffer;
-        bufferSource.connect(playback.inputNode ?? this.outputNode);
+        bufferSource.connect(playback.inputNode || this.outputNode);
         playback.startedAt = this.audioContext.currentTime;
         this.activeBufferSources.set(bufferSource, playback);
 

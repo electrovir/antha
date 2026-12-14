@@ -1,4 +1,4 @@
-import {addSuffix} from '@augment-vir/common';
+import {addSuffix, type SelectFrom} from '@augment-vir/common';
 import {attachOnResize, css, defineElement, html} from 'element-vir';
 import {setCssVarValue} from 'lit-css-vars';
 import {type AnthaAssetModOptions} from './antha-asset.mod.js';
@@ -26,7 +26,7 @@ function updateLoadingScreenScale({
     hostElement: HTMLElement;
     loadingScreenElement: HTMLElement;
     options: Readonly<AnthaAssetModOptions>;
-    screenSize: Readonly<Pick<DOMRectReadOnly, 'height' | 'width'>>;
+    screenSize: Readonly<SelectFrom<DOMRectReadOnly, {height: true; width: true}>>;
 }>) {
     const renderScale = hostElement.style.zoom
         ? undefined

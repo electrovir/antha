@@ -8,6 +8,7 @@ import {
     log,
     mapEnumToObject,
     type MaybePromise,
+    type SelectFrom,
     typedObjectFromEntries,
     wrapInTry,
 } from '@augment-vir/common';
@@ -141,7 +142,7 @@ async function launchAfterSteamRestart({
     appId: number;
     homeDirPath: string;
     logSizes: Readonly<Record<SteamLog, number>>;
-    steamClient: Readonly<Pick<SteamClient, 'launchGame'>>;
+    steamClient: Readonly<SelectFrom<SteamClient, {launchGame: true}>>;
     steamDirPath: string;
 }>) {
     const gameId = toShortcutGameId(appId);
@@ -196,7 +197,7 @@ function findField(map: Readonly<BinaryVdfMap>, fieldName: string) {
 
 function findShortcutAppId(shortcuts: Readonly<BinaryVdfMap>, exePath: string) {
     const shortcut = getObjectTypedValues(shortcuts)
-        .filter((value) => check.isObject(value))
+        .filter((value) => check.isNotPrimitive(value))
         .find((value) => {
             const exe = findField(value, 'exe');
             return check.isString(exe) && exe.replace(/^"(.*)"$/, '$1') === exePath;
@@ -685,7 +686,7 @@ export async function installSteamImages({
     homeDirPath: string;
     imagePaths: SteamImagePaths;
     logoPosition?: Readonly<SteamLogoPosition> | undefined;
-    steamClient: Readonly<Pick<SteamClient, 'findDirPath'>>;
+    steamClient: Readonly<SelectFrom<SteamClient, {findDirPath: true}>>;
 }>) {
     const steamDirPath = await steamClient.findDirPath(homeDirPath);
 

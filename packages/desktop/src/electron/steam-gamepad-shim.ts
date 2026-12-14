@@ -96,7 +96,7 @@ export function installSteamGamepadShim({
     }
 
     function readActuator(slot: number) {
-        const actuator = actuators.get(slot) ?? createActuator(slot);
+        const actuator = actuators.get(slot) || createActuator(slot);
         actuators.set(slot, actuator);
         return actuator;
     }

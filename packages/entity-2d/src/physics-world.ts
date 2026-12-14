@@ -23,6 +23,7 @@ import {
     getObjectTypedKeys,
     makeWritable,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {
     assertValidMassData,
@@ -145,7 +146,7 @@ export type MoverPlane2d = {
  *
  * @category Internal
  */
-export type MoverCollisionPlane2d = Pick<MoverPlane2d, 'normal' | 'offset'> &
+export type MoverCollisionPlane2d = SelectFrom<MoverPlane2d, {normal: true; offset: true}> &
     PartialWithUndefined<{
         /**
          * How far the plane can push the mover in one solve. Lower values make the surface soft.
@@ -265,14 +266,14 @@ export class PhysicsWorld2d
         bodyState: Readonly<InitialBodyState>;
     }>) {
         const worldId = this.requireWorld();
-        const shapes = bodyState.shapes ?? definition?.shapes ?? [];
+        const shapes = bodyState.shapes || definition?.shapes || [];
         assertValidShapes(shapes, !!this.wasm._isRecording(worldId));
         if (bodyState.massData) {
             assertValidMassData(bodyState.massData);
         }
         const rotation = check.isNumber(bodyState.rotation)
             ? makeRotation(this.wasm, bodyState.rotation)
-            : (bodyState.rotation ?? bodyStateShape.default.rotation);
+            : bodyState.rotation || bodyStateShape.default.rotation;
         const idPointer = this.wasm._createBody(
             worldId,
             box2dBodyTypes[bodyState.type || definition?.type || BodyType.Static],
@@ -288,7 +289,7 @@ export class PhysicsWorld2d
             bodyState.gravityScale ??
                 definition?.gravityScale ??
                 bodyStateShape.default.gravityScale,
-            writeMotionLocks(bodyState.motionLocks ?? definition?.motionLocks ?? {}),
+            writeMotionLocks(bodyState.motionLocks || definition?.motionLocks || {}),
             Number(bodyState.isBullet ?? !!definition?.isBullet),
             Number(!(bodyState.isDisabled ?? definition?.isDisabled)),
             /**
@@ -311,7 +312,7 @@ export class PhysicsWorld2d
         const shapeSettings = {
             filter,
             entityId,
-            definitionShapes: definition?.shapes ?? [],
+            definitionShapes: definition?.shapes || [],
         };
         const enableHitEvents = bodyState.enableHitEvents ?? !!definition?.enableHitEvents;
         try {
@@ -319,7 +320,7 @@ export class PhysicsWorld2d
                 box2d: this.wasm,
                 bodyId,
                 shapes,
-                materialOverride: bodyState.material ?? {},
+                materialOverride: bodyState.material || {},
                 filter,
                 entityId,
                 enableHitEvents,
@@ -332,7 +333,7 @@ export class PhysicsWorld2d
         const physics = new EntityPhysics2d({
             box2d: this.wasm,
             bodyId,
-            material: bodyState.material ?? {},
+            material: bodyState.material || {},
             shapes: bodyState.shapes,
             shapeSettings,
             enableHitEvents,

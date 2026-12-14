@@ -1,7 +1,12 @@
 /* node:coverage disable: packaging downloads Electron and runs electron-builder, too slow and network-bound for unit tests. */
 // cspell:words blockmap blockmaps codesign
 import {assertWrap} from '@augment-vir/assert';
-import {awaitedBlockingMap, extractExtension, getEnumValues} from '@augment-vir/common';
+import {
+    awaitedBlockingMap,
+    extractExtension,
+    getEnumValues,
+    type SelectFrom,
+} from '@augment-vir/common';
 import {currentOperatingSystem, OperatingSystem, runShellCommand} from '@augment-vir/node';
 import {Arch, build, type Configuration, Platform} from 'electron-builder';
 import {chmod, mkdtemp, rename, rm, writeFile} from 'node:fs/promises';
@@ -32,7 +37,7 @@ const platformBuilds: Record<
             }>,
         ) => {
             targets: Map<Platform, Map<Arch, string[]>>;
-            config: Pick<Configuration, 'afterPack' | 'linux' | 'mac' | 'win'>;
+            config: SelectFrom<Configuration, {afterPack: true; linux: true; mac: true; win: true}>;
         };
     }
 > = {

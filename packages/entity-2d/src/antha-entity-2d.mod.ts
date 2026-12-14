@@ -9,7 +9,12 @@ import {
     type StaticEntityParts,
 } from '@antha/entity-core';
 import {type AnthaGraphics2dModState} from '@antha/graphics-2d';
-import {type AnyObject, type Constructor, type PartialWithUndefined} from '@augment-vir/common';
+import {
+    type AnyObject,
+    type Constructor,
+    type PartialWithUndefined,
+    type SelectFrom,
+} from '@augment-vir/common';
 import {type Shape} from 'object-shape-tester';
 import {
     EntityStore2d,
@@ -137,9 +142,9 @@ export function createAnthaEntity2dSuite<
 >(options: Readonly<AnthaEntity2dModOptions> = {}) {
     async function createEntityStore(
         params: Readonly<
-            Pick<
+            SelectFrom<
                 EntityStore2dConstructorParams<AnthaEntity2dModState<ExtraState>>,
-                'pixi' | 'assetLoader'
+                {pixi: true; assetLoader: true}
             > & {
                 state: Partial<AnthaEntity2dModState<ExtraState>>;
             }

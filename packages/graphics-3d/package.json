@@ -1,6 +1,6 @@
 {
     "name": "@antha/graphics-3d",
-    "version": "0.34.0",
+    "version": "0.35.0",
     "description": "An Antha mod for rendering 3D graphics with PixiJS 3D.",
     "keywords": [
         "vir",
@@ -36,14 +36,14 @@
         "test:docs": "virmator docs check"
     },
     "dependencies": {
-        "@augment-vir/common": "^32.7.1"
+        "@augment-vir/common": "^32.8.1"
     },
     "devDependencies": {
-        "@antha/engine": "^0.34.0",
-        "@antha/graphics-2d": "^0.34.0",
-        "@antha/web-test-runner-plugin-pixi": "^0.34.0",
-        "@augment-vir/assert": "^32.7.1",
-        "@augment-vir/test": "^32.7.1",
+        "@antha/engine": "^0.35.0",
+        "@antha/graphics-2d": "^0.35.0",
+        "@antha/web-test-runner-plugin-pixi": "^0.35.0",
+        "@augment-vir/assert": "^32.8.1",
+        "@augment-vir/test": "^32.8.1",
         "@pixi/3d": "^0.1.0",
         "@web/dev-server-esbuild": "^2.0.1",
         "@web/test-runner": "^1.0.1",
@@ -54,8 +54,8 @@
         "typedoc": "^0.28.20"
     },
     "peerDependencies": {
-        "@antha/engine": "^0.34.0",
-        "@antha/graphics-2d": "^0.34.0",
+        "@antha/engine": "^0.35.0",
+        "@antha/graphics-2d": "^0.35.0",
         "@pixi/3d": "^0.1.0",
         "pixi.js": "^8.23.0"
     },

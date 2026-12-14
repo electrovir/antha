@@ -11,7 +11,7 @@ import {
     type SerializedJoint,
 } from '@antha/entity-core';
 import {type PixiApplication} from '@antha/graphics-2d';
-import {type AnyObject, type Writable} from '@augment-vir/common';
+import {type AnyObject, type SelectFrom, type Writable} from '@augment-vir/common';
 import {bodyStateShape, type InitialBodyState} from './body-state.js';
 import {jointDefinition2dShape} from './entity-joint.js';
 import {type BaseEntity2d, type Entity2dConstructor} from './entity.js';
@@ -42,7 +42,7 @@ export type AddEntity2dParams<ThisConstructor extends Entity2dConstructor> = Add
  * @category Internal
  */
 export type EntityStore2dPhysicsOptions = PhysicsOptions &
-    Pick<EntityStoreConstructorParams<AnyObject, PhysicsWorld2d>, 'stepDuration'>;
+    SelectFrom<EntityStoreConstructorParams<AnyObject, PhysicsWorld2d>, {stepDuration: true}>;
 
 /**
  * Parameters for the constructor of {@link EntityStore2d}.

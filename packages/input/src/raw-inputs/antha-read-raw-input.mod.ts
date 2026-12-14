@@ -120,7 +120,7 @@ export function createAnthaReadRawInputMod(options: Readonly<AnthaReadRawInputMo
  * @category Util
  */
 export function readGamepadMatcher(
-    state: Partial<Pick<AnthaReadRawInputModState, 'gamepadMatcher'>>,
+    state: Partial<SelectFrom<AnthaReadRawInputModState, {gamepadMatcher: true}>>,
 ) {
     if (!state.gamepadMatcher) {
         state.gamepadMatcher = new GamepadMatcher();

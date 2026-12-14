@@ -1,5 +1,5 @@
 import {assert, assertWrap} from '@augment-vir/assert';
-import {type MaybePromise, selectFrom} from '@augment-vir/common';
+import {type MaybePromise, selectFrom, type SelectFrom} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {
     type SteamGamepadRumble,
@@ -39,7 +39,7 @@ async function withShim(
         },
         null,
         null,
-    ] satisfies (Pick<Gamepad, 'id' | 'index'> | null)[] as (Gamepad | null)[];
+    ] satisfies (SelectFrom<Gamepad, {id: true; index: true}> | null)[] as (Gamepad | null)[];
     const originalDescriptor = Object.getOwnPropertyDescriptor(navigator, 'getGamepads');
     Object.defineProperty(navigator, 'getGamepads', {
         configurable: true,

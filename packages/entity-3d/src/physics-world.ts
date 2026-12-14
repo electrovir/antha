@@ -22,6 +22,7 @@ import {
     getObjectTypedKeys,
     makeWritable,
     type PartialWithUndefined,
+    type SelectFrom,
 } from '@augment-vir/common';
 import {assertValidMassData, box3dBodyTypes, writeMotionLocks} from './body-bindings.js';
 import {
@@ -147,7 +148,7 @@ export type MoverPlane3d = {
  *
  * @category Internal
  */
-export type MoverCollisionPlane3d = Pick<MoverPlane3d, 'normal' | 'offset'> &
+export type MoverCollisionPlane3d = SelectFrom<MoverPlane3d, {normal: true; offset: true}> &
     PartialWithUndefined<{
         /**
          * How far the plane can push the mover in one solve. Lower values make the surface soft.
@@ -270,7 +271,7 @@ export class PhysicsWorld3d
         bodyState: Readonly<InitialBodyState>;
     }>) {
         const worldId = this.requireWorld();
-        const shapes = bodyState.shapes ?? definition?.shapes ?? [];
+        const shapes = bodyState.shapes || definition?.shapes || [];
         const bodyType = bodyState.type || definition?.type || BodyType.Static;
         assertValidShapes({
             shapes,
@@ -280,10 +281,10 @@ export class PhysicsWorld3d
         if (bodyState.massData) {
             assertValidMassData(bodyState.massData);
         }
-        const position = bodyState.position ?? bodyStateShape.default.position;
-        const rotation = bodyState.rotation ?? bodyStateShape.default.rotation;
-        const velocity = bodyState.velocity ?? bodyStateShape.default.velocity;
-        const angularVelocity = bodyState.angularVelocity ?? bodyStateShape.default.angularVelocity;
+        const position = bodyState.position || bodyStateShape.default.position;
+        const rotation = bodyState.rotation || bodyStateShape.default.rotation;
+        const velocity = bodyState.velocity || bodyStateShape.default.velocity;
+        const angularVelocity = bodyState.angularVelocity || bodyStateShape.default.angularVelocity;
         const idPointer = this.wasm._createBody(
             worldId,
             box3dBodyTypes[bodyType],
@@ -305,7 +306,7 @@ export class PhysicsWorld3d
             bodyState.gravityScale ??
                 definition?.gravityScale ??
                 bodyStateShape.default.gravityScale,
-            writeMotionLocks(bodyState.motionLocks ?? definition?.motionLocks ?? {}),
+            writeMotionLocks(bodyState.motionLocks || definition?.motionLocks || {}),
             Number(bodyState.isBullet ?? !!definition?.isBullet),
             Number(!(bodyState.isDisabled ?? definition?.isDisabled)),
             /**
@@ -331,7 +332,7 @@ export class PhysicsWorld3d
                 box3d: this.wasm,
                 bodyId,
                 shapes,
-                materialOverride: bodyState.material ?? {},
+                materialOverride: bodyState.material || {},
                 filter,
                 entityId,
                 enableHitEvents,
@@ -344,12 +345,12 @@ export class PhysicsWorld3d
         const physics = new EntityPhysics3d({
             box3d: this.wasm,
             bodyId,
-            material: bodyState.material ?? {},
+            material: bodyState.material || {},
             shapes: bodyState.shapes,
             shapeSettings: {
                 filter,
                 entityId,
-                definitionShapes: definition?.shapes ?? [],
+                definitionShapes: definition?.shapes || [],
             },
             enableHitEvents,
             isSleepDisabled: !!bodyState.isSleepDisabled,
@@ -583,7 +584,7 @@ export class PhysicsWorld3d
         }> &
             CastFilter
     >) {
-        const quaternion = rotation ?? bodyStateShape.default.rotation;
+        const quaternion = rotation || bodyStateShape.default.rotation;
         const pointer = this.wasm._castShape(
             this.requireWorld(),
             writeCastShape(this.wasm, shape),
@@ -651,7 +652,7 @@ export class PhysicsWorld3d
         }> &
             CastFilter
     >) {
-        const quaternion = rotation ?? bodyStateShape.default.rotation;
+        const quaternion = rotation || bodyStateShape.default.rotation;
         const pointer = this.wasm._overlapShape(
             this.requireWorld(),
             writeCastShape(this.wasm, shape),

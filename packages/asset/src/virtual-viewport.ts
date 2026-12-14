@@ -3,6 +3,7 @@ import {
     type Dimensions,
     type PartialWithUndefined,
     type RequireAtLeastOne,
+    type SelectFrom,
 } from '@augment-vir/common';
 
 /**
@@ -19,7 +20,7 @@ export type VirtualViewport = Dimensions & {
  *
  * @category Internal
  */
-export type VirtualViewportSize = Pick<VirtualViewport, 'height' | 'width'>;
+export type VirtualViewportSize = SelectFrom<VirtualViewport, {height: true; width: true}>;
 
 /**
  * State shared by mods that use a virtual viewport.

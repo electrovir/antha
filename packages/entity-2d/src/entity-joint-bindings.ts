@@ -29,7 +29,7 @@ export const box2dJointTypes: Record<JointType, number> = {
  */
 export function writeJointDefinition(
     box2d: Box2dModule,
-    definition: Readonly<Pick<JointDefinition2d, 'type'>>,
+    definition: Readonly<{type: JointDefinition2d['type']}>,
 ) {
     const values = flattenBindingValues(
         {

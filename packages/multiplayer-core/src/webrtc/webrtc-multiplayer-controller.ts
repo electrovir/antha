@@ -5,6 +5,7 @@ import {
     type PartialWithUndefined,
     PromiseQueue,
     type RequireExactlyOne,
+    type SelectFrom,
     ensureErrorAndPrependMessage,
     extractErrorMessage,
     filterMap,
@@ -102,9 +103,9 @@ export function createNewRoom(
  *
  * @category Internal
  */
-export type RoomInput = Pick<
+export type RoomInput = SelectFrom<
     Extract<MultiplayerConnectClientMessage, {type: MultiplayerWebSocketMessageType.Offer}>,
-    'roomPassword' | 'roomId' | 'roomName'
+    {roomPassword: true; roomId: true; roomName: true}
 >;
 
 /**

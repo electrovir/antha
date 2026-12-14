@@ -11,7 +11,7 @@ import {
     type RoomId,
 } from '@antha/multiplayer-core';
 import {assert, waitUntil} from '@augment-vir/assert';
-import {DeferredPromise, randomString} from '@augment-vir/common';
+import {DeferredPromise, randomString, type SelectFrom} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {type ClientWebSocket} from '@rest-vir/api';
 import {spawn, type ChildProcess} from 'node:child_process';
@@ -30,7 +30,10 @@ type CliTestClient = {
     webSocket: ClientWebSocket<typeof multiplayerConnectWebSocket>;
 };
 
-type SendOfferOptions = Pick<CliTestClient, 'clientId' | 'clientSecret' | 'webSocket'> & {
+type SendOfferOptions = SelectFrom<
+    CliTestClient,
+    {clientId: true; clientSecret: true; webSocket: true}
+> & {
     roomId: RoomId;
     roomName: string;
 };

@@ -1,6 +1,7 @@
 /* node:coverage disable: this reads and writes the Steam Deck controller's Linux HID device. */
 // cspell:words hidraw uevent
 import {check} from '@augment-vir/assert';
+import {type SelectFrom} from '@augment-vir/common';
 import {closeSync, constants, openSync, readSync} from 'node:fs';
 import {readdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -110,9 +111,9 @@ export async function openSteamDeckController() {
             ...magnitudes
         }: Readonly<
             {
-                linuxRumble: Pick<
+                linuxRumble: SelectFrom<
                     Awaited<ReturnType<typeof createLinuxRumble>>,
-                    'sendFeatureReport'
+                    {sendFeatureReport: true}
                 >;
             } & Parameters<typeof createSteamDeckRumbleReport>[0]
         >) {

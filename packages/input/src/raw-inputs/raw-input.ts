@@ -1,5 +1,5 @@
 import {InputDirection} from '@antha/gamepad-type';
-import {mapObjectValuesSync, type SelectFrom} from '@augment-vir/common';
+import {mapObjectValuesSync, selectFrom, type SelectFrom} from '@augment-vir/common';
 import {type Duration, type DurationUnit} from 'date-vir';
 import {
     type AllDevices,
@@ -83,13 +83,24 @@ export type InputDeviceKeyMap<Value> = Partial<Record<NonGamepadInputDeviceKey, 
 export type RawInputs = InputDeviceKeyMap<{[InputName in string]: RawInput}>;
 
 /**
+ * The `InputDevice` fields kept in a {@link SimpleInputDevice}.
+ *
+ * @category Internal
+ */
+export type SimpleInputDeviceSelection = {
+    deviceKey: true;
+    deviceName: true;
+    deviceType: true;
+};
+
+/**
  * An input device object. A simpler version of `InputDevice` from the [`input-device-handler`
  * package](https://www.npmjs.com/package/input-device-handler). Used in
  * `createAnthaReadRawInputMod` and {@link SimpleInputDevicesMap}.
  *
  * @category Internal
  */
-export type SimpleInputDevice = Pick<InputDevice, 'deviceKey' | 'deviceName' | 'deviceType'>;
+export type SimpleInputDevice = SelectFrom<InputDevice, SimpleInputDeviceSelection>;
 
 /**
  * A collection of all current simple input devices. Used in `createAnthaReadRawInputMod` and
@@ -108,19 +119,15 @@ export function mapToSimpleDevicesMap(
     currentDevices: SelectFrom<
         AllDevices,
         {
-            [Key in InputDeviceKey]?: {
-                deviceKey: true;
-                deviceName: true;
-                deviceType: true;
-            };
+            [Key in InputDeviceKey]?: SimpleInputDeviceSelection;
         }
     >,
 ): SimpleInputDevicesMap {
     return mapObjectValuesSync(currentDevices, (deviceKey, device): SimpleInputDevice => {
-        return {
-            deviceKey: device.deviceKey,
-            deviceName: device.deviceName,
-            deviceType: device.deviceType,
-        };
+        return selectFrom<InputDevice, SimpleInputDeviceSelection>(device, {
+            deviceKey: true,
+            deviceName: true,
+            deviceType: true,
+        });
     });
 }

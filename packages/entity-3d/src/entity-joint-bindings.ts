@@ -28,7 +28,7 @@ export const box3dJointTypes: Record<JointType, number> = {
  */
 export function writeJointDefinition(
     box3d: Box3dModule,
-    definition: Readonly<Pick<JointDefinition3d, 'type'>>,
+    definition: Readonly<{type: JointDefinition3d['type']}>,
 ) {
     writeInput(box3d, {
         floats: flattenBindingValues(

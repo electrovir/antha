@@ -391,7 +391,7 @@ export class MultiplayerRoomController<
 
             const output = await api.fetch(multiplayerHealthEndpoint).GET({
                 options: {
-                    signal: abortSignal ?? null,
+                    signal: abortSignal || null,
                 },
             });
             if (!output.Ok) {
@@ -497,7 +497,7 @@ export class MultiplayerRoomController<
         const currentConnection = new WebrtcMultiplayerController<Message>(
             this.params.gameId,
             this.multiplayerApiClient,
-            this.multiplayerParams.stunServerUrls ?? defaultStunServerUrls,
+            this.multiplayerParams.stunServerUrls || defaultStunServerUrls,
             room,
             this.params.clientId,
             this.params.acceptConnection

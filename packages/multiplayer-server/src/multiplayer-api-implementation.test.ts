@@ -18,6 +18,7 @@ import {
     type ArrayElement,
     type DistributedOmit,
     type MaybePromise,
+    type SelectFrom,
     type Values,
 } from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
@@ -237,9 +238,9 @@ describe('multiplayer API', () => {
                 request: {},
                 response: {},
                 server: {},
-            } satisfies Record<string, unknown> as Pick<
+            } satisfies Record<string, unknown> as SelectFrom<
                 Parameters<typeof api.implementation.createHostContext>[0],
-                'api' | 'request' | 'response' | 'server'
+                {api: true; request: true; response: true; server: true}
             >;
 
             assert.deepEquals(

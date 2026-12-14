@@ -1,4 +1,4 @@
-import {assert, assertWrap, check} from '@augment-vir/assert';
+import {assert, assertWrap} from '@augment-vir/assert';
 import {
     DeferredPromise,
     makeWritable,
@@ -8,7 +8,9 @@ import {
 } from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {type AnyDuration} from 'date-vir';
+import {checkValidShape} from 'object-shape-tester';
 import {type MultiplayerApiClient} from '../multiplayer-api/multiplayer-client.js';
+import {hostPingMessageShape} from '../multiplayer-api/multiplayer-socket-messages.js';
 import {createMultiplayerId, type ClientId} from '../multiplayer-id.js';
 import {MultiplayerWebSocketMessageType} from './web-rtc-communication.js';
 import {
@@ -992,11 +994,7 @@ describe(WebrtcMultiplayerController.name, () => {
 
         function countHostPings() {
             return webSocket.sentMessages.filter((message) => {
-                return (
-                    check.isObject(message) &&
-                    'type' in message &&
-                    message.type === MultiplayerWebSocketMessageType.HostPing
-                );
+                return checkValidShape(message, hostPingMessageShape);
             }).length;
         }
 

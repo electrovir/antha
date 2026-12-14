@@ -1,3 +1,4 @@
+import {type SelectFrom} from '@augment-vir/common';
 import {type GamepadDevice} from 'input-device-handler';
 import {type GamepadLayout} from './gamepad-layout.js';
 import {GamepadMatcher} from './gamepad-matcher.js';
@@ -10,7 +11,7 @@ import {getSystemVersions} from './system-versions.js';
  * @category Util
  */
 export function createEmptyGamepadLayout(
-    gamepad: Readonly<Pick<GamepadDevice, 'deviceName'>>,
+    gamepad: Readonly<SelectFrom<GamepadDevice, {deviceName: true}>>,
     gamepadMatcher: GamepadMatcher = new GamepadMatcher(),
 ): GamepadLayout {
     const {gamepadModel} = gamepadMatcher.findModel(gamepad);

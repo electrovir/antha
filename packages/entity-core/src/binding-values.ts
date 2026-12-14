@@ -35,9 +35,10 @@ export function flattenBindingValues(
             templateValue,
         ]) => {
             const value = values?.[key];
-            if (check.isObject(templateValue)) {
+            if (check.isNotPrimitive(templateValue)) {
                 return flattenBindingValues(
                     templateValue,
+                    // eslint-disable-next-line @virmator/no-check-is-object -- values are callers' loosely typed objects, not a fixed shape
                     check.isObject(value) ? value : undefined,
                 );
             }
@@ -81,7 +82,7 @@ function fillTemplate(
     numbers: Iterator<number>,
 ): BindingTemplate {
     return mapObjectValues(template, (key, templateValue) => {
-        if (check.isObject(templateValue)) {
+        if (check.isNotPrimitive(templateValue)) {
             return fillTemplate(templateValue, numbers);
         }
         const value = assertWrap.isNumber(numbers.next().value);

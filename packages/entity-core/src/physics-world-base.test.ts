@@ -136,7 +136,7 @@ class FakeWorld extends PhysicsWorldBase<
     }
 
     protected createNativeWorld() {
-        const createdIds = createdWorldIdsByModule.get(this.wasm) ?? [];
+        const createdIds = createdWorldIdsByModule.get(this.wasm) || [];
         const worldId = 5 + createdIds.length;
         createdIds.push(worldId);
         return worldId;

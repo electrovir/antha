@@ -56,8 +56,8 @@ export function writeInput(box3d: Box3dModule, ...segments: ReadonlyArray<Readon
     }, 0);
     const pointer = box3d._reserveInput(valueCount * 4);
     segments.reduce((start, segment) => {
-        const floats = segment.floats ?? [];
-        const integers = segment.integers ?? [];
+        const floats = segment.floats || [];
+        const integers = segment.integers || [];
         box3d.HEAPF32.set(floats, start);
         box3d.HEAP32.set(integers, start + floats.length);
         return start + floats.length + integers.length;

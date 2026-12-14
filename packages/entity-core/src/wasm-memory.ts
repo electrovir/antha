@@ -1,4 +1,4 @@
-import {removeDuplicates, type Tuple} from '@augment-vir/common';
+import {removeDuplicates, type SelectFrom, type Tuple} from '@augment-vir/common';
 
 /**
  * The parts of an Emscripten-built physics module that the wasm memory helpers use.
@@ -43,7 +43,7 @@ function copyWasmNumbers<const Count extends number>(
  * @category Internal
  */
 export function readWasmInt32s<const Count extends number>(
-    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAP32'>>,
+    wasmModule: Readonly<SelectFrom<WasmMemoryModule, {HEAP32: true}>>,
     pointer: number,
     count: Count,
 ) {
@@ -62,7 +62,7 @@ export function readWasmInt32At({
     pointer,
     index,
 }: Readonly<{
-    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAP32'>>;
+    wasmModule: Readonly<SelectFrom<WasmMemoryModule, {HEAP32: true}>>;
     pointer: number;
     index: number;
 }>) {
@@ -81,7 +81,7 @@ export function readWasmFloat32At({
     pointer,
     index,
 }: Readonly<{
-    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAPF32'>>;
+    wasmModule: Readonly<SelectFrom<WasmMemoryModule, {HEAPF32: true}>>;
     pointer: number;
     index: number;
 }>) {
@@ -94,7 +94,7 @@ export function readWasmFloat32At({
  * @category Internal
  */
 export function readWasmFloat32s<const Count extends number>(
-    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAPF32'>>,
+    wasmModule: Readonly<SelectFrom<WasmMemoryModule, {HEAPF32: true}>>,
     pointer: number,
     count: Count,
 ) {
@@ -108,7 +108,7 @@ export function readWasmFloat32s<const Count extends number>(
  * @category Internal
  */
 export function readWasmOverlaps(
-    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAP32'>>,
+    wasmModule: Readonly<SelectFrom<WasmMemoryModule, {HEAP32: true}>>,
     pointer: number,
 ) {
     const [count] = readWasmInt32s(wasmModule, pointer, 1);
@@ -123,7 +123,7 @@ export function readWasmOverlaps(
  * @category Internal
  */
 export function writeWasmInputBytes(
-    wasmModule: Readonly<Pick<WasmMemoryModule, 'HEAPU8' | '_reserveInput'>>,
+    wasmModule: Readonly<SelectFrom<WasmMemoryModule, {HEAPU8: true; _reserveInput: true}>>,
     bytes: Readonly<Uint8Array>,
 ) {
     /** Reserving can grow wasm memory, which replaces `HEAPU8`, so read it only afterwards. */

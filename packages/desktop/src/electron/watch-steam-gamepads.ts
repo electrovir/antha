@@ -295,7 +295,7 @@ export function watchSteamGamepads({
     }: Readonly<SteamGamepadRumble>) {
         try {
             /** Loaded on first use, so a game that never rumbles never loads koffi. */
-            state.linuxRumble ??= createLinuxRumble();
+            state.linuxRumble ||= createLinuxRumble();
             const linuxRumble = await state.linuxRumble;
             const joydevName = [...gamepads.entries()].find(
                 ([

@@ -1,5 +1,6 @@
 /* node:coverage disable: this opens an Electron window. */
 import {assertWrap} from '@augment-vir/assert';
+import {type SelectFrom} from '@augment-vir/common';
 import {currentOperatingSystem, OperatingSystem} from '@augment-vir/node';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
@@ -23,7 +24,10 @@ export async function startDesktopDev({
     projectDirPath,
 }: Readonly<{
     config: Readonly<
-        Pick<DesktopConfig, 'appIcons' | 'mainProcessModulePath' | 'viteConfigPath' | 'webDir'>
+        SelectFrom<
+            DesktopConfig,
+            {appIcons: true; mainProcessModulePath: true; viteConfigPath: true; webDir: true}
+        >
     >;
     /** The game's package directory, which every path in the config is relative to. */
     projectDirPath: string;

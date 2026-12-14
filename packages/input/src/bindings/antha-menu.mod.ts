@@ -1,7 +1,11 @@
 import {defineAnthaMod} from '@antha/engine';
 import {KnownInput} from '@antha/gamepad-type';
 import {check} from '@augment-vir/assert';
-import {getObjectTypedEntries, type PartialWithUndefined} from '@augment-vir/common';
+import {
+    getObjectTypedEntries,
+    type PartialWithUndefined,
+    type SelectFrom,
+} from '@augment-vir/common';
 import {type AnyDuration} from 'date-vir';
 import {NavController, type NavControllerOptions, NavDirection, NavValue} from 'device-navigation';
 import {InputDeviceType} from 'input-device-handler';
@@ -293,9 +297,9 @@ export type AnthaMenuStateOptions<
  *
  * @category Internal
  */
-export type AnthaMenuModState<MenuKey extends string = string> = Pick<
+export type AnthaMenuModState<MenuKey extends string = string> = SelectFrom<
     AnthaReadRawInputModState,
-    'rawInputConsumer'
+    {rawInputConsumer: true}
 > & {
     /**
      * Set to true to enable menu navigation. When the mod is given `menuState` options, this is

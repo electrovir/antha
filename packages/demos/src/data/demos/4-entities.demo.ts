@@ -1,5 +1,4 @@
 import {createAnthaAssetMod} from '@antha/asset';
-/* eslint-disable sonarjs/pseudo-random */
 import {AnthaEngine, SkipExecution, type AnthaMod} from '@antha/engine';
 import {
     BodyType,
