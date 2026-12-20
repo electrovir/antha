@@ -1,6 +1,6 @@
 {
     "name": "antha",
-    "version": "0.35.0",
+    "version": "0.36.0",
     "description": "A simple-to-use all-in-one Antha engine variant with default mods.",
     "keywords": [
         "vir",
@@ -38,15 +38,15 @@
         "@augment-vir/common": "^32.8.1"
     },
     "devDependencies": {
-        "@antha/asset": "^0.35.0",
-        "@antha/audio": "^0.35.0",
-        "@antha/engine": "^0.35.0",
-        "@antha/entity-2d": "^0.35.0",
-        "@antha/entity-core": "^0.35.0",
-        "@antha/fps": "^0.35.0",
-        "@antha/graphics-2d": "^0.35.0",
-        "@antha/input": "^0.35.0",
-        "@antha/web-test-runner-plugin-pixi": "^0.35.0",
+        "@antha/asset": "^0.36.0",
+        "@antha/audio": "^0.36.0",
+        "@antha/engine": "^0.36.0",
+        "@antha/entity-2d": "^0.36.0",
+        "@antha/entity-core": "^0.36.0",
+        "@antha/fps": "^0.36.0",
+        "@antha/graphics-2d": "^0.36.0",
+        "@antha/input": "^0.36.0",
+        "@antha/web-test-runner-plugin-pixi": "^0.36.0",
         "@augment-vir/assert": "^32.8.1",
         "@augment-vir/test": "^32.8.1",
         "@web/dev-server-esbuild": "^2.0.1",
@@ -59,14 +59,14 @@
         "vite": "^8.4.2"
     },
     "peerDependencies": {
-        "@antha/asset": "^0.35.0",
-        "@antha/audio": "^0.35.0",
-        "@antha/engine": "^0.35.0",
-        "@antha/entity-2d": "^0.35.0",
-        "@antha/entity-core": "^0.35.0",
-        "@antha/fps": "^0.35.0",
-        "@antha/graphics-2d": "^0.35.0",
-        "@antha/input": "^0.35.0"
+        "@antha/asset": "^0.36.0",
+        "@antha/audio": "^0.36.0",
+        "@antha/engine": "^0.36.0",
+        "@antha/entity-2d": "^0.36.0",
+        "@antha/entity-core": "^0.36.0",
+        "@antha/fps": "^0.36.0",
+        "@antha/graphics-2d": "^0.36.0",
+        "@antha/input": "^0.36.0"
     },
     "engines": {
         "node": ">=22"

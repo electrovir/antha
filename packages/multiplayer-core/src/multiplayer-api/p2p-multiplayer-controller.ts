@@ -422,6 +422,9 @@ export abstract class P2pMultiplayerController<
         room: Readonly<RoomInput>,
         timeoutOptions: Readonly<MultiplayerConnectionTimeoutOptions> = {},
     ) {
+        if (this.joiningRoom) {
+            throw new Error('Room join already in progress.');
+        }
         const previousRoomConnection = this.roomConnection;
         const wasSingleplayer = this.singleplayer;
 

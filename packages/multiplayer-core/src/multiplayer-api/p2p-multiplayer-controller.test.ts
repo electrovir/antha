@@ -603,7 +603,11 @@ describe(P2pMultiplayerController.name, () => {
                 return Promise.resolve();
             },
         });
-        await controller.joinOrCreateRoom(room);
+        const joining = controller.joinOrCreateRoom(room);
+        await assert.throws(controller.joinOrCreateRoom(room), {
+            matchMessage: 'Room join already in progress.',
+        });
+        await joining;
         const joinedClientId = controller.clientId;
 
         Object.assign(controller.roomController, {

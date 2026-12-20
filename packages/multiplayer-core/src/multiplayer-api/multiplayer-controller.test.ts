@@ -363,6 +363,84 @@ describe(MultiplayerRoomController.name, () => {
         controller.destroy();
     });
 
+    it('keeps the first initialization and room join when calls overlap', async () => {
+        const controller = new MultiplayerRoomController<TestMessage>({
+            gameId: 'test',
+        });
+        const params = {
+            backendOrigin: 'http://mock.example',
+            multiplayerApiClient: createMockRoomHandlerServerApiClient(),
+        };
+        const initializing = controller.initMultiplayer(params);
+        await assert.throws(controller.initMultiplayer(params), {
+            matchMessage: 'already in progress',
+        });
+        await initializing;
+        await withMockPeerConnection(async () => {
+            const room = createNewRoom();
+            const joining = controller.joinOrCreateRoom(room);
+            await Promise.all([
+                assert.throws(controller.initMultiplayer(params), {
+                    matchMessage: 'already in progress',
+                }),
+                assert.throws(controller.joinOrCreateRoom(createNewRoom()), {
+                    matchMessage: 'already in progress',
+                }),
+            ]);
+            await joining;
+            assert.strictEquals(controller.roomId, room.roomId);
+            controller.destroy();
+        });
+    });
+
+    it('cancels a pending join when destroyed', async () => {
+        const controller = new MultiplayerRoomController<TestMessage>({
+            gameId: 'test',
+        });
+        const opening = new DeferredPromise<void>();
+        const candidate = createFakeConnection();
+        await controller.initMultiplayer({
+            listRooms() {
+                return {};
+            },
+            createTransport() {
+                return {
+                    connection: {
+                        ...candidate,
+                        sendMessage() {},
+                        sendToOnlyOneClient() {},
+                        destroy() {
+                            candidate.destroy();
+                        },
+                    },
+                    open() {
+                        return opening.promise;
+                    },
+                };
+            },
+        });
+        const joining = controller.joinOrCreateRoom(createNewRoom(), {
+            timeout: {
+                seconds: 5,
+            },
+        });
+        controller.destroy();
+        opening.resolve();
+        await assert.throws(joining);
+        assert.deepEquals(
+            {
+                destroyed: candidate.destroyed,
+                current: controller.currentConnection,
+                state: controller.roomConnectionState,
+            },
+            {
+                destroyed: true,
+                current: undefined,
+                state: MultiplayerConnectionState.Disconnected,
+            },
+        );
+    });
+
     it('ignores room lists superseded by a newer result', async () => {
         await withCapturedInterval(async ({runIntervalCallback}) => {
             const controller = new MultiplayerRoomController<TestMessage>({

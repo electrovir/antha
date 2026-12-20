@@ -423,6 +423,7 @@ export class MultiplayerRoomController<
      * them.
      */
     protected rejectedRoomIds = new Set<RoomId>();
+    protected readonly destroyController = new AbortController();
     /**
      * The current multiplayer API client. This will be `undefined` before multiplayer starts or if
      * playing in single player or using serverless providers.
@@ -469,10 +470,13 @@ export class MultiplayerRoomController<
      * begin when {@link MultiplayerRoomController.joinOrCreateRoom} establishes a room connection.
      */
     public async initMultiplayer(params: Readonly<MultiplayerInitParams>) {
-        if (this.currentConnection) {
-            throw new Error(
-                'Cannot start multiplayer mode again when a multiplayer connection already present.',
-            );
+        if (
+            this.apiConnectionState === MultiplayerConnectionState.Connecting ||
+            this.roomConnectionState === MultiplayerConnectionState.Connecting
+        ) {
+            throw new Error('Multiplayer initialization or room join already in progress.');
+        } else if (this.currentConnection) {
+            throw new Error('Cannot initialize multiplayer while connected to a room.');
         }
         this.stopRoomInterval();
         this.multiplayerParams = undefined;
@@ -571,6 +575,7 @@ export class MultiplayerRoomController<
 
     /** Cleanup everything. */
     public override destroy() {
+        this.destroyController.abort();
         super.destroy();
         this.updateConnectionState({
             room: MultiplayerConnectionState.Disconnected,
@@ -589,13 +594,22 @@ export class MultiplayerRoomController<
             throw new Error(
                 'Cannot join room. Please start this controller in multiplayer mode to join rooms.',
             );
+        } else if (this.roomConnectionState === MultiplayerConnectionState.Connecting) {
+            throw new Error('Room join already in progress.');
         } else if (this.rejectedRoomIds.has(room.roomId)) {
             throw new RoomRejectionError(room);
         }
 
         const previousConnection = this.currentConnection;
         const previousRoomId = this.roomId;
-        const abortSignal = createTimeoutSignal(timeout);
+        const timeoutSignal = createTimeoutSignal(timeout);
+        const abortSignal = timeoutSignal
+            ? AbortSignal.any([
+                  this.destroyController.signal,
+                  timeoutSignal,
+              ])
+            : this.destroyController.signal;
+        abortSignal.throwIfAborted();
 
         this.updateConnectionState({
             room: MultiplayerConnectionState.Connecting,
@@ -642,6 +656,7 @@ export class MultiplayerRoomController<
                 Promise.resolve(this.params.prepareConnection?.(transport.connection)),
                 abortSignal,
             );
+            abortSignal.throwIfAborted();
             this.currentConnection = transport.connection;
             previousConnection?.destroy();
             makeWritable(this).roomId = room.roomId;
@@ -651,6 +666,9 @@ export class MultiplayerRoomController<
             });
         } catch (error) {
             transport?.connection.destroy();
+            if (this.destroyController.signal.aborted) {
+                throw error;
+            }
 
             if (previousConnection) {
                 this.currentConnection = previousConnection;
