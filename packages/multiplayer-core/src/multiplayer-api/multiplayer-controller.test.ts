@@ -4,6 +4,7 @@ import {describe, it} from '@augment-vir/test';
 import {createMultiplayerId} from '../multiplayer-id.js';
 import {createMockRoomHandlerServerApiClient} from '../room-handler-server/mock-room-handler-server-api-client.js';
 import {
+    connectionOpenTimeout,
     createNewRoom,
     WebrtcMultiplayerController,
     WebrtcMultiplayerMessageEvent,
@@ -77,7 +78,11 @@ class FakePeerConnection extends EventTarget {
         return dataChannel;
     }
 
-    public createOffer(): Promise<RTCSessionDescriptionInit> {
+    public getStats() {
+        return Promise.resolve(new Map());
+    }
+
+    public createOffer(this: void): Promise<RTCSessionDescriptionInit> {
         return Promise.resolve({
             type: 'offer',
             sdp: 'mock offer',
@@ -261,6 +266,85 @@ function createFakeConnection({
 }
 
 describe(MultiplayerRoomController.name, () => {
+    it('routes room traffic through a custom transport and keeps the room on a failed switch', async () => {
+        const room = createNewRoom();
+        const peerId = createMultiplayerId.client();
+        const controller = new MultiplayerRoomController<TestMessage>({
+            gameId: 'test',
+        });
+        const messages: TestMessage[] = [];
+        const updates: unknown[] = [];
+        const destroyedRooms: string[] = [];
+        controller.listen(MultiplayerControllerMessageEvent<TestMessage>, ({detail}) => {
+            messages.push(detail);
+        });
+        controller.listen(MultiplayerControllerClientStatusEvent, ({detail}) => {
+            updates.push(detail);
+        });
+        await controller.initMultiplayer({
+            backendOrigin: 'http://mock.example',
+            multiplayerApiClient: createMockRoomHandlerServerApiClient(),
+            createTransport({room: target, onMessage, onConnectionUpdate}) {
+                return {
+                    connection: {
+                        ...createFakeConnection(),
+                        sendMessage(message) {
+                            onMessage(peerId, message);
+                        },
+                        sendToOnlyOneClient() {},
+                        destroy() {
+                            destroyedRooms.push(target.roomId);
+                        },
+                    },
+                    describeFailure() {
+                        return target.roomId === otherRoom.roomId
+                            ? Promise.resolve('Transport unavailable')
+                            : Promise.reject(new Error('Diagnostics unavailable.'));
+                    },
+                    open() {
+                        if (target.roomId !== room.roomId) {
+                            throw new Error('Failed to open room.');
+                        }
+                        onConnectionUpdate({
+                            newMember: peerId,
+                        });
+                        return Promise.resolve();
+                    },
+                };
+            },
+        });
+        const otherRoom = createNewRoom();
+        const unavailableRoom = createNewRoom();
+        await controller.joinOrCreateRoom(room);
+        await assert.throws(() => controller.joinOrCreateRoom(otherRoom), {
+            matchMessage: 'Transport unavailable: Failed to open room.',
+        });
+        await assert.throws(() => controller.joinOrCreateRoom(unavailableRoom), {
+            matchMessage: 'Failed to open room.',
+        });
+        controller.sendMessage({
+            value: 'echo',
+        });
+        assert.strictEquals(controller.roomId, room.roomId);
+        controller.leaveRoom();
+        assert.deepEquals(messages, [
+            {
+                value: 'echo',
+            },
+        ]);
+        assert.deepEquals(updates, [
+            {
+                newMember: peerId,
+            },
+        ]);
+        assert.deepEquals(destroyedRooms, [
+            otherRoom.roomId,
+            unavailableRoom.roomId,
+            room.roomId,
+        ]);
+        controller.destroy();
+    });
+
     it('exposes connection state, room polling, sending, leaving, and destroying', async () => {
         await withCapturedInterval(async ({getActiveIntervalCount, runIntervalCallback}) => {
             const room = createNewRoom({
@@ -732,6 +816,48 @@ describe(MultiplayerRoomController.name, () => {
 
             controller.destroy();
             rejectingHost.destroy();
+        });
+    });
+
+    it('reports WebRTC state only when a failed join has a peer connection', async () => {
+        await withMockPeerConnection(async () => {
+            const room = createNewRoom();
+            const params = {
+                backendOrigin: 'http://mock.example',
+                multiplayerApiClient: createMockRoomHandlerServerApiClient(),
+            };
+            const host = new MultiplayerRoomController({
+                gameId: 'test',
+            });
+            const member = new MultiplayerRoomController({
+                gameId: 'test',
+            });
+            const originalTimeout = {
+                ...connectionOpenTimeout,
+            };
+            const originalOffer = FakePeerConnection.prototype.createOffer;
+            try {
+                await host.initMultiplayer(params);
+                await member.initMultiplayer(params);
+                await host.joinOrCreateRoom(room);
+                Object.assign(connectionOpenTimeout, {
+                    seconds: 0.3,
+                });
+                await assert.throws(() => member.joinOrCreateRoom(room), {
+                    matchMessage: 'WebRTC connection to the room host did not open',
+                });
+                FakePeerConnection.prototype.createOffer = () => {
+                    return Promise.reject(new Error('Offer failed.'));
+                };
+                await assert.throws(() => member.joinOrCreateRoom(room), {
+                    matchMessage: /^Offer failed\.$/,
+                });
+            } finally {
+                FakePeerConnection.prototype.createOffer = originalOffer;
+                Object.assign(connectionOpenTimeout, originalTimeout);
+                host.destroy();
+                member.destroy();
+            }
         });
     });
 

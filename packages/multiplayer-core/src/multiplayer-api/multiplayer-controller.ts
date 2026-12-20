@@ -1,6 +1,7 @@
 import {waitUntil} from '@augment-vir/assert';
 import {
     ensureError,
+    ensureErrorAndPrependMessage,
     type JsonCompatibleValue,
     makeWritable,
     type MaybePromise,
@@ -24,6 +25,7 @@ import {
     WebrtcMultiplayerMessageEvent,
 } from '../webrtc/webrtc-multiplayer-controller.js';
 import {
+    collectConnectionDiagnostics,
     createTimeoutSignal,
     type MultiplayerConnectionTimeoutOptions,
     rejectOnAbort,
@@ -82,10 +84,7 @@ export const emptyApiAndRoomConnectionState: Readonly<ApiAndRoomConnectionState>
 };
 
 /**
- * The generic room transport surface exposed by {@link MultiplayerRoomController}. This will be
- * implemented differently by each multiplayer state sync paradigm. Meaning, a different
- * implementation for p2p-lock-step syncing, a different implementation for authoritative server
- * state syncing, etc.
+ * Room operations shared by all transports and synchronization strategies.
  *
  * @category Internal
  */
@@ -121,6 +120,88 @@ export type MultiplayerRoomConnection<Message extends JsonCompatibleValue> = {
 };
 
 /**
+ * Create a fresh transport for each room attempt. The controller destroys the connection if opening
+ * or preparing it fails, and when the player leaves the room.
+ *
+ * @category Internal
+ */
+export type MultiplayerTransport<Message extends JsonCompatibleValue> = {
+    connection: MultiplayerRoomConnection<Message>;
+    /** Resolve when connected. Throw RoomRejectionError if the host denies entry. */
+    open(abortSignal: AbortSignal | undefined): Promise<void>;
+    /** Optional details for an opening error. Omit any credentials or peer addresses. */
+    describeFailure?: (() => Promise<string | undefined>) | undefined;
+};
+
+/**
+ * Inputs and callbacks for a single room attempt.
+ *
+ * @category Internal
+ */
+export type MultiplayerTransportParams<Message extends JsonCompatibleValue> = {
+    gameId: string;
+    room: Readonly<RoomInput>;
+    clientId: ClientId | undefined;
+    multiplayerApiClient: Readonly<MultiplayerApiClient>;
+    stunServerUrls: ReadonlyArray<string>;
+    /** Ask the host whether to admit a peer before opening its connection. */
+    acceptConnection(clientId: ClientId): MaybePromise<boolean>;
+    /** Forward incoming messages with the id of the peer that sent them. */
+    onMessage(sourceClientId: ClientId, message: Message): void;
+    /** Notify the room controller when membership or the host changes. */
+    onConnectionUpdate(update: MultiplayerConnectionUpdate): void;
+};
+
+function createWebrtcTransport<Message extends JsonCompatibleValue>({
+    gameId,
+    room,
+    clientId,
+    multiplayerApiClient,
+    stunServerUrls,
+    acceptConnection,
+    onMessage,
+    onConnectionUpdate,
+}: Readonly<MultiplayerTransportParams<Message>>): MultiplayerTransport<Message> {
+    const connection = new WebrtcMultiplayerController<Message>(
+        gameId,
+        multiplayerApiClient,
+        stunServerUrls,
+        room,
+        clientId,
+        ({connectingClientId}) => acceptConnection(connectingClientId),
+    );
+    connection.listen(WebrtcMultiplayerMessageEvent<Message>, ({sourceClientId, detail}) => {
+        onMessage(sourceClientId, detail);
+    });
+    connection.listen(WebrtcMultiplayerConnectionUpdateEvent, ({detail}) => {
+        onConnectionUpdate(detail);
+    });
+    return {
+        connection,
+        async open(abortSignal) {
+            await connection.initConnection({
+                abortSignal,
+            });
+            await rejectOnAbort(
+                waitUntil.isTruthy(() => connection.isConnected() || connection.isDestroyed, {
+                    timeout: connectionOpenTimeout,
+                }),
+                abortSignal,
+            );
+            if (!connection.isConnected()) {
+                throw new RoomRejectionError(room);
+            }
+        },
+        async describeFailure() {
+            const details = await connection.describeOwnConnection();
+            return details
+                ? `WebRTC connection to the room host did not open (${details}).`
+                : undefined;
+        },
+    };
+}
+
+/**
  * Constructor parameters for {@link MultiplayerRoomController}.
  *
  * @category Internal
@@ -146,9 +227,9 @@ export type MultiplayerRoomControllerParams<Message extends JsonCompatibleValue>
         connection: Readonly<MultiplayerRoomConnection<Message>>,
     ) => MaybePromise<void>;
     /**
-     * This is fired when a WebRTC peer attempts to connect to the host client (this will only be
-     * fired if your client is the host). Return `true` to accept the connection. Return `false` to
-     * reject it.
+     * This is fired when a peer attempts to connect to the host client (this will only be fired if
+     * your client is the host). Return `true` to accept the connection. Return `false` to reject
+     * it.
      *
      * @default accept all connections
      */
@@ -200,6 +281,10 @@ export type MultiplayerInitParams = {
      * @default defaultStunServerUrls
      */
     stunServerUrls: ReadonlyArray<string>;
+    /** Overrides WebRTC for room traffic. Room discovery still uses the multiplayer API. */
+    createTransport: <Message extends JsonCompatibleValue>(
+        params: Readonly<MultiplayerTransportParams<Message>>,
+    ) => MultiplayerTransport<Message>;
     /** If set, this will override the internal multiplayer API. */
     multiplayerApiClient: Readonly<MultiplayerApiClient>;
 }> &
@@ -280,8 +365,8 @@ export type AllMultiplayerRoomControllerEvents<Message extends JsonCompatibleVal
     | MultiplayerControllerConnectionEvent;
 
 /**
- * A generic multiplayer room controller. It manages API connectivity, room discovery, WebRTC
- * signaling, and generic room messages. It does not impose a game-state synchronization strategy.
+ * A generic multiplayer room controller. It manages API connectivity, room discovery, and room
+ * messages. It does not impose a game-state synchronization strategy.
  *
  * @category Main
  */
@@ -330,10 +415,7 @@ export class MultiplayerRoomController<
     /** This is populated when `.initMultiplayer` is called. */
     protected multiplayerParams: Readonly<MultiplayerInitParams> | undefined;
 
-    /**
-     * Get the current client's WebRTC client id. This will return `undefined` if there is no
-     * current connection.
-     */
+    /** Get the current client's id. This will return `undefined` if there is no current connection. */
     public getClientId(): ClientId | undefined {
         return this.currentConnection?.clientId;
     }
@@ -494,74 +576,56 @@ export class MultiplayerRoomController<
             room: MultiplayerConnectionState.Connecting,
         });
 
-        const currentConnection = new WebrtcMultiplayerController<Message>(
-            this.params.gameId,
-            this.multiplayerApiClient,
-            this.multiplayerParams.stunServerUrls || defaultStunServerUrls,
-            room,
-            this.params.clientId,
-            this.params.acceptConnection
-                ? (data) => {
-                      return this.params.acceptConnection?.(data.connectingClientId, this) ?? true;
-                  }
-                : undefined,
-        );
-
-        currentConnection.listen(WebrtcMultiplayerMessageEvent<Message>, (event) => {
-            this.dispatch(
-                new MultiplayerControllerMessageEvent(event.sourceClientId, event.detail),
-            );
-        });
-        currentConnection.listen(WebrtcMultiplayerConnectionUpdateEvent, (event) => {
-            this.dispatch(
-                new MultiplayerControllerClientStatusEvent({
-                    detail: event.detail,
-                }),
-            );
-        });
-
+        let transport: MultiplayerTransport<Message> | undefined;
         try {
-            await currentConnection.initConnection({
-                abortSignal,
+            transport = (this.multiplayerParams.createTransport || createWebrtcTransport)<Message>({
+                gameId: this.params.gameId,
+                multiplayerApiClient: this.multiplayerApiClient,
+                stunServerUrls: this.multiplayerParams.stunServerUrls || defaultStunServerUrls,
+                room,
+                clientId: this.params.clientId,
+                acceptConnection: (clientId) => {
+                    return this.params.acceptConnection?.(clientId, this) ?? true;
+                },
+                onMessage: (sourceClientId, message) => {
+                    this.dispatch(new MultiplayerControllerMessageEvent(sourceClientId, message));
+                },
+                onConnectionUpdate: (detail) => {
+                    this.dispatch(
+                        new MultiplayerControllerClientStatusEvent({
+                            detail,
+                        }),
+                    );
+                },
             });
-            const connectionResult = await rejectOnAbort(
-                waitUntil.isDefined(
-                    () => {
-                        const connected = currentConnection.isConnected();
-                        const destroyed = currentConnection.isDestroyed;
-
-                        return connected || destroyed
-                            ? {
-                                  connected,
-                                  destroyed,
-                              }
-                            : undefined;
-                    },
-                    {
-                        timeout: connectionOpenTimeout,
-                    },
-                ),
+            try {
+                await rejectOnAbort(transport.open(abortSignal), abortSignal);
+            } catch (error) {
+                if (error instanceof RoomRejectionError) {
+                    this.rejectedRoomIds.add(room.roomId);
+                    throw error;
+                }
+                const details =
+                    transport.describeFailure &&
+                    (await collectConnectionDiagnostics(
+                        transport.describeFailure.bind(transport),
+                        abortSignal,
+                    ));
+                throw details ? ensureErrorAndPrependMessage(error, details) : error;
+            }
+            await rejectOnAbort(
+                Promise.resolve(this.params.prepareConnection?.(transport.connection)),
                 abortSignal,
             );
-
-            if (connectionResult.connected) {
-                await rejectOnAbort(
-                    Promise.resolve(this.params.prepareConnection?.(currentConnection)),
-                    abortSignal,
-                );
-                this.currentConnection = currentConnection;
-                previousConnection?.destroy();
-                makeWritable(this).roomId = room.roomId;
-                this.stopRoomUpdates();
-                this.updateConnectionState({
-                    room: MultiplayerConnectionState.Connected,
-                });
-            } else {
-                this.rejectedRoomIds.add(room.roomId);
-                throw new RoomRejectionError(room);
-            }
+            this.currentConnection = transport.connection;
+            previousConnection?.destroy();
+            makeWritable(this).roomId = room.roomId;
+            this.stopRoomUpdates();
+            this.updateConnectionState({
+                room: MultiplayerConnectionState.Connected,
+            });
         } catch (error) {
-            currentConnection.destroy();
+            transport?.connection.destroy();
 
             if (previousConnection) {
                 this.currentConnection = previousConnection;
