@@ -6,6 +6,7 @@ import {
     makeWritable,
     type MaybePromise,
     type PartialWithUndefined,
+    wrapInTry,
 } from '@augment-vir/common';
 import {type FindPortOptions} from '@rest-vir/api';
 import {type AnyDuration, convertDuration} from 'date-vir';
@@ -142,7 +143,8 @@ export type MultiplayerTransportParams<Message extends JsonCompatibleValue> = {
     gameId: string;
     room: Readonly<RoomInput>;
     clientId: ClientId | undefined;
-    multiplayerApiClient: Readonly<MultiplayerApiClient>;
+    /** Undefined when discovery and transport run without an Antha server. */
+    multiplayerApiClient: Readonly<MultiplayerApiClient> | undefined;
     stunServerUrls: ReadonlyArray<string>;
     /** Ask the host whether to admit a peer before opening its connection. */
     acceptConnection(clientId: ClientId): MaybePromise<boolean>;
@@ -162,6 +164,9 @@ function createWebrtcTransport<Message extends JsonCompatibleValue>({
     onMessage,
     onConnectionUpdate,
 }: Readonly<MultiplayerTransportParams<Message>>): MultiplayerTransport<Message> {
+    if (!multiplayerApiClient) {
+        throw new Error('WebRTC requires a multiplayer API client for signaling.');
+    }
     const connection = new WebrtcMultiplayerController<Message>(
         gameId,
         multiplayerApiClient,
@@ -242,52 +247,65 @@ export type MultiplayerRoomControllerParams<Message extends JsonCompatibleValue>
 }>;
 
 /**
+ * Supply both callbacks to run without an Antha multiplayer server.
+ *
+ * @category Internal
+ */
+export type MultiplayerProviders = {
+    /** Called on each room poll. Return undefined to keep the last list when discovery fails. */
+    listRooms: (gameId: string) => MaybePromise<Readonly<MultiplayerClientRooms> | undefined>;
+    /** Overrides WebRTC for room traffic. */
+    createTransport: <Message extends JsonCompatibleValue>(
+        params: Readonly<MultiplayerTransportParams<Message>>,
+    ) => MultiplayerTransport<Message>;
+};
+
+/**
  * Multiplayer mode parameters for {@link MultiplayerRoomController}.
  *
  * @category Internal
  */
-export type MultiplayerInitParams = {
-    /**
-     * The origin of the server running the multiplayer API.
-     *
-     * @example 'http://localhost:3000'
-     */
-    backendOrigin: string;
-} & PartialWithUndefined<{
-    /**
-     * Set to `undefined` or `false` to disable port scanning. Set to `true` to enable port
-     * scanning. Set to an options object to configure port scanning.
-     *
-     * It is useful to enable this so that clients can find the port that your multiplayer server is
-     * running on in case it must change. Note that port scanning will not be active if your
-     * `backendOrigin` does not contain a port.
-     *
-     * @default undefined
-     */
-    portScanOptions: Omit<FindPortOptions, 'startOrigin'> | boolean;
-    /**
-     * How long to wait before fetching the list of rooms again.
-     *
-     * @default {seconds: 10}
-     */
-    roomUpdateInterval: AnyDuration;
-    /**
-     * STUN server URLs used to help clients establish WebRTC connections to each other.
-     *
-     * When omitted, this defaults to {@link defaultStunServerUrls}, which uses Cloudflare's public
-     * STUN server (a third-party service). Set this to your own list to use different servers, or
-     * to `[]` to use no STUN server at all.
-     *
-     * @default defaultStunServerUrls
-     */
-    stunServerUrls: ReadonlyArray<string>;
-    /** Overrides WebRTC for room traffic. Room discovery still uses the multiplayer API. */
-    createTransport: <Message extends JsonCompatibleValue>(
-        params: Readonly<MultiplayerTransportParams<Message>>,
-    ) => MultiplayerTransport<Message>;
-    /** If set, this will override the internal multiplayer API. */
-    multiplayerApiClient: Readonly<MultiplayerApiClient>;
-}> &
+export type MultiplayerInitParams = (
+    | ({
+          /** The origin of the server running the multiplayer API. */
+          backendOrigin: string;
+          /** If set, this will override the internal multiplayer API. */
+          multiplayerApiClient?: Readonly<MultiplayerApiClient> | undefined;
+      } & PartialWithUndefined<MultiplayerProviders>)
+    | ({
+          backendOrigin?: undefined;
+          multiplayerApiClient?: undefined;
+      } & MultiplayerProviders)
+) &
+    PartialWithUndefined<{
+        /**
+         * Set to `undefined` or `false` to disable port scanning. Set to `true` to enable port
+         * scanning. Set to an options object to configure port scanning.
+         *
+         * It is useful to enable this so that clients can find the port that your multiplayer
+         * server is running on in case it must change. Note that port scanning will not be active
+         * if your `backendOrigin` does not contain a port.
+         *
+         * @default undefined
+         */
+        portScanOptions: Omit<FindPortOptions, 'startOrigin'> | boolean;
+        /**
+         * How long to wait before fetching the list of rooms again.
+         *
+         * @default {seconds: 10}
+         */
+        roomUpdateInterval: AnyDuration;
+        /**
+         * STUN server URLs used to help clients establish WebRTC connections to each other.
+         *
+         * When omitted, this defaults to {@link defaultStunServerUrls}, which uses Cloudflare's
+         * public STUN server (a third-party service). Set this to your own list to use different
+         * servers, or to `[]` to use no STUN server at all.
+         *
+         * @default defaultStunServerUrls
+         */
+        stunServerUrls: ReadonlyArray<string>;
+    }> &
     MultiplayerConnectionTimeoutOptions;
 
 /**
@@ -407,7 +425,7 @@ export class MultiplayerRoomController<
     protected rejectedRoomIds = new Set<RoomId>();
     /**
      * The current multiplayer API client. This will be `undefined` before multiplayer starts or if
-     * playing in single player.
+     * playing in single player or using serverless providers.
      */
     public multiplayerApiClient: Readonly<MultiplayerApiClient> | undefined;
     /** Used to keep track of the room update interval. */
@@ -447,8 +465,8 @@ export class MultiplayerRoomController<
     }
 
     /**
-     * Initialize multiplayer API access. This does not open a room or start host pings; those begin
-     * when {@link MultiplayerRoomController.joinOrCreateRoom} establishes a room connection.
+     * Initialize room discovery and transport. This does not open a room or start host pings; those
+     * begin when {@link MultiplayerRoomController.joinOrCreateRoom} establishes a room connection.
      */
     public async initMultiplayer(params: Readonly<MultiplayerInitParams>) {
         if (this.currentConnection) {
@@ -456,31 +474,38 @@ export class MultiplayerRoomController<
                 'Cannot start multiplayer mode again when a multiplayer connection already present.',
             );
         }
-        this.multiplayerParams = params;
+        this.stopRoomInterval();
+        this.multiplayerParams = undefined;
+        this.multiplayerApiClient = undefined;
         this.updateConnectionState({
             api: MultiplayerConnectionState.Connecting,
         });
         const abortSignal = createTimeoutSignal(params.timeout);
 
         try {
-            const api =
-                params.multiplayerApiClient ||
-                (await createMultiplayerApiClient({
-                    portScanOptions: params.portScanOptions,
-                    backendOrigin: params.backendOrigin,
-                    timeout: params.timeout,
-                }));
+            if (params.backendOrigin != undefined) {
+                const api =
+                    params.multiplayerApiClient ||
+                    (await createMultiplayerApiClient({
+                        portScanOptions: params.portScanOptions,
+                        backendOrigin: params.backendOrigin,
+                        timeout: params.timeout,
+                    }));
 
-            const output = await api.fetch(multiplayerHealthEndpoint).GET({
-                options: {
-                    signal: abortSignal || null,
-                },
-            });
-            if (!output.Ok) {
-                throw new Error(`Failed to find multiplayer API at ${api.baseUrl}.`);
+                const output = await api.fetch(multiplayerHealthEndpoint).GET({
+                    options: {
+                        signal: abortSignal || null,
+                    },
+                });
+                if (!output.Ok) {
+                    throw new Error(`Failed to find multiplayer API at ${api.baseUrl}.`);
+                }
+
+                this.multiplayerApiClient = api;
             }
-
-            this.multiplayerApiClient = api;
+            this.rejectedRoomIds.clear();
+            this.multiplayerParams = params;
+            this.startRoomInterval();
             this.updateConnectionState({
                 api: MultiplayerConnectionState.Connected,
             });
@@ -560,7 +585,7 @@ export class MultiplayerRoomController<
         room: Readonly<RoomInput>,
         {timeout}: Readonly<MultiplayerConnectionTimeoutOptions> = {},
     ) {
-        if (!this.multiplayerApiClient || !this.multiplayerParams) {
+        if (!this.multiplayerParams) {
             throw new Error(
                 'Cannot join room. Please start this controller in multiplayer mode to join rooms.',
             );
@@ -675,40 +700,64 @@ export class MultiplayerRoomController<
         );
     }
 
-    /** Stop polling the multiplayer server for room updates. */
+    /** Stop polling for room updates. */
     protected stopRoomInterval() {
         globalThis.clearInterval(this.roomUpdateIntervalId);
         this.roomUpdateIntervalId = undefined;
     }
 
-    /** Starts polling the multiplayer server for room updates and fires listeners. */
+    /** Starts polling for room updates and fires listeners. */
     protected startRoomInterval() {
         this.stopRoomInterval();
+        const params = this.multiplayerParams;
+        if (!this.isListeningToRoomUpdates || !params) {
+            return;
+        }
 
-        if (this.isListeningToRoomUpdates && this.multiplayerApiClient) {
-            const roomUpdateMs: number = this.multiplayerParams?.roomUpdateInterval
-                ? convertDuration(this.multiplayerParams.roomUpdateInterval, {
-                      milliseconds: true,
-                  }).milliseconds
-                : 10_000;
-
-            this.roomUpdateIntervalId = globalThis.setInterval(async () => {
-                if (!this.isListeningToRoomUpdates || !this.multiplayerApiClient) {
+        let startedPolls = 0;
+        let lastDeliveredPoll = 0;
+        const intervalId = globalThis.setInterval(
+            async () => {
+                if (this.roomUpdateIntervalId !== intervalId) {
                     return;
                 }
-                const output = await this.multiplayerApiClient.fetch(multiplayerRoomsEndpoint).GET({
-                    searchParams: {
-                        gameId: [this.params.gameId],
+                const poll = ++startedPolls;
+                const rooms = await wrapInTry(
+                    async () => {
+                        if (params.listRooms) {
+                            return await params.listRooms(this.params.gameId);
+                        }
+                        const output = await this.multiplayerApiClient
+                            ?.fetch(multiplayerRoomsEndpoint)
+                            .GET({
+                                searchParams: {
+                                    gameId: [this.params.gameId],
+                                },
+                            });
+                        return output?.Ok?.responseData;
                     },
-                });
-                if (output.Ok) {
+                    {
+                        fallbackValue: undefined,
+                    },
+                );
+                if (rooms && this.roomUpdateIntervalId === intervalId && poll > lastDeliveredPoll) {
+                    lastDeliveredPoll = poll;
                     this.dispatch(
                         new MultiplayerControllerRoomListEvent({
-                            detail: output.Ok.responseData,
+                            detail: rooms,
                         }),
                     );
                 }
-            }, roomUpdateMs);
-        }
+            },
+            convertDuration(
+                params.roomUpdateInterval || {
+                    seconds: 10,
+                },
+                {
+                    milliseconds: true,
+                },
+            ).milliseconds,
+        );
+        this.roomUpdateIntervalId = intervalId;
     }
 }

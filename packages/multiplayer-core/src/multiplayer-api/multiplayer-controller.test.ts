@@ -1,5 +1,5 @@
 import {assert, assertWrap} from '@augment-vir/assert';
-import {type MaybePromise} from '@augment-vir/common';
+import {DeferredPromise, type MaybePromise} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {createMultiplayerId} from '../multiplayer-id.js';
 import {createMockRoomHandlerServerApiClient} from '../room-handler-server/mock-room-handler-server-api-client.js';
@@ -266,7 +266,7 @@ function createFakeConnection({
 }
 
 describe(MultiplayerRoomController.name, () => {
-    it('routes room traffic through a custom transport and keeps the room on a failed switch', async () => {
+    it('joins without an Antha server and keeps the room on a failed switch', async () => {
         const room = createNewRoom();
         const peerId = createMultiplayerId.client();
         const controller = new MultiplayerRoomController<TestMessage>({
@@ -282,9 +282,11 @@ describe(MultiplayerRoomController.name, () => {
             updates.push(detail);
         });
         await controller.initMultiplayer({
-            backendOrigin: 'http://mock.example',
-            multiplayerApiClient: createMockRoomHandlerServerApiClient(),
-            createTransport({room: target, onMessage, onConnectionUpdate}) {
+            listRooms() {
+                return {};
+            },
+            createTransport({room: target, onMessage, onConnectionUpdate, multiplayerApiClient}) {
+                assert.isUndefined(multiplayerApiClient);
                 return {
                     connection: {
                         ...createFakeConnection(),
@@ -343,6 +345,104 @@ describe(MultiplayerRoomController.name, () => {
             room.roomId,
         ]);
         controller.destroy();
+    });
+
+    it('rejects a WebRTC join if the signaling client is missing', async () => {
+        const controller = new MultiplayerRoomController<TestMessage>({
+            gameId: 'test',
+        });
+        await controller.initMultiplayer({
+            backendOrigin: 'http://mock.example',
+            multiplayerApiClient: createMockRoomHandlerServerApiClient(),
+        });
+        controller.multiplayerApiClient = undefined;
+        await assert.throws(controller.joinOrCreateRoom(createNewRoom()), {
+            matchMessage: 'WebRTC requires a multiplayer API client for signaling.',
+        });
+        assert.isUndefined(controller.currentConnection);
+        controller.destroy();
+    });
+
+    it('ignores room lists superseded by a newer result', async () => {
+        await withCapturedInterval(async ({runIntervalCallback}) => {
+            const controller = new MultiplayerRoomController<TestMessage>({
+                gameId: 'test',
+            });
+            const polls: DeferredPromise<MultiplayerClientRooms>[] = [];
+            const lists: MultiplayerClientRooms[] = [];
+            await controller.initMultiplayer({
+                backendOrigin: 'http://mock.example',
+                multiplayerApiClient: createMockRoomHandlerServerApiClient(),
+                listRooms() {
+                    const poll = new DeferredPromise<MultiplayerClientRooms>();
+                    polls.push(poll);
+                    return poll.promise;
+                },
+            });
+            controller.startRoomUpdates((rooms) => {
+                lists.push(rooms);
+            });
+            const first = runIntervalCallback();
+            const second = runIntervalCallback();
+            assert.isLengthExactly(polls, 2);
+            polls[1].resolve({});
+            await second;
+            polls[0].resolve({});
+            await first;
+            const pending = runIntervalCallback();
+            controller.stopRoomUpdates();
+            controller.startRoomUpdates();
+            assertWrap.isDefined(polls.at(-1)).resolve({});
+            await pending;
+            assert.isLengthExactly(lists, 1);
+            controller.destroy();
+        });
+    });
+
+    it('polls custom discovery and joins the listed room with WebRTC', async () => {
+        await withCapturedInterval(async ({runIntervalCallback}) => {
+            const controller = new MultiplayerRoomController<TestMessage>({
+                gameId: 'test',
+            });
+            const room = createNewRoom();
+            const lists: MultiplayerClientRooms[] = [];
+            const requests: string[] = [];
+            await controller.initMultiplayer({
+                backendOrigin: 'http://mock.example',
+                multiplayerApiClient: createMockRoomHandlerServerApiClient(),
+                listRooms(gameId) {
+                    requests.push(gameId);
+                    if (requests.length === 1) {
+                        throw new Error('Discovery unavailable.');
+                    }
+                    return {
+                        [room.roomId]: {
+                            roomId: room.roomId,
+                            roomName: gameId,
+                            clientCount: 1,
+                            hasRoomPassword: false,
+                        },
+                    };
+                },
+            });
+            controller.startRoomUpdates((rooms) => {
+                lists.push(rooms);
+            });
+            await runIntervalCallback();
+            await runIntervalCallback();
+            assert.isLengthExactly(lists, 1);
+            const listedRoom = assertWrap.isDefined(lists[0][room.roomId]);
+            assert.strictEquals(listedRoom.roomName, 'test');
+            await withMockPeerConnection(async () => {
+                await controller.joinOrCreateRoom({
+                    roomId: listedRoom.roomId,
+                    roomName: listedRoom.roomName,
+                    roomPassword: '',
+                });
+                assert.isTrue(controller.isConnected());
+                controller.destroy();
+            });
+        });
     });
 
     it('exposes connection state, room polling, sending, leaving, and destroying', async () => {
@@ -982,6 +1082,12 @@ describe(MultiplayerRoomController.name, () => {
             );
 
             host.destroy();
+            await member.initMultiplayer({
+                backendOrigin: 'http://mock.example',
+                multiplayerApiClient: createMockRoomHandlerServerApiClient(),
+            });
+            await member.joinOrCreateRoom(room);
+            assert.isTrue(member.isHost());
             member.destroy();
         });
     });

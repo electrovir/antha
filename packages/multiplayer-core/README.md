@@ -8,6 +8,12 @@ This package provides the room, signaling, WebRTC, and identifier utilities behi
 npm i @antha/multiplayer-core
 ```
 
+## Room discovery and transport
+
+Pass `listRooms(gameId)` to `initMultiplayer` to supply the room list polled by `startRoomUpdates`. Return a `MultiplayerClientRooms` record keyed by room id. An empty record clears the list. Returning `undefined` or throwing skips that update.
+
+With `backendOrigin` set, WebRTC still uses the Antha server for signaling. To run without an Antha server, omit `backendOrigin` and provide both `listRooms` and `createTransport`. The transport handles joining or creating the selected room and receives its id in `room.roomId`.
+
 ## Default STUN server
 
 By default, multiplayer connections use Cloudflare's public STUN server (`stun.cloudflare.com:3478`), a third-party service. Every client sends a request to it, which exposes that client's public IP address to Cloudflare. This helps peers on different networks find a route to each other.

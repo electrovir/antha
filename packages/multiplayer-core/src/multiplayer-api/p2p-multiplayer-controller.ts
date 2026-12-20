@@ -332,7 +332,7 @@ export abstract class P2pMultiplayerController<
         return this.roomController.roomConnectionState;
     }
 
-    /** The current multiplayer API client. This will be `undefined` if playing in single player. */
+    /** The Antha API client, if a multiplayer server is configured. */
     public get multiplayerApiClient() {
         return this.roomController.multiplayerApiClient;
     }
@@ -400,11 +400,11 @@ export abstract class P2pMultiplayerController<
         return this.roomConnection?.getAllClientIds() || [];
     }
 
-    /** Initialize multiplayer API access without opening a room or starting host pings. */
+    /** Initialize room discovery and transport without opening a room. */
     public async initMultiplayer(params: Readonly<MultiplayerInitParams>) {
-        this.debugLog(`initializing multiplayer with backend ${params.backendOrigin}`);
+        this.debugLog('initializing multiplayer');
         await this.roomController.initMultiplayer(params);
-        this.debugLog('multiplayer API initialized');
+        this.debugLog('multiplayer initialized');
     }
 
     /** Detects if this controller is the room host or not. */
