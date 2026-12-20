@@ -15,13 +15,15 @@ import {
     mergeDefinedProperties,
     randomString,
     removeDuplicates,
-    stringify,
 } from '@augment-vir/common';
 import {type ClientWebSocket} from '@rest-vir/api';
 import {type AnyDuration, convertDuration} from 'date-vir';
 import {ListenTarget, defineTypedCustomEvent} from 'typed-event-target';
 import {AnimationFrameScheduler} from '../multiplayer-api/animation-frame-scheduler.js';
-import {rejectOnAbort} from '../multiplayer-api/connection-timeout.js';
+import {
+    collectConnectionDiagnostics,
+    rejectOnAbort,
+} from '../multiplayer-api/connection-timeout.js';
 import {
     type MultiplayerConnectClientMessage,
     multiplayerConnectWebSocket,
@@ -631,6 +633,11 @@ export class WebrtcMultiplayerController<
                                             timeout: connectionOpenTimeout,
                                         });
                                     } catch (error) {
+                                        const connectionDetails =
+                                            await collectConnectionDiagnostics(
+                                                () => newConnection.describeConnection(),
+                                                this.destroyAbortController.signal,
+                                            );
                                         /**
                                          * A connection that never opens would otherwise stay in
                                          * `connections` and receive every broadcast forever.
@@ -639,7 +646,12 @@ export class WebrtcMultiplayerController<
                                         if (this.connections[message.clientId] === newConnection) {
                                             delete this.connections[message.clientId];
                                         }
-                                        throw error;
+                                        throw ensureErrorAndPrependMessage(
+                                            error,
+                                            connectionDetails
+                                                ? `Incoming WebRTC connection did not open (${connectionDetails}).`
+                                                : 'Incoming WebRTC connection did not open.',
+                                        );
                                     }
                                 });
                             } else if (message.type === MultiplayerWebSocketMessageType.Answer) {
@@ -711,7 +723,7 @@ export class WebrtcMultiplayerController<
                             log.error(
                                 ensureErrorAndPrependMessage(
                                     error,
-                                    `WebSocket message failed: ${stringify(message)}`,
+                                    `WebSocket message failed: ${message.type}`,
                                 ),
                             );
                         }
@@ -756,6 +768,14 @@ export class WebrtcMultiplayerController<
         } finally {
             this.isCleaningUpConnection = false;
         }
+    }
+
+    /**
+     * Describes this client's own WebRTC connection, the one a member opens to the host. Resolves
+     * to `undefined` when that connection doesn't exist.
+     */
+    public async describeOwnConnection() {
+        return await this.connections[this.clientId]?.describeConnection();
     }
 
     /** Create and track a WebRTC connection for the given client. */

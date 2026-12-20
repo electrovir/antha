@@ -13,6 +13,7 @@ import {type MultiplayerApiClient} from '../multiplayer-api/multiplayer-client.j
 import {hostPingMessageShape} from '../multiplayer-api/multiplayer-socket-messages.js';
 import {createMultiplayerId, type ClientId} from '../multiplayer-id.js';
 import {MultiplayerWebSocketMessageType} from './web-rtc-communication.js';
+import {type WebrtcController} from './webrtc-controller.js';
 import {
     createNewRoom,
     WebrtcMultiplayerConnectionUpdateEvent,
@@ -40,14 +41,7 @@ type WebrtcMultiplayerControllerInternals<MessageData extends JsonCompatibleValu
             sendSerializedMessage(serializedData: string): void;
         }>
     >;
-    createNewConnection(clientId: ClientId): Readonly<{
-        createAnswer(
-            rawOffer: string | Readonly<RTCSessionDescriptionInit>,
-            stunServerUrls: ReadonlyArray<string>,
-        ): Promise<unknown>;
-        createOffer(stunServerUrls: ReadonlyArray<string>): Promise<unknown>;
-        destroy(): void;
-    }>;
+    createNewConnection(clientId: ClientId): Readonly<WebrtcController<MessageData>>;
     setupWebSocket(): Promise<FakeClientWebSocket>;
     reconnectAfterHostLoss(): void;
     reconnectPromise: Promise<void> | undefined;
@@ -611,66 +605,76 @@ describe(WebrtcMultiplayerController.name, () => {
         });
     });
 
-    it('destroys and removes an accepted connection that fails to open', async () => {
-        await withMockPeerConnection(async () => {
-            const localClientId = createMultiplayerId.client();
-            const connectingClientId = createMultiplayerId.client();
-            const webSocket = new FakeClientWebSocket(localClientId);
-            const capturedApiClient = createCapturingApiClient(webSocket);
-            const controller = new WebrtcMultiplayerController<TestMessage>(
-                'mock',
-                capturedApiClient.apiClient,
-                [],
-                createNewRoom(),
-                localClientId,
-            );
-            const internals = extractInternals(controller);
-            const originalCreateNewConnection = internals.createNewConnection.bind(controller);
-            const destroyedClientIds: ClientId[] = [];
+    [
+        false,
+        true,
+    ].forEach((statsFail) => {
+        it(`destroys and removes an accepted connection that fails to open (stats fail: ${statsFail})`, async () => {
+            await withMockPeerConnection(async () => {
+                const localClientId = createMultiplayerId.client();
+                const connectingClientId = createMultiplayerId.client();
+                const webSocket = new FakeClientWebSocket(localClientId);
+                const capturedApiClient = createCapturingApiClient(webSocket);
+                const controller = new WebrtcMultiplayerController<TestMessage>(
+                    'mock',
+                    capturedApiClient.apiClient,
+                    [],
+                    createNewRoom(),
+                    localClientId,
+                );
+                const internals = extractInternals(controller);
+                const originalCreateNewConnection = internals.createNewConnection.bind(controller);
+                const destroyedClientIds: ClientId[] = [];
 
-            makeWritable(internals).createNewConnection = (clientId) => {
-                const connection = originalCreateNewConnection(clientId);
-                const originalDestroy = connection.destroy.bind(connection);
+                makeWritable(internals).createNewConnection = (clientId) => {
+                    const connection = originalCreateNewConnection(clientId);
+                    const originalDestroy = connection.destroy.bind(connection);
 
-                makeWritable(connection).createAnswer = () => {
-                    return Promise.reject(new Error('answer failed'));
+                    makeWritable(connection).createAnswer = () => {
+                        return Promise.reject(new Error('answer failed'));
+                    };
+                    if (statsFail) {
+                        makeWritable(connection).describeConnection = () => {
+                            return Promise.reject(new Error('Stats unavailable.'));
+                        };
+                    }
+                    makeWritable(connection).destroy = () => {
+                        destroyedClientIds.push(clientId);
+                        originalDestroy();
+                    };
+
+                    return connection;
                 };
-                makeWritable(connection).destroy = () => {
-                    destroyedClientIds.push(clientId);
-                    originalDestroy();
-                };
-
-                return connection;
-            };
-            makeWritable(controller).hostClientId = localClientId;
-            await internals.setupWebSocket();
-            await capturedApiClient.listeners.message({
-                message: {
-                    type: MultiplayerWebSocketMessageType.Offer,
-                    messageId: createMultiplayerId.socketMessage(),
-                    roomId: controller.multiplayerRoom.roomId,
-                    roomName: controller.multiplayerRoom.roomName,
-                    clientId: connectingClientId,
-                    data: {
+                makeWritable(controller).hostClientId = localClientId;
+                await internals.setupWebSocket();
+                await capturedApiClient.listeners.message({
+                    message: {
                         type: MultiplayerWebSocketMessageType.Offer,
-                        sdp: 'offer',
+                        messageId: createMultiplayerId.socketMessage(),
+                        roomId: controller.multiplayerRoom.roomId,
+                        roomName: controller.multiplayerRoom.roomName,
+                        clientId: connectingClientId,
+                        data: {
+                            type: MultiplayerWebSocketMessageType.Offer,
+                            sdp: 'offer',
+                        },
                     },
-                },
-                webSocket,
-            });
+                    webSocket,
+                });
 
-            assert.deepEquals(
-                {
-                    connectionIds: Object.keys(internals.connections),
-                    destroyedClientIds,
-                },
-                {
-                    connectionIds: [],
-                    destroyedClientIds: [
-                        connectingClientId,
-                    ],
-                },
-            );
+                assert.deepEquals(
+                    {
+                        connectionIds: Object.keys(internals.connections),
+                        destroyedClientIds,
+                    },
+                    {
+                        connectionIds: [],
+                        destroyedClientIds: [
+                            connectingClientId,
+                        ],
+                    },
+                );
+            });
         });
     });
 

@@ -87,6 +87,34 @@ function formatStunServerUrls(stunServerUrls: ReadonlyArray<string>) {
     });
 }
 
+/** Lists the ICE candidates in a session description as `type protocol`. */
+function describeSdpCandidates(sessionDescription: Readonly<RTCSessionDescription> | null) {
+    const candidates = (sessionDescription?.sdp || '')
+        .split('\n')
+        .filter((line) => {
+            return line.startsWith('a=candidate:');
+        })
+        .map((line) => {
+            const [
+                ,
+                ,
+                protocol,
+                ,
+                ,
+                ,
+                ,
+                candidateType,
+            ] = line.trim().split(' ');
+
+            return [
+                candidateType,
+                protocol?.toLowerCase(),
+            ].join(' ');
+        });
+
+    return candidates.length ? candidates.join(', ') : 'none';
+}
+
 /**
  * A single peer-to-peer WebRTC controller. It is to be used like this:
  *
@@ -109,6 +137,8 @@ export class WebrtcController<MessageData extends JsonCompatibleValue> extends L
     protected connection: undefined | Readonly<RTCPeerConnection>;
     /** Indicates whether the WebRTC connection is live or not. */
     public readonly isConnected: boolean = false;
+    /** Failures reported by STUN servers while gathering ICE candidates. */
+    protected iceServerErrors: ReadonlyArray<number> = [];
 
     constructor(public readonly clientId: ClientId) {
         super();
@@ -264,6 +294,37 @@ export class WebrtcController<MessageData extends JsonCompatibleValue> extends L
         });
     }
 
+    /**
+     * Summarizes the connection's WebRTC state: its states, the ICE candidates each side offered,
+     * every candidate pair with its connectivity check counts, and STUN server errors. Use it to
+     * explain why a connection never opened.
+     */
+    public async describeConnection() {
+        if (!this.connection) {
+            return 'no WebRTC connection was created';
+        }
+
+        const stats = await this.connection.getStats();
+        const candidatePairs = [...stats.values()]
+            .filter((report) => {
+                return report.type === 'candidate-pair';
+            })
+            .map((report) => {
+                const localType = stats.get(report.localCandidateId)?.candidateType || '?';
+                const remoteType = stats.get(report.remoteCandidateId)?.candidateType || '?';
+
+                return `${localType}->${remoteType} ${report.state} (${report.requestsSent ?? 0} checks sent, ${report.responsesReceived ?? 0} answered)`;
+            });
+
+        return [
+            `connection ${this.connection.connectionState}, ICE ${this.connection.iceConnectionState}, gathering ${this.connection.iceGatheringState}`,
+            `local candidates: ${describeSdpCandidates(this.connection.localDescription)}`,
+            `remote candidates: ${describeSdpCandidates(this.connection.remoteDescription)}`,
+            `candidate pairs: ${candidatePairs.join(', ') || 'none'}`,
+            `STUN errors: ${this.iceServerErrors.join(', ') || 'none'}`,
+        ].join('; ');
+    }
+
     /** Mark this connection as lost. Only the first loss of a live connection is reported. */
     public handleDisconnect() {
         if (!this.isConnected) {
@@ -313,6 +374,12 @@ export class WebrtcController<MessageData extends JsonCompatibleValue> extends L
             iceServers: formatStunServerUrls(stunServerUrls),
         });
         this.connection.addEventListener('icecandidate', iceCandidateListener);
+        this.connection.addEventListener('icecandidateerror', (event) => {
+            this.iceServerErrors = [
+                ...this.iceServerErrors,
+                event.errorCode,
+            ];
+        });
         /**
          * When the peers stop answering each other's ICE consent checks (such as after the page was
          * suspended), the connection fails while the data channel can still report itself as open

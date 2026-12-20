@@ -1,4 +1,9 @@
-import {ensureError, type PartialWithUndefined} from '@augment-vir/common';
+import {
+    ensureError,
+    type PartialWithUndefined,
+    wrapInTry,
+    wrapPromiseInTimeout,
+} from '@augment-vir/common';
 import {type AnyDuration, convertDuration} from 'date-vir';
 
 /**
@@ -31,6 +36,36 @@ export function createTimeoutSignal(timeout: Readonly<AnyDuration> | undefined) 
               }).milliseconds,
           )
         : undefined;
+}
+
+/**
+ * Skip unavailable diagnostics so a failed connection can still be cleaned up.
+ *
+ * @category Internal
+ */
+export async function collectConnectionDiagnostics(
+    describe: () => Promise<string | undefined>,
+    abortSignal?: AbortSignal | undefined,
+) {
+    if (abortSignal?.aborted) {
+        return undefined;
+    }
+    return await wrapInTry(
+        () => {
+            return rejectOnAbort(
+                wrapPromiseInTimeout(
+                    {
+                        milliseconds: 250,
+                    },
+                    describe(),
+                ),
+                abortSignal,
+            );
+        },
+        {
+            fallbackValue: undefined,
+        },
+    );
 }
 
 /**

@@ -1,7 +1,11 @@
 import {assert} from '@augment-vir/assert';
 import {DeferredPromise} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
-import {createTimeoutSignal, rejectOnAbort} from './connection-timeout.js';
+import {
+    collectConnectionDiagnostics,
+    createTimeoutSignal,
+    rejectOnAbort,
+} from './connection-timeout.js';
 
 describe(createTimeoutSignal.name, () => {
     it('returns undefined without a timeout', () => {
@@ -17,6 +21,23 @@ describe(createTimeoutSignal.name, () => {
         assert.isFalse(abortSignal.aborted);
         await assert.throws(() => rejectOnAbort(new DeferredPromise<void>().promise, abortSignal));
         assert.isTrue(abortSignal.aborted);
+    });
+});
+
+describe(collectConnectionDiagnostics.name, () => {
+    it('skips diagnostics after cancellation', async () => {
+        assert.isUndefined(
+            await collectConnectionDiagnostics(
+                () => Promise.resolve('unexpected'),
+                AbortSignal.abort(),
+            ),
+        );
+    });
+
+    it('gives up on stalled diagnostics without an overall timeout', async () => {
+        assert.isUndefined(
+            await collectConnectionDiagnostics(() => new DeferredPromise<string>().promise),
+        );
     });
 });
 

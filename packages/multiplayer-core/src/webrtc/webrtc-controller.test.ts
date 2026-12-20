@@ -1,4 +1,4 @@
-import {assert, assertWrap} from '@augment-vir/assert';
+import {assert, assertWrap, waitUntil} from '@augment-vir/assert';
 import {type MaybePromise} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {assertValidShape} from 'object-shape-tester';
@@ -111,6 +111,20 @@ class FakePeerConnection extends EventTarget {
         this.createdDataChannels.push(dataChannel);
 
         return dataChannel;
+    }
+
+    public getStats() {
+        return Promise.resolve(
+            new Map([
+                [
+                    'pair',
+                    {
+                        type: 'candidate-pair',
+                        state: 'waiting',
+                    },
+                ],
+            ]),
+        );
     }
 
     public createOffer(): Promise<RTCSessionDescriptionInit> {
@@ -305,6 +319,74 @@ describe(WebrtcController.name, () => {
                 },
             );
         });
+    });
+
+    it('omits network addresses and server details from diagnostics', async () => {
+        await withMockPeerConnection(async () => {
+            const controller = new WebrtcController(createMultiplayerId.client());
+            await controller.createOffer([]);
+            const peer = assertWrap.isDefined(FakePeerConnection.instances[0]);
+            peer.localDescription = {
+                type: 'offer',
+                sdp: 'a=candidate:1 1 UDP 1 private.invalid 1234 typ host',
+            };
+            peer.dispatchEvent(
+                Object.assign(new Event('icecandidateerror'), {
+                    url: 'stun:private.invalid',
+                    errorCode: 701,
+                    errorText: 'private.invalid',
+                }),
+            );
+            const details = await controller.describeConnection();
+            controller.destroy();
+            assert.isFalse(details.includes('private.invalid'));
+            assert.isTrue(details.includes('STUN errors: 701'));
+            assert.isTrue(details.includes('?->? waiting (0 checks sent, 0 answered)'));
+        });
+    });
+
+    it('describes why a connection did or did not open', async () => {
+        const offerer = new WebrtcController(createMultiplayerId.client());
+        const answerer = new WebrtcController(createMultiplayerId.client());
+        const unanswered = new WebrtcController(createMultiplayerId.client());
+
+        await unanswered.createOffer([]);
+        await offerer.acceptAnswer(await answerer.createAnswer(await offerer.createOffer([]), []));
+        await waitUntil.isTrue(() => offerer.isConnected);
+
+        const descriptions = {
+            connected: await offerer.describeConnection(),
+            unanswered: await unanswered.describeConnection(),
+        };
+        offerer.destroy();
+        answerer.destroy();
+        unanswered.destroy();
+
+        assert.deepEquals(
+            {
+                connected: {
+                    hasLocalHostCandidate: /local candidates: host udp/.test(
+                        descriptions.connected,
+                    ),
+                    hasSucceededPair: /host->\w+ succeeded/.test(descriptions.connected),
+                },
+                unanswered: {
+                    hasNoRemoteCandidates:
+                        descriptions.unanswered.includes('remote candidates: none'),
+                    hasNoPairs: descriptions.unanswered.includes('candidate pairs: none'),
+                },
+            },
+            {
+                connected: {
+                    hasLocalHostCandidate: true,
+                    hasSucceededPair: true,
+                },
+                unanswered: {
+                    hasNoRemoteCandidates: true,
+                    hasNoPairs: true,
+                },
+            },
+        );
     });
 
     it('stops gathering at the first server-reflexive candidate', async () => {
