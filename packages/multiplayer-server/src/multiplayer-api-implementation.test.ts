@@ -1,6 +1,7 @@
 import {
     createMultiplayerId,
     multiplayerConnectWebSocket,
+    multiplayerGameIdHeader,
     multiplayerHealthEndpoint,
     multiplayerRoomsEndpoint,
     multiplayerRootEndpoint,
@@ -327,6 +328,26 @@ describe('multiplayer API', () => {
                 401,
             );
             assert.isTrue(logs.error.includes("Origin check failed for game: 'empty'"));
+
+            const healthGameIds = await Promise.all(
+                [
+                    'https://allowed.example',
+                    'https://blocked.example',
+                ].map(async (origin) => {
+                    const response = await server.inject({
+                        headers: {
+                            origin,
+                        },
+                        method: HttpMethod.Get,
+                        url: '/health?gameId=empty',
+                    });
+                    return response.headers[multiplayerGameIdHeader];
+                }),
+            );
+            assert.deepEquals(healthGameIds, [
+                'empty',
+                undefined,
+            ]);
         } finally {
             await kill();
         }

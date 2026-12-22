@@ -491,6 +491,7 @@ export class MultiplayerRoomController<
                 const api =
                     params.multiplayerApiClient ||
                     (await createMultiplayerApiClient({
+                        gameId: this.params.gameId,
                         portScanOptions: params.portScanOptions,
                         backendOrigin: params.backendOrigin,
                         timeout: params.timeout,

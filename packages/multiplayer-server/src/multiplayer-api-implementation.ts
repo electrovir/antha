@@ -2,6 +2,7 @@ import {
     createMultiplayerRoomHandler,
     multiplayerApi,
     multiplayerConnectWebSocket,
+    multiplayerGameIdHeader,
     multiplayerHealthEndpoint,
     multiplayerRoomsEndpoint,
     multiplayerRootEndpoint,
@@ -158,6 +159,9 @@ export function implementMultiplayerApi(
 
     const api = implementApi<MultiplayerHostContext>()(multiplayerApi, {
         serverLogger: serverState.logger,
+        customHeaders: [
+            multiplayerGameIdHeader,
+        ],
         clientOriginRequirement: AnyOrigin,
         async createHostContext({
             searchParams,
@@ -173,37 +177,37 @@ export function implementMultiplayerApi(
                         statusCode: HttpStatus.NotFound,
                     },
                 };
-            } else if (
+            }
+
+            const gameId = extractGameId(searchParams);
+            const isOriginAccepted =
+                gameId &&
+                (await checkOriginRequirement(
+                    extractOrigin(requestHeaders),
+                    /** An inherited key like `constructor` would run as an origin requirement. */
+                    (options.games.byId &&
+                        Object.hasOwn(options.games.byId, gameId) &&
+                        options.games.byId[gameId]) ||
+                        options.games.default,
+                ));
+
+            if (
                 multiplayerRootEndpoint.path === definition.path ||
                 multiplayerHealthEndpoint.path === definition.path
             ) {
                 return {
                     context: {
-                        gameId: '',
+                        gameId: isOriginAccepted ? gameId : '',
                     },
                 };
-            }
-
-            const gameId = extractGameId(searchParams);
-            const originRequirement =
-                check.isString(gameId) && gameId
-                    ? /** An inherited key like `constructor` would run as an origin requirement. */
-                      (options.games.byId &&
-                          Object.hasOwn(options.games.byId, gameId) &&
-                          options.games.byId[gameId]) ||
-                      options.games.default
-                    : undefined;
-
-            if (!check.isString(gameId) || !gameId) {
+            } else if (!gameId) {
                 serverState.logger.error(new TypeError(`Invalid game ID: '${gameId}'`));
                 return {
                     reject: {
                         statusCode: HttpStatus.Unauthorized,
                     },
                 };
-            } else if (
-                await checkOriginRequirement(extractOrigin(requestHeaders), originRequirement)
-            ) {
+            } else if (isOriginAccepted) {
                 return {
                     context: {
                         gameId,
@@ -231,9 +235,14 @@ export function implementMultiplayerApi(
                 },
             }),
             implementor.implementEndpoint(multiplayerHealthEndpoint, {
-                [HttpMethod.Get]() {
+                [HttpMethod.Get]({context}) {
                     return {
                         [HttpStatus.Ok]: {
+                            headers: context.gameId
+                                ? {
+                                      [multiplayerGameIdHeader]: encodeURIComponent(context.gameId),
+                                  }
+                                : {},
                             responseData: 'ok',
                         },
                     };

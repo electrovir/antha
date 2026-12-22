@@ -74,6 +74,14 @@ export const defaultMultiplayerApiOrigin = buildUrl('http://localhost', {
 }).origin;
 
 /**
+ * Health response header holding the requested `gameId`, encoded with `encodeURIComponent`. It is
+ * omitted when the server does not accept that game from the requesting origin.
+ *
+ * @category Internal
+ */
+export const multiplayerGameIdHeader = 'antha-game-id';
+
+/**
  * Multiplayer API root endpoint.
  *
  * @category Internal

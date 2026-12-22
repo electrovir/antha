@@ -9,7 +9,7 @@ import {
     WebrtcMultiplayerController,
     WebrtcMultiplayerMessageEvent,
 } from '../webrtc/webrtc-multiplayer-controller.js';
-import {type MultiplayerClientRooms} from './multiplayer-api.js';
+import {multiplayerGameIdHeader, type MultiplayerClientRooms} from './multiplayer-api.js';
 import {createMultiplayerApiClient, type MultiplayerApiClient} from './multiplayer-client.js';
 import {
     MultiplayerConnectionState,
@@ -1259,6 +1259,49 @@ describe(MultiplayerRoomController.name, () => {
                 scanSignalsAreAbortSignals: [
                     true,
                 ],
+            },
+        );
+    });
+
+    it('skips a different game even when both ports serve the multiplayer API', async () => {
+        const client = await createMultiplayerApiClient({
+            backendOrigin: 'http://localhost:1234',
+            gameId: 'mine',
+            portScanOptions: {
+                fetchOverride(url) {
+                    return Promise.resolve(
+                        new Response(undefined, {
+                            headers: {
+                                'rest-vir-api': 'multiplayer-api',
+                                [multiplayerGameIdHeader]: url.includes(':1234/')
+                                    ? 'other'
+                                    : 'mine',
+                            },
+                        }),
+                    );
+                },
+            },
+        });
+        assert.strictEquals(client.baseUrl, 'http://localhost:1235');
+    });
+
+    it('rejects a live server that is not a multiplayer server', async () => {
+        await assert.throws(
+            () => {
+                return createMultiplayerApiClient({
+                    /** The test runner's own server. */
+                    backendOrigin: globalThis.location.origin,
+                    gameId: 'mine',
+                    portScanOptions: {
+                        maxScanDistance: 0,
+                        timeout: {
+                            seconds: 1,
+                        },
+                    },
+                });
+            },
+            {
+                matchMessage: 'Cannot find dev origin',
             },
         );
     });
