@@ -1,6 +1,6 @@
 {
     "name": "@antha/entity-core",
-    "version": "0.36.0",
+    "version": "0.37.0",
     "description": "Entity logic shared by every Antha entity package.",
     "keywords": [
         "vir",
@@ -39,10 +39,10 @@
         "date-vir": "^9.4.1"
     },
     "devDependencies": {
-        "@antha/asset": "^0.36.0",
-        "@antha/audio": "^0.36.0",
-        "@antha/engine": "^0.36.0",
-        "@antha/util": "^0.36.0",
+        "@antha/asset": "^0.37.0",
+        "@antha/audio": "^0.37.0",
+        "@antha/engine": "^0.37.0",
+        "@antha/util": "^0.37.0",
         "@augment-vir/test": "^32.8.1",
         "@web/dev-server-esbuild": "^2.0.1",
         "@web/test-runner": "^1.0.1",
@@ -54,10 +54,10 @@
         "typedoc": "^0.28.20"
     },
     "peerDependencies": {
-        "@antha/asset": "^0.36.0",
-        "@antha/audio": "^0.36.0",
-        "@antha/engine": "^0.36.0",
-        "@antha/util": "^0.36.0",
+        "@antha/asset": "^0.37.0",
+        "@antha/audio": "^0.37.0",
+        "@antha/engine": "^0.37.0",
+        "@antha/util": "^0.37.0",
         "object-shape-tester": "^6.15.3",
         "typed-event-target": "^4.3.4"
     },

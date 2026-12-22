@@ -1,6 +1,6 @@
 {
     "name": "@antha/multiplayer-server",
-    "version": "0.36.0",
+    "version": "0.37.0",
     "description": "An multiplayer server that can be used with the Antha multiplayer mod.",
     "keywords": [
         "vir",
@@ -49,9 +49,9 @@
         "object-shape-tester": "^6.15.3"
     },
     "devDependencies": {
-        "@antha/engine": "^0.36.0",
-        "@antha/multiplayer-core": "^0.36.0",
-        "@antha/multiplayer-p2p-lock-step": "^0.36.0",
+        "@antha/engine": "^0.37.0",
+        "@antha/multiplayer-core": "^0.37.0",
+        "@antha/multiplayer-p2p-lock-step": "^0.37.0",
         "@augment-vir/test": "^32.8.1",
         "@types/node": "^26.6.11",
         "@web/dev-server-esbuild": "^2.0.1",
@@ -65,9 +65,9 @@
         "url-vir": "^2.2.2"
     },
     "peerDependencies": {
-        "@antha/engine": "^0.36.0",
-        "@antha/multiplayer-core": "^0.36.0",
-        "@antha/multiplayer-p2p-lock-step": "^0.36.0"
+        "@antha/engine": "^0.37.0",
+        "@antha/multiplayer-core": "^0.37.0",
+        "@antha/multiplayer-p2p-lock-step": "^0.37.0"
     },
     "engines": {
         "node": ">=22"

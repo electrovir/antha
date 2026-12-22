@@ -2,6 +2,7 @@ import {MultiplayerRoomController} from '@antha/multiplayer-core';
 import {assert} from '@augment-vir/assert';
 import {describe, it} from '@augment-vir/test';
 import {AnyOrigin} from '@rest-vir/api';
+import {parseUrl} from 'url-vir';
 import {startMultiplayerServer} from './start-server.js';
 
 describe(startMultiplayerServer.name, () => {
@@ -13,6 +14,7 @@ describe(startMultiplayerServer.name, () => {
                 },
             },
             host: '127.0.0.1',
+            lockPort: true,
             port: 0,
         });
         try {
@@ -25,7 +27,7 @@ describe(startMultiplayerServer.name, () => {
                     },
                 },
                 host: other.host,
-                port: other.port,
+                port: Number(parseUrl(other.server.listeningOrigin).port),
             });
             const controller = new MultiplayerRoomController({
                 gameId,
@@ -54,7 +56,7 @@ describe(startMultiplayerServer.name, () => {
                 default: AnyOrigin,
             },
             host: 'localhost',
-            lockPort: false,
+            lockPort: true,
             port: 0,
         });
 
@@ -74,7 +76,7 @@ describe(startMultiplayerServer.name, () => {
                 default: AnyOrigin,
             },
             host: 'localhost',
-            lockPort: false,
+            lockPort: true,
             port: 0,
         });
 

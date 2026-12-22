@@ -1,6 +1,6 @@
 {
     "name": "@antha/multiplayer-p2p-lock-step",
-    "version": "0.36.0",
+    "version": "0.37.0",
     "description": "Multiplayer mod for the Antha engine.",
     "keywords": [
         "vir",
@@ -41,8 +41,8 @@
         "typed-event-target": "^4.3.4"
     },
     "devDependencies": {
-        "@antha/engine": "^0.36.0",
-        "@antha/multiplayer-core": "^0.36.0",
+        "@antha/engine": "^0.37.0",
+        "@antha/multiplayer-core": "^0.37.0",
         "@augment-vir/assert": "^32.8.1",
         "@augment-vir/test": "^32.8.1",
         "@web/dev-server-esbuild": "^2.0.1",
@@ -53,8 +53,8 @@
         "typedoc": "^0.28.20"
     },
     "peerDependencies": {
-        "@antha/engine": "^0.36.0",
-        "@antha/multiplayer-core": "^0.36.0"
+        "@antha/engine": "^0.37.0",
+        "@antha/multiplayer-core": "^0.37.0"
     },
     "engines": {
         "node": ">=22"

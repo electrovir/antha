@@ -11,7 +11,7 @@ import {
     type RoomId,
 } from '@antha/multiplayer-core';
 import {assert, waitUntil} from '@augment-vir/assert';
-import {DeferredPromise, randomString, type SelectFrom} from '@augment-vir/common';
+import {DeferredPromise, randomInteger, randomString, type SelectFrom} from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {type ClientWebSocket} from '@rest-vir/api';
 import {spawn, type ChildProcess} from 'node:child_process';
@@ -22,6 +22,14 @@ import {parseUrl} from 'url-vir';
 
 const monoRepoDirPath = resolve(import.meta.dirname, '..', '..', '..', '..');
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
+/**
+ * Port `0` makes every server search upward from the same port, so servers that start at the same
+ * time can pick the same one.
+ */
+const startingPort = randomInteger({
+    min: 20_000,
+    max: 60_000,
+});
 
 type CliTestClient = {
     clientId: ClientId;
@@ -60,7 +68,7 @@ function createConfigContents({
             host: '127.0.0.1',
             lockPort: false,
             logger: defaultServerLogger,
-            port: 0,
+            port: ${startingPort},
         };
     `;
 }
