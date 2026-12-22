@@ -1270,6 +1270,15 @@ describe(P2pAuthoritativeClientMultiplayerController.name, () => {
                 ],
             },
             {
+                type: P2pAuthoritativeClientMessageType.ClientStates,
+                clientStates: [
+                    {
+                        ...validState,
+                        clientId: 'constructor',
+                    },
+                ],
+            },
+            {
                 type: P2pAuthoritativeClientMessageType.ClientList,
                 clientIds: [
                     5,
@@ -1292,6 +1301,16 @@ describe(P2pAuthoritativeClientMultiplayerController.name, () => {
                 state: true,
             }),
         ]);
+        assert.deepEquals(
+            Object.keys(
+                joined.controller.getConnectionStats({
+                    minutes: 1,
+                }),
+            ),
+            [
+                hostClientId,
+            ],
+        );
     });
 
     it('drops the host once it stops sending', async () => {

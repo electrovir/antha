@@ -1,6 +1,7 @@
 import {
     AnimationFrameScheduler,
     type ClientId,
+    idPrefixes,
     MessageDelivery,
     type MultiplayerConnectionUpdate,
     type P2pMessageHandlers,
@@ -312,10 +313,15 @@ function isFiniteNumber(value: unknown) {
     return check.isNumber(value) && check.isFinite(value);
 }
 
+/** Client ids become object keys, so the prefix also keeps out inherited keys like `constructor`. */
+function isValidClientId(clientId: unknown) {
+    return check.isString(clientId) && clientId.startsWith(idPrefixes.client);
+}
+
 function isValidStateEcho(echo: unknown) {
     return (
         check.isPlainObject(echo) &&
-        check.isString(echo.clientId) &&
+        isValidClientId(echo.clientId) &&
         isFiniteNumber(echo.sentAt) &&
         isFiniteNumber(echo.receivedAt)
     );
@@ -324,7 +330,7 @@ function isValidStateEcho(echo: unknown) {
 function isValidClientStateUpdate(clientStateUpdate: unknown) {
     return (
         check.isPlainObject(clientStateUpdate) &&
-        check.isString(clientStateUpdate.clientId) &&
+        isValidClientId(clientStateUpdate.clientId) &&
         isFiniteNumber(clientStateUpdate.sentAt) &&
         isFiniteNumber(clientStateUpdate.sequence) &&
         check.isArray(clientStateUpdate.echoes) &&
@@ -352,7 +358,7 @@ function isValidMessage(message: unknown) {
             );
         },
         [P2pAuthoritativeClientMessageType.ClientList]() {
-            return check.isArray(message.clientIds) && message.clientIds.every(check.isString);
+            return check.isArray(message.clientIds) && message.clientIds.every(isValidClientId);
         },
     };
 
