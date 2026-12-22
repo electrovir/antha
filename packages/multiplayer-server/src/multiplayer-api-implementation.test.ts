@@ -23,7 +23,7 @@ import {
 } from '@augment-vir/common';
 import {describe, it} from '@augment-vir/test';
 import {AnyOrigin, HttpMethod, HttpStatus, type ClientWebSocket} from '@rest-vir/api';
-import {testApi, type FetchTestEndpoint} from '@rest-vir/host';
+import {silentServerLogger, testApi, type FetchTestEndpoint} from '@rest-vir/host';
 import {
     implementMultiplayerApi,
     type ImplementedMultiplayerApi,
@@ -327,6 +327,49 @@ describe('multiplayer API', () => {
                 401,
             );
             assert.isTrue(logs.error.includes("Origin check failed for game: 'empty'"));
+        } finally {
+            await kill();
+        }
+    });
+
+    it('rejects unlisted game ids that match built-in object properties', async () => {
+        const {api} = implementMultiplayerApi({
+            games: {
+                byId: {
+                    mine: 'https://allowed.example',
+                },
+            },
+            logger: silentServerLogger,
+        });
+        const {server, kill} = await testApi(api);
+
+        try {
+            const statusCodes = await Promise.all(
+                [
+                    'constructor',
+                    'toString',
+                    'valueOf',
+                    '__proto__',
+                ].map(async (gameId) => {
+                    const response = await server.inject({
+                        headers: {
+                            origin: 'https://blocked.example',
+                        },
+                        method: HttpMethod.Get,
+                        url: `/rooms?gameId=${gameId}`,
+                    });
+                    return response.statusCode;
+                }),
+            );
+            assert.deepEquals(
+                statusCodes,
+                [
+                    401,
+                    401,
+                    401,
+                    401,
+                ],
+            );
         } finally {
             await kill();
         }

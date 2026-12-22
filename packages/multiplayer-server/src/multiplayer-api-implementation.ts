@@ -187,7 +187,11 @@ export function implementMultiplayerApi(
             const gameId = extractGameId(searchParams);
             const originRequirement =
                 check.isString(gameId) && gameId
-                    ? options.games.byId?.[gameId] || options.games.default
+                    ? /** An inherited key like `constructor` would run as an origin requirement. */
+                      (options.games.byId &&
+                          Object.hasOwn(options.games.byId, gameId) &&
+                          options.games.byId[gameId]) ||
+                      options.games.default
                     : undefined;
 
             if (!check.isString(gameId) || !gameId) {

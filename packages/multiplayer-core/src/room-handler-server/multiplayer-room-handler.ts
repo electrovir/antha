@@ -131,11 +131,15 @@ const silentLogger: RoomHandlerLogger = {
  */
 export function createMultiplayerRoomHandler(options?: Readonly<MultiplayerRoomHandlerOptions>) {
     const state: MultiplayerRoomHandlerState = {
-        rooms: {},
+        /**
+         * Clients choose the game ids that key `rooms` and `roomsForFetching`. Without a prototype,
+         * an id like `__proto__` is an ordinary key instead of a write to every object.
+         */
+        rooms: Object.create(null),
         messageQueue: [],
         isProcessingQueue: false,
         updateRoomsIntervalId: undefined,
-        roomsForFetching: {},
+        roomsForFetching: Object.create(null),
         logger: options?.logger || silentLogger,
     };
 

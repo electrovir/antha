@@ -175,6 +175,37 @@ async function withCapturedInterval(
 }
 
 describe(createMultiplayerRoomHandler.name, () => {
+    it('keeps rooms for a __proto__ game id off of other objects', () => {
+        const handler = createMultiplayerRoomHandler({
+            disablePeriodicCleanup: true,
+        });
+        const message = createHostPingMessage();
+
+        try {
+            enqueueAndProcess({
+                gameId: '__proto__',
+                handler,
+                message,
+                transport: createFakeTransport(),
+            });
+
+            assert.deepEquals(
+                {
+                    isOnOtherObjects: message.roomId in {},
+                    listedRoomIds: Object.keys(handler.getRoomsForFetching('__proto__')),
+                },
+                {
+                    isOnOtherObjects: false,
+                    listedRoomIds: [
+                        message.roomId,
+                    ],
+                },
+            );
+        } finally {
+            Reflect.deleteProperty(Object.prototype, message.roomId);
+        }
+    });
+
     it('creates rooms and routes offers and answers', () => {
         const infoLogs: unknown[][] = [];
         const errors: Error[] = [];
