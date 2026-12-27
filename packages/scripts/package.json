@@ -12,12 +12,12 @@
         "test:coverage": "npm test"
     },
     "dependencies": {
-        "@augment-vir/common": "^32.8.1",
-        "@augment-vir/node": "^32.8.1",
+        "@augment-vir/common": "^32.10.0",
+        "@augment-vir/node": "^32.10.0",
         "element-vir": "^27.0.2"
     },
     "devDependencies": {
-        "@types/node": "^26.6.11"
+        "@types/node": "^26.6.12"
     },
     "engines": {
         "node": ">=22"

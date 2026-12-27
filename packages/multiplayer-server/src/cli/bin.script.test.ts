@@ -380,6 +380,72 @@ describe('multiplayer server CLI', () => {
             await writeFile(
                 configFilePath,
                 createConfigContents({
+                    games: `{
+                        default(origin) {
+                            if (origin === 'https://throws.example') {
+                                throw new Error('Origin check failed.');
+                            } else if (origin === 'https://crashes.example') {
+                                return new Promise(() => {
+                                    setTimeout(() => {
+                                        throw new Error('Config worker crashed.');
+                                    });
+                                });
+                            }
+
+                            return origin === 'https://function.example';
+                        },
+                    }`,
+                }),
+            );
+            await waitUntil.deepEquals(
+                [
+                    200,
+                    401,
+                    500,
+                ],
+                async () => {
+                    return await Promise.all(
+                        [
+                            'https://function.example',
+                            'https://allowed.example',
+                            'https://throws.example',
+                        ].map(async (origin) => {
+                            const roomsUrl = new URL(multiplayerRoomsEndpoint.path, serverOrigin);
+                            roomsUrl.searchParams.set('gameId', 'test');
+                            return (
+                                await fetch(roomsUrl, {
+                                    headers: {
+                                        origin,
+                                    },
+                                })
+                            ).status;
+                        }),
+                    );
+                },
+                undefined,
+                'The CLI should reload configs that check origins with a function.',
+            );
+            await waitUntil.isTrue(
+                async () => {
+                    const roomsUrl = new URL(multiplayerRoomsEndpoint.path, serverOrigin);
+                    roomsUrl.searchParams.set('gameId', 'test');
+                    const roomsResponse = await fetch(roomsUrl, {
+                        headers: {
+                            origin: 'https://crashes.example',
+                        },
+                    });
+
+                    return (
+                        roomsResponse.status === 500 &&
+                        cliOutputChunks.join('').includes('Config worker crashed.')
+                    );
+                },
+                undefined,
+                'The CLI should survive a crash in a reloaded config function.',
+            );
+            await writeFile(
+                configFilePath,
+                createConfigContents({
                     configReloadIntervalSource: 'null',
                     games: `{
                         default: '*',

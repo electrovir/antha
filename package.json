@@ -47,17 +47,17 @@
         "@eslint/js": "10.0.1",
         "@stylistic/eslint-plugin": "^6.1.0",
         "@stylistic/eslint-plugin-ts": "^4.4.1",
-        "@typescript-eslint/eslint-plugin": "^8.75.0",
+        "@typescript-eslint/eslint-plugin": "^8.77.0",
         "cspell": "^10.7.0",
         "dependency-cruiser": "^18.9.1",
         "esbuild": "^0.28.2",
-        "eslint": "^10.16.0",
+        "eslint": "^10.17.0",
         "eslint-config-prettier": "^10.2.0",
-        "eslint-plugin-jsdoc": "^65.7.5",
-        "eslint-plugin-playwright": "^2.12.2",
+        "eslint-plugin-jsdoc": "^65.9.1",
+        "eslint-plugin-playwright": "^2.12.3",
         "eslint-plugin-prettier": "^5.5.7",
         "eslint-plugin-sonarjs": "^4.2.3",
-        "eslint-plugin-unicorn": "^80.0.0",
+        "eslint-plugin-unicorn": "^81.0.2",
         "markdown-code-example-inserter": "^3.1.2",
         "mono-vir": "^2.5.1",
         "npm-check-updates": "^23.1.1",
@@ -71,8 +71,8 @@
         "prettier-plugin-toml": "^4.1.0",
         "runstorm": "^1.1.1",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.75.0",
-        "virmator": "^14.42.0"
+        "typescript-eslint": "^8.77.0",
+        "virmator": "^14.43.0"
     },
     "engines": {
         "node": ">=22"
