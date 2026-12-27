@@ -29,6 +29,7 @@ export async function startDesktopDev({
             DesktopConfig,
             {
                 appIcons: true;
+                enableLan: true;
                 mainProcessModulePath: true;
                 steamworks: true;
                 viteConfigPath: true;
@@ -56,6 +57,7 @@ export async function startDesktopDev({
 
         const mainFilePath = join(tempDirPath, electronMainFileName);
         await bundleElectronMain({
+            enableLan: config.enableLan || undefined,
             devServerUrl: viteServer
                 ? assertWrap.isTruthy(
                       viteServer.resolvedUrls?.local[0],

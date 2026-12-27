@@ -149,6 +149,10 @@ Builds include Valve's library for each platform. Players need Steam running, an
 
 `antha-desktop dev` connects to Steam too, so most features can be tried without packaging the game. Steam's overlay needs the packaged game to be launched from Steam and `enableOverlay: true` in `steamworks`. Turning that on can cost performance.
 
+## LAN multiplayer
+
+[`@antha/multiplayer-lan`](https://www.npmjs.com/package/@antha/multiplayer-lan) lets players on the same local network find and join each other's rooms. To turn it on, set `enableLan: true` in the config. Otherwise `lanBridge` from `@antha/multiplayer-lan` is `undefined`. `antha-desktop dev` opens the sockets too.
+
 ## Error reporting
 
 Set `mainProcessModulePath` in the config to run your own module in Electron's main process. It is bundled into the app and evaluated before the app starts. Its default export's `onLog` receives every `game.log` entry.

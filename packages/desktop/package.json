@@ -1,6 +1,6 @@
 {
     "name": "@antha/desktop",
-    "version": "0.37.0",
+    "version": "0.38.0",
     "description": "Package an Antha game (or any web game) as a fullscreen Electron desktop app.",
     "keywords": [
         "vir",
@@ -41,8 +41,9 @@
         "test:docs": "virmator docs check"
     },
     "dependencies": {
-        "@antha/steam": "^0.37.0",
-        "@antha/util": "^0.37.0",
+        "@antha/multiplayer-lan": "^0.38.0",
+        "@antha/steam": "^0.38.0",
+        "@antha/util": "^0.38.0",
         "@augment-vir/assert": "^32.10.0",
         "@augment-vir/common": "^32.10.0",
         "@augment-vir/node": "^32.10.0",

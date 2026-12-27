@@ -91,6 +91,11 @@ export const desktopConfigShape = defineShape({
          */
         enableOverlay: nullableShape(false),
     }),
+    /**
+     * Lets the game open LAN sockets, so that `lanBridge` from `@antha/multiplayer-lan` works.
+     * Operating systems may ask the player to allow the app through their firewall.
+     */
+    enableLan: nullableShape(false),
 });
 
 /**

@@ -1,6 +1,6 @@
 {
     "name": "@antha/steam",
-    "version": "0.37.0",
+    "version": "0.38.0",
     "description": "Steam achievements, lobbies, networking, cloud saves, Workshop, and more for Antha games.",
     "keywords": [
         "vir",

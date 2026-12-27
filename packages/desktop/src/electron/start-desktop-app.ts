@@ -1,5 +1,11 @@
 /* node:coverage disable: this only runs inside the Electron main process. */
 // cspell:word backgrounding
+import {
+    type LanBridge,
+    lanBridgeIpcChannels,
+    lanBridgeParamShapes,
+    LanService,
+} from '@antha/multiplayer-lan';
 import {steamBridgeIpcChannels} from '@antha/steam';
 import {type AnthaDesktopApi, anthaDesktopIpcChannels} from '@antha/util';
 import {check} from '@augment-vir/assert';
@@ -18,8 +24,10 @@ import {
     shell,
 } from 'electron';
 import {spawn} from 'node:child_process';
+import {createSocket} from 'node:dgram';
 import {readFile} from 'node:fs/promises';
-import {homedir} from 'node:os';
+import {connect, createServer} from 'node:net';
+import {homedir, networkInterfaces} from 'node:os';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {assertWrapValidShape} from 'object-shape-tester';
@@ -53,6 +61,7 @@ import {
     isSameProcessRunning,
     type ProcessStat,
 } from './find-steam-client-process.js';
+import {lanAvailableArg} from './lan-available-arg.js';
 import {type StartDesktopAppOptions} from './start-desktop-app-options.js';
 import {watchSteamGamepads} from './watch-steam-gamepads.js';
 
@@ -405,6 +414,141 @@ async function connectSteam({
     }
 }
 
+/**
+ * Gives the game page LAN sockets. Each page load gets fresh ones, because a reloaded page has lost
+ * track of the old page's rooms and connections.
+ */
+function serveLanBridge({appLog, window}: Readonly<{appLog: AppLog; window: BrowserWindow}>) {
+    function logLanError(error: unknown) {
+        appLog.write({
+            level: AppLogLevel.Warning,
+            source: AppLogSource.Desktop,
+            message: 'LAN error',
+            error,
+        });
+    }
+
+    function createLanService() {
+        const service = new LanService({
+            nodeApis: {
+                connect,
+                createServer,
+                createSocket,
+                networkInterfaces,
+            },
+            onError: logLanError,
+        });
+        service.onEvent((lanEvent) => {
+            /** A replaced service's connection ids get reused by the next one. */
+            if (lan.service === service) {
+                window.webContents.send(lanBridgeIpcChannels.onEvent, lanEvent);
+            }
+        });
+        return service;
+    }
+
+    async function destroyLanService(service: Readonly<LanService>) {
+        try {
+            await service.destroy();
+        } catch (error) {
+            logLanError(error);
+        }
+    }
+
+    const lan: {service: LanService} = {
+        service: createLanService(),
+    };
+
+    /** Unlike `did-start-navigation`, skips a navigation that `will-navigate` cancels. */
+    window.webContents.on('did-navigate', async () => {
+        const oldService = lan.service;
+        lan.service = createLanService();
+        await destroyLanService(oldService);
+    });
+
+    /** `send` and `close` are fire-and-forget, so they skip the reply `invoke` waits for. */
+    const lanHandlers = {
+        host: {
+            isInvoked: true,
+            async handle(params: unknown) {
+                return await lan.service.host(
+                    assertWrapValidShape(params, lanBridgeParamShapes.host),
+                );
+            },
+        },
+        stopHosting: {
+            isInvoked: true,
+            async handle() {
+                await lan.service.stopHosting();
+            },
+        },
+        query: {
+            isInvoked: true,
+            async handle(params: unknown) {
+                await lan.service.query(assertWrapValidShape(params, lanBridgeParamShapes.query));
+            },
+        },
+        connect: {
+            isInvoked: true,
+            async handle(params: unknown) {
+                return await lan.service.connect(
+                    assertWrapValidShape(params, lanBridgeParamShapes.connect),
+                );
+            },
+        },
+        send: {
+            isInvoked: false,
+            handle(params: unknown) {
+                lan.service.send(assertWrapValidShape(params, lanBridgeParamShapes.send));
+            },
+        },
+        close: {
+            isInvoked: false,
+            handle(params: unknown) {
+                lan.service.close(assertWrapValidShape(params, lanBridgeParamShapes.close));
+            },
+        },
+    } satisfies Record<
+        Exclude<keyof LanBridge, 'onEvent'>,
+        {
+            isInvoked: boolean;
+            handle(params: unknown): unknown;
+        }
+    >;
+
+    getObjectTypedEntries(lanHandlers).forEach(
+        ([
+            method,
+            handler,
+        ]) => {
+            if (handler.isInvoked) {
+                ipcMain.handle(lanBridgeIpcChannels[method], async (event, params: unknown) => {
+                    return await handler.handle(params);
+                });
+            } else {
+                ipcMain.on(lanBridgeIpcChannels[method], (event, params: unknown) => {
+                    handler.handle(params);
+                });
+            }
+        },
+    );
+    window.on('closed', async () => {
+        getObjectTypedEntries(lanHandlers).forEach(
+            ([
+                method,
+                {isInvoked},
+            ]) => {
+                if (isInvoked) {
+                    ipcMain.removeHandler(lanBridgeIpcChannels[method]);
+                } else {
+                    ipcMain.removeAllListeners(lanBridgeIpcChannels[method]);
+                }
+            },
+        );
+        await destroyLanService(lan.service);
+    });
+}
+
 function openInBrowser({appLog, url}: Readonly<{appLog: AppLog; url: string}>) {
     if (
         ![
@@ -429,6 +573,7 @@ async function openGameWindow({
     appLog,
     devServerUrl,
     dockIconPath,
+    enableLan,
     steamworks,
     webDirPath,
     windowIconPath,
@@ -514,6 +659,7 @@ async function openGameWindow({
             spellcheck: false,
             additionalArguments: [
                 steam ? steamAvailableArg : undefined,
+                enableLan ? lanAvailableArg : undefined,
             ].filter(check.isTruthy),
         },
     });
@@ -552,6 +698,13 @@ async function openGameWindow({
         window.on('closed', () => {
             ipcMain.removeHandler(steamBridgeIpcChannels.call);
             steam.stop();
+        });
+    }
+
+    if (enableLan) {
+        serveLanBridge({
+            appLog,
+            window,
         });
     }
 

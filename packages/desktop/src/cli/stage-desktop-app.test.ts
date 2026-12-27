@@ -200,6 +200,28 @@ describe(stageDesktopApp.name, () => {
             );
         });
     });
+    it('passes the LAN setting to the app', async () => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
+            await stageDesktopApp({
+                config: {
+                    productName: 'My Game',
+                    enableLan: true,
+                    webDir: 'test-files/web',
+                },
+                projectDirPath: packageDirPath,
+                stagingDirPath,
+            });
+
+            assert.isTrue(
+                parseStartOptions(
+                    await readFile(
+                        join(stagingDirPath, StagedDirName.App, electronMainFileName),
+                        'utf8',
+                    ),
+                ).enableLan,
+            );
+        });
+    });
     it('stages the Linux window icon', async () => {
         await withScratchDir('desktop-stage-', async (stagingDirPath) => {
             await stageDesktopApp({

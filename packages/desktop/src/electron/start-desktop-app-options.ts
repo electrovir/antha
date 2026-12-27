@@ -16,6 +16,7 @@ export type StartDesktopAppOptions = PartialWithUndefined<{
     /** Relative to the packaged app's resources directory. */
     steamImagePaths: Partial<Record<SteamImage, string>>;
     steamLogoPosition: SteamLogoPosition;
+    enableLan: boolean;
     steamworks: {
         /** The game's Steam app ID. */
         appId: number;

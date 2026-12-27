@@ -66,6 +66,7 @@ export async function stageDesktopApp({
             DesktopConfig,
             {
                 appIcons: true;
+                enableLan: true;
                 mainProcessModulePath: true;
                 productName: true;
                 steam: true;
@@ -132,6 +133,7 @@ export async function stageDesktopApp({
     }
 
     await bundleElectronMain({
+        enableLan: config.enableLan || undefined,
         mainProcessModulePath: config.mainProcessModulePath
             ? resolve(projectDirPath, config.mainProcessModulePath)
             : undefined,
