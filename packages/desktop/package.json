@@ -41,6 +41,7 @@
         "test:docs": "virmator docs check"
     },
     "dependencies": {
+        "@antha/steam": "^0.37.0",
         "@antha/util": "^0.37.0",
         "@augment-vir/assert": "^32.10.0",
         "@augment-vir/common": "^32.10.0",

@@ -1,16 +1,40 @@
-import {build} from 'esbuild';
+// cspell:words koffi
+import {build, type Plugin} from 'esbuild';
 import {dirname, join} from 'node:path';
 import {type AppCliOptions} from '../app-cli/app-cli.js';
 import {electronPreloadFileName} from '../electron/electron-preload-file-name.js';
 import {type StartDesktopAppOptions} from '../electron/start-desktop-app-options.js';
 import {launcherPathEnvKey} from './launcher-path-env-key.js';
 
+/**
+ * Imports koffi from where it's installed. A bundled koffi only finds its native module in a
+ * packaged app's resources.
+ */
+const installedKoffiPlugin: Plugin = {
+    name: 'installed-koffi',
+    setup(pluginBuild) {
+        pluginBuild.onResolve(
+            {
+                filter: /^koffi$/,
+            },
+            () => {
+                return {
+                    external: true,
+                    path: import.meta.resolve('koffi'),
+                };
+            },
+        );
+    },
+};
+
 async function bundleScript({
     contents,
     outputFilePath,
+    useInstalledKoffi,
 }: Readonly<{
     contents: string;
     outputFilePath: string;
+    useInstalledKoffi?: boolean | undefined;
 }>) {
     await build({
         stdin: {
@@ -34,6 +58,11 @@ async function bundleScript({
         logLevel: 'warning',
         outfile: outputFilePath,
         platform: 'node',
+        plugins: useInstalledKoffi
+            ? [
+                  installedKoffiPlugin,
+              ]
+            : [],
     });
 }
 
@@ -47,12 +76,15 @@ async function bundleScript({
 export async function bundleElectronMain({
     mainProcessModulePath,
     outputFilePath,
+    useInstalledKoffi,
     ...startOptions
 }: Readonly<
     StartDesktopAppOptions & {
         /** Absolute. The desktop config's `mainProcessModulePath`, resolved. */
         mainProcessModulePath?: string | undefined;
         outputFilePath: string;
+        /** Set when the script runs on this machine instead of in a packaged app. */
+        useInstalledKoffi?: boolean | undefined;
     }
 >) {
     await bundleScript({
@@ -69,6 +101,7 @@ export async function bundleElectronMain({
                 startDesktopApp(${JSON.stringify(startOptions)});
             `,
         outputFilePath,
+        useInstalledKoffi,
     });
     await bundleScript({
         contents: "import '../electron/preload.js';",

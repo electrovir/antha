@@ -1,7 +1,8 @@
 import {wrapInTry} from '@augment-vir/common';
 import {stat} from 'node:fs/promises';
-import {isAbsolute, join, relative, resolve} from 'node:path';
+import {join} from 'node:path';
 import {parseUrl} from 'url-vir';
+import {findContainedPath} from '../util/find-contained-path.js';
 
 /**
  * Find the file that a request into a desktop app's web directory should be answered with. Any path
@@ -25,10 +26,12 @@ export async function findBundledFilePath({
         return undefined;
     }
 
-    const requestedFilePath = resolve(webDirPath, `.${decodedPath}`);
-    const relativeFilePath = relative(webDirPath, requestedFilePath);
+    const requestedFilePath = findContainedPath({
+        dirPath: webDirPath,
+        path: `.${decodedPath}`,
+    });
 
-    if (relativeFilePath.startsWith('..') || isAbsolute(relativeFilePath)) {
+    if (!requestedFilePath) {
         return undefined;
     }
 

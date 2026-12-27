@@ -72,6 +72,25 @@ export const desktopConfigShape = defineShape({
          */
         logoPosition: nullableShape(steamLogoPositionShape),
     }),
+    /**
+     * Connects the game to Steam, so that `steam` from `@antha/steam` works. The app still runs
+     * without Steam, and `steam` is `undefined` then.
+     */
+    steamworks: nullableShape({
+        /** The game's app ID from the Steamworks site. */
+        appId: 0,
+        /**
+         * An unzipped copy of Valve's Steamworks SDK, relative to the project directory. Valve only
+         * offers it to Steamworks partners at https://partner.steamgames.com/downloads/list. The
+         * packaged app ships the SDK's library files.
+         */
+        sdkDirPath: '',
+        /**
+         * Draws the whole app from one process, which Steam's overlay needs to show up over the
+         * game. It can cost performance, and a graphics crash takes the whole app down.
+         */
+        enableOverlay: nullableShape(false),
+    }),
 });
 
 /**

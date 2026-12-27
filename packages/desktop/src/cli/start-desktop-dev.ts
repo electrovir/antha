@@ -9,6 +9,7 @@ import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {type DesktopConfig} from '../desktop-config.js';
+import {steamworksSdkLibrariesDirName} from '../steamworks/steamworks-library.js';
 import {bundleElectronMain} from './bundle-app-scripts.js';
 import {electronMainFileName} from './electron-main-file-name.js';
 
@@ -26,7 +27,13 @@ export async function startDesktopDev({
     config: Readonly<
         SelectFrom<
             DesktopConfig,
-            {appIcons: true; mainProcessModulePath: true; viteConfigPath: true; webDir: true}
+            {
+                appIcons: true;
+                mainProcessModulePath: true;
+                steamworks: true;
+                viteConfigPath: true;
+                webDir: true;
+            }
         >
     >;
     /** The game's package directory, which every path in the config is relative to. */
@@ -60,6 +67,18 @@ export async function startDesktopDev({
                 ? resolve(projectDirPath, config.mainProcessModulePath)
                 : undefined,
             outputFilePath: mainFilePath,
+            steamworks: config.steamworks
+                ? {
+                      appId: config.steamworks.appId,
+                      enableOverlay: !!config.steamworks.enableOverlay,
+                      libraryDirPath: resolve(
+                          projectDirPath,
+                          config.steamworks.sdkDirPath,
+                          steamworksSdkLibrariesDirName,
+                      ),
+                  }
+                : undefined,
+            useInstalledKoffi: true,
             webDirPath: resolve(projectDirPath, config.webDir),
             windowIconPath: windowIconPath && resolve(projectDirPath, windowIconPath),
         });

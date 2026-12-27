@@ -9,7 +9,7 @@ import {SteamImage} from '../steam/steam-image.js';
 import {SteamLogoPin} from '../steam/steam-logo-position.js';
 import {withScratchDir} from '../test-util/with-scratch-dir.js';
 import {electronMainFileName} from './electron-main-file-name.js';
-import {StagedDirName, stageDesktopApp, stageKoffiNativeModules} from './stage-desktop-app.js';
+import {StagedDirName, stageDesktopApp} from './stage-desktop-app.js';
 
 const packageDirPath = resolve(import.meta.dirname, '..', '..');
 function importsOnly(script: string, allowedSources: ReadonlyArray<string>) {
@@ -26,6 +26,11 @@ function importsOnly(script: string, allowedSources: ReadonlyArray<string>) {
             ]) => !!source && (allowedSources.includes(source) || source.startsWith('node:')),
         )
     );
+}
+
+/** The options the bundled main script passes to `startDesktopApp`. */
+function parseStartOptions(mainScript: string) {
+    return JSON.parse(mainScript.match(/\nstartDesktopApp\((\{[\s\S]*?\})\);\n/)?.[1] || 'null');
 }
 
 describe(stageDesktopApp.name, () => {
@@ -75,9 +80,7 @@ describe(stageDesktopApp.name, () => {
                     ]),
                     cliImportsOnlyNode: importsOnly(cliScript, []),
                     cliHasLogoPosition: /"widthPercent": 37,\s*"heightPercent": 41/.test(cliScript),
-                    startOptions: JSON.parse(
-                        mainScript.match(/\nstartDesktopApp\((\{[\s\S]*?\})\);\n/)?.[1] || 'null',
-                    ),
+                    startOptions: parseStartOptions(mainScript),
                 },
                 {
                     stagedFiles: [
@@ -166,6 +169,37 @@ describe(stageDesktopApp.name, () => {
             );
         });
     });
+    it('passes Steam settings to the app', async () => {
+        await withScratchDir('desktop-stage-', async (stagingDirPath) => {
+            await stageDesktopApp({
+                config: {
+                    productName: 'My Game',
+                    steamworks: {
+                        appId: 480,
+                        sdkDirPath: '../sdk',
+                        enableOverlay: true,
+                    },
+                    webDir: 'test-files/web',
+                },
+                projectDirPath: packageDirPath,
+                stagingDirPath,
+            });
+
+            assert.deepEquals(
+                parseStartOptions(
+                    await readFile(
+                        join(stagingDirPath, StagedDirName.App, electronMainFileName),
+                        'utf8',
+                    ),
+                ).steamworks,
+                {
+                    appId: 480,
+                    enableOverlay: true,
+                    libraryDirPath: 'steamworks',
+                },
+            );
+        });
+    });
     it('stages the Linux window icon', async () => {
         await withScratchDir('desktop-stage-', async (stagingDirPath) => {
             await stageDesktopApp({
@@ -192,9 +226,7 @@ describe(stageDesktopApp.name, () => {
                     stagedResources: (
                         await readdir(join(stagingDirPath, StagedDirName.Resources))
                     ).toSorted(),
-                    windowIconPath: JSON.parse(
-                        mainScript.match(/\nstartDesktopApp\((\{[\s\S]*?\})\);\n/)?.[1] || 'null',
-                    ).windowIconPath,
+                    windowIconPath: parseStartOptions(mainScript).windowIconPath,
                 },
                 {
                     stagedResources: [
@@ -294,33 +326,6 @@ describe(stageDesktopApp.name, () => {
                 {
                     matchMessage: 'Build the game before packaging it.',
                 },
-            );
-        });
-    });
-});
-
-describe(stageKoffiNativeModules.name, () => {
-    it('stages a native module for each Linux architecture', async () => {
-        await withScratchDir('desktop-koffi-', async (resourcesDirPath) => {
-            await stageKoffiNativeModules(resourcesDirPath);
-
-            assert.deepEquals(
-                await Promise.all(
-                    [
-                        'linux_arm64',
-                        'linux_x64',
-                    ].map(async (archDirName) => {
-                        return await readdir(join(resourcesDirPath, 'koffi', archDirName));
-                    }),
-                ),
-                [
-                    [
-                        'koffi.node',
-                    ],
-                    [
-                        'koffi.node',
-                    ],
-                ],
             );
         });
     });

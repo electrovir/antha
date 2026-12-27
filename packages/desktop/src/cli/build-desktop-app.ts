@@ -16,16 +16,16 @@ import {join, resolve} from 'node:path';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {type DesktopConfig} from '../desktop-config.js';
 import {buildLauncherScript} from './build-launcher-script.js';
-import {
-    StagedDirName,
-    stageDesktopApp,
-    stageKoffiNativeModules,
-    toExecutableName,
-} from './stage-desktop-app.js';
+import {desktopPlatforms} from './desktop-platforms.js';
+import {StagedDirName, stageDesktopApp, toExecutableName} from './stage-desktop-app.js';
+import {stagePlatformResources} from './stage-platform-resources.js';
 
 const platformBuilds: Record<
     OperatingSystem,
     {
+        builderPlatform: Platform;
+        /** One of electron-builder's target names. */
+        archiveType: string;
         /** The operating systems that can build this platform's app. */
         buildHosts: ReadonlyArray<OperatingSystem>;
         createBuild: (
@@ -33,30 +33,29 @@ const platformBuilds: Record<
                 config: Readonly<DesktopConfig>;
                 executableName: string;
                 projectDirPath: string;
-                stagingDirPath: string;
             }>,
         ) => {
-            targets: Map<Platform, Map<Arch, string[]>>;
             config: SelectFrom<Configuration, {afterPack: true; linux: true; mac: true; win: true}>;
         };
     }
 > = {
     [OperatingSystem.Linux]: {
+        builderPlatform: Platform.LINUX,
+        /**
+         * Not an AppImage: Steam stops every process of a game at once on exit, including the
+         * AppImage process that mounts the app's files, so Electron crashes with SIGBUS while it
+         * shuts down.
+         */
+        archiveType: 'tar.gz',
         /** Windows can't give the launcher script its executable permission. */
         buildHosts: [
             OperatingSystem.Linux,
             OperatingSystem.Mac,
         ],
-        createBuild({executableName, stagingDirPath}) {
+        createBuild({executableName}) {
             const electronBinaryName = `${executableName}-electron`;
 
             return {
-                /**
-                 * Not an AppImage: Steam stops every process of a game at once on exit, including
-                 * the AppImage process that mounts the app's files, so Electron crashes with SIGBUS
-                 * while it shuts down.
-                 */
-                targets: Platform.LINUX.createTarget('tar.gz', Arch.x64, Arch.arm64),
                 config: {
                     linux: {
                         /**
@@ -66,12 +65,6 @@ const platformBuilds: Record<
                         artifactName: `${executableName}-linux-\${arch}.\${ext}`,
                         category: 'Game',
                         executableName,
-                        extraResources: [
-                            {
-                                from: join(stagingDirPath, StagedDirName.LinuxResources),
-                                to: '.',
-                            },
-                        ],
                     },
                     async afterPack({appOutDir}) {
                         await rename(
@@ -92,6 +85,8 @@ const platformBuilds: Record<
         },
     },
     [OperatingSystem.Mac]: {
+        builderPlatform: Platform.MAC,
+        archiveType: 'zip',
         /** Signing runs macOS's `codesign`. */
         buildHosts: [
             OperatingSystem.Mac,
@@ -100,7 +95,6 @@ const platformBuilds: Record<
             const iconPath = config.appIcons?.[OperatingSystem.Mac];
 
             return {
-                targets: Platform.MAC.createTarget('zip', Arch.arm64),
                 config: {
                     mac: {
                         artifactName: `${executableName}-mac.\${ext}`,
@@ -131,12 +125,13 @@ const platformBuilds: Record<
         },
     },
     [OperatingSystem.Windows]: {
+        builderPlatform: Platform.WINDOWS,
+        archiveType: 'zip',
         buildHosts: getEnumValues(OperatingSystem),
         createBuild({config, executableName, projectDirPath}) {
             const iconPath = config.appIcons?.[OperatingSystem.Windows];
 
             return {
-                targets: Platform.WINDOWS.createTarget('zip', Arch.x64, Arch.arm64),
                 config: {
                     win: {
                         artifactName: `${executableName}-windows-\${arch}.\${ext}`,
@@ -180,10 +175,6 @@ export async function buildDesktopApp({
             return platformBuilds[platform].buildHosts.includes(currentOperatingSystem);
         });
 
-        if (buildablePlatforms.includes(OperatingSystem.Linux)) {
-            await stageKoffiNativeModules(join(stagingDirPath, StagedDirName.LinuxResources));
-        }
-
         return await awaitedBlockingMap(platforms, async (platform) => {
             if (!buildablePlatforms.includes(platform)) {
                 return {
@@ -196,7 +187,17 @@ export async function buildDesktopApp({
                 config,
                 executableName: toExecutableName(config.productName),
                 projectDirPath,
+            });
+            const platformResourcesDirPath = join(
                 stagingDirPath,
+                StagedDirName.PlatformResources,
+                platform,
+            );
+            await stagePlatformResources({
+                config,
+                operatingSystem: platform,
+                projectDirPath,
+                resourcesDirPath: platformResourcesDirPath,
             });
 
             return {
@@ -209,7 +210,12 @@ export async function buildDesktopApp({
                          * none of it.
                          */
                         projectDir: join(stagingDirPath, StagedDirName.App),
-                        targets: platformBuild.targets,
+                        targets: platformBuilds[platform].builderPlatform.createTarget(
+                            platformBuilds[platform].archiveType,
+                            ...desktopPlatforms[platform].architectures.map(
+                                (architecture) => Arch[architecture],
+                            ),
+                        ),
                         config: {
                             ...platformBuild.config,
                             appId: config.appId,
@@ -223,6 +229,10 @@ export async function buildDesktopApp({
                             extraResources: [
                                 {
                                     from: join(stagingDirPath, StagedDirName.Resources),
+                                    to: '.',
+                                },
+                                {
+                                    from: platformResourcesDirPath,
                                     to: '.',
                                 },
                             ],

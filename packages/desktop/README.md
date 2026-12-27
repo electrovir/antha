@@ -129,6 +129,26 @@ if (anthaDesktop) {
 }
 ```
 
+## Steam APIs
+
+[`@antha/steam`](https://www.npmjs.com/package/@antha/steam) gives the game page Steam's achievements, lobbies, cloud saves, and more. To turn it on:
+
+1. Download the Steamworks SDK from [Valve's partner site](https://partner.steamgames.com) and unzip it. It's Valve's, so check its license before committing it to a public repo.
+2. Set `steamworks` in the config:
+
+```TypeScript
+steamworks: {
+    /** From the Steamworks site. Valve's test app, `480`, works for trying things out. */
+    appId: 480,
+    /** The unzipped folder that has `redistributable_bin` in it. */
+    sdkDirPath: '../steamworks-sdk',
+},
+```
+
+Builds include Valve's library for each platform. Players need Steam running, and to own the app. Otherwise, the game still runs but `steam` from `@antha/steam` is `undefined`. It's also `undefined` on Windows on Arm, which Valve has no library for.
+
+`antha-desktop dev` connects to Steam too, so most features can be tried without packaging the game. Steam's overlay needs the packaged game to be launched from Steam and `enableOverlay: true` in `steamworks`. Turning that on can cost performance.
+
 ## Error reporting
 
 Set `mainProcessModulePath` in the config to run your own module in Electron's main process. It is bundled into the app and evaluated before the app starts. Its default export's `onLog` receives every `game.log` entry.

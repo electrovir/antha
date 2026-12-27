@@ -21,6 +21,7 @@ This is a mono-repo. Look in [`./packages/`](./packages/) to see where all the s
 -   [`@antha/multiplayer-p2p-authoritative-client`](https://www.npmjs.com/package/@antha/multiplayer-p2p-authoritative-client): authoritative-client P2P multiplayer.
 -   [`@antha/multiplayer-p2p-lock-step`](https://www.npmjs.com/package/@antha/multiplayer-p2p-lock-step): lock-step P2P multiplayer.
 -   [`@antha/multiplayer-server`](https://www.npmjs.com/package/@antha/multiplayer-server): multiplayer signaling server.
+-   [`@antha/steam`](https://www.npmjs.com/package/@antha/steam): Steam APIs, such as achievements, lobbies, and cloud saves.
 -   [`@antha/util`](https://www.npmjs.com/package/@antha/util): engine utilities.
 -   [`@antha/web-test-runner-plugin-pixi`](https://www.npmjs.com/package/@antha/web-test-runner-plugin-pixi): PixiJS support for Web Test Runner.
 

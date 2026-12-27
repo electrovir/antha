@@ -1,5 +1,6 @@
 /* node:coverage disable: this only runs inside the Electron main process. */
 // cspell:word backgrounding
+import {steamBridgeIpcChannels} from '@antha/steam';
 import {type AnthaDesktopApi, anthaDesktopIpcChannels} from '@antha/util';
 import {check} from '@augment-vir/assert';
 import {getObjectTypedEntries, mapObjectValues} from '@augment-vir/common';
@@ -33,6 +34,9 @@ import {
     steamGamepadRumbleShape,
     steamGamepadsIpcChannel,
 } from '../steam/steam-virtual-gamepad.js';
+import {startSteamworks} from '../steamworks/start-steamworks.js';
+import {steamAvailableArg} from '../steamworks/steam-available-arg.js';
+import {CpuArchitecture, steamworksLibraryPaths} from '../steamworks/steamworks-library.js';
 import {
     type AppLog,
     AppLogLevel,
@@ -279,6 +283,12 @@ export function startDesktopApp(
     app.commandLine.appendSwitch('disable-renderer-backgrounding');
     /** Leaves the keyboard's media keys to the OS instead of the page's `<audio>` and `<video>`. */
     app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling');
+    if (options.steamworks?.enableOverlay) {
+        /** Steam's overlay draws over the process it was launched as, not Chromium's GPU process. */
+        app.commandLine.appendSwitch('in-process-gpu');
+        /** Steam's overlay can't hook into DirectComposition on Windows. */
+        app.commandLine.appendSwitch('disable-direct-composition');
+    }
     appLog.write({
         level: AppLogLevel.Info,
         source: AppLogSource.Desktop,
@@ -359,6 +369,42 @@ export function startDesktopApp(
     });
 }
 
+/** Connects to Steam. Resolves to `undefined` when that fails, so the game starts without it. */
+async function connectSteam({
+    appLog,
+    steamworks,
+}: Readonly<{appLog: AppLog; steamworks: NonNullable<StartDesktopAppOptions['steamworks']>}>) {
+    const libraryPath = check.isEnumValue(process.arch, CpuArchitecture)
+        ? steamworksLibraryPaths[currentOperatingSystem][process.arch]
+        : undefined;
+
+    function logSteamError(error: unknown) {
+        appLog.write({
+            level: AppLogLevel.Warning,
+            source: AppLogSource.Desktop,
+            message: 'Steam error',
+            error,
+        });
+    }
+
+    try {
+        if (!libraryPath) {
+            throw new Error(`Valve has no Steam library for ${process.platform} ${process.arch}.`);
+        }
+
+        return await startSteamworks({
+            appId: steamworks.appId,
+            /** Unpackaged, the main script's path comes first. */
+            launchArgs: process.argv.slice(app.isPackaged ? 1 : 2),
+            libraryPath: resolve(process.resourcesPath, steamworks.libraryDirPath, libraryPath),
+            onError: logSteamError,
+        });
+    } catch (error) {
+        logSteamError(error);
+        return undefined;
+    }
+}
+
 function openInBrowser({appLog, url}: Readonly<{appLog: AppLog; url: string}>) {
     if (
         ![
@@ -383,6 +429,7 @@ async function openGameWindow({
     appLog,
     devServerUrl,
     dockIconPath,
+    steamworks,
     webDirPath,
     windowIconPath,
 }: Readonly<StartDesktopAppOptions & {appLog: AppLog}>) {
@@ -436,6 +483,13 @@ async function openGameWindow({
             : null,
     );
 
+    const steam =
+        steamworks &&
+        (await connectSteam({
+            appLog,
+            steamworks,
+        }));
+
     /** Only Linux has Steam Input virtual gamepads. */
     const isLinux = currentOperatingSystem === OperatingSystem.Linux;
     const window = new BrowserWindow({
@@ -458,6 +512,9 @@ async function openGameWindow({
              */
             backgroundThrottling: false,
             spellcheck: false,
+            additionalArguments: [
+                steam ? steamAvailableArg : undefined,
+            ].filter(check.isTruthy),
         },
     });
 
@@ -484,6 +541,19 @@ async function openGameWindow({
             ipcMain.on(anthaDesktopIpcChannels[method], handler);
         },
     );
+
+    if (steam) {
+        ipcMain.handle(steamBridgeIpcChannels.call, async (event, steamCall) => {
+            return await steam.call(steamCall);
+        });
+        steam.onEvent((steamEvent) => {
+            window.webContents.send(steamBridgeIpcChannels.onEvent, steamEvent);
+        });
+        window.on('closed', () => {
+            ipcMain.removeHandler(steamBridgeIpcChannels.call);
+            steam.stop();
+        });
+    }
 
     if (isLinux) {
         const steamGamepads = watchSteamGamepads({

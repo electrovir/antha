@@ -1,23 +1,21 @@
-// cspell:words asar koffi koromix
+// cspell:word asar
 import {assertWrap} from '@augment-vir/assert';
 import {
-    awaitedForEach,
     extractExtension,
     filterObject,
     mapObjectValues,
     type SelectFrom,
 } from '@augment-vir/common';
-import {OperatingSystem, readPackageJson, runShellCommand} from '@augment-vir/node';
+import {OperatingSystem, readPackageJson} from '@augment-vir/node';
 import {existsSync} from 'node:fs';
-import {cp, mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
-import {createRequire} from 'node:module';
-import {tmpdir} from 'node:os';
-import {dirname, join, resolve} from 'node:path';
+import {cp, mkdir, writeFile} from 'node:fs/promises';
+import {join, resolve} from 'node:path';
 import {appCliFileName} from '../app-cli/app-cli-file-name.js';
 import {type DesktopConfig} from '../desktop-config.js';
 import {assertValidSteamLogoPosition} from '../steam/steam-logo-position.js';
 import {bundleAppCli, bundleElectronMain} from './bundle-app-scripts.js';
 import {electronMainFileName} from './electron-main-file-name.js';
+import {stagedSteamworksDirName} from './stage-platform-resources.js';
 
 /**
  * Staging subdirectories. `app` is packed into the app's asar archive. `resources` is copied as
@@ -28,8 +26,8 @@ import {electronMainFileName} from './electron-main-file-name.js';
  */
 export enum StagedDirName {
     App = 'app',
-    /** Resources only the Linux build ships. */
-    LinuxResources = 'linux-resources',
+    /** Holds a directory of extra resources for each platform. */
+    PlatformResources = 'platform-resources',
     Resources = 'resources',
 }
 
@@ -48,57 +46,6 @@ const steamImageExtensions = [
  */
 export function toExecutableName(productName: string) {
     return productName.toLowerCase().replaceAll(/[^a-z\d]+/g, '-');
-}
-
-/**
- * Copies koffi's Linux native modules to where koffi looks for them in a packaged app. Its npm
- * packages only install on Linux, so they are downloaded with `npm pack` instead, matching the
- * koffi version that gets bundled.
- *
- * @category Internal
- */
-export async function stageKoffiNativeModules(resourcesDirPath: string) {
-    const koffiVersion = assertWrap.isTruthy(
-        (await readPackageJson(dirname(createRequire(import.meta.url).resolve('koffi')))).version,
-        'Failed to read the installed koffi version.',
-    );
-    const downloadDirPath = await mkdtemp(join(tmpdir(), 'antha-koffi-'));
-
-    try {
-        await awaitedForEach(
-            [
-                'x64',
-                'arm64',
-            ],
-            async (arch) => {
-                const archDirName = `linux_${arch}`;
-
-                await runShellCommand(
-                    `npm pack @koromix/koffi-linux-${arch}@${koffiVersion} --pack-destination . --silent`,
-                    {
-                        cwd: downloadDirPath,
-                        rejectOnError: true,
-                    },
-                );
-                await runShellCommand(`tar -xzf koromix-koffi-linux-${arch}-${koffiVersion}.tgz`, {
-                    cwd: downloadDirPath,
-                    rejectOnError: true,
-                });
-                await mkdir(join(resourcesDirPath, 'koffi', archDirName), {
-                    recursive: true,
-                });
-                await cp(
-                    join(downloadDirPath, 'package', archDirName, 'koffi.node'),
-                    join(resourcesDirPath, 'koffi', archDirName, 'koffi.node'),
-                );
-            },
-        );
-    } finally {
-        await rm(downloadDirPath, {
-            force: true,
-            recursive: true,
-        });
-    }
 }
 
 /**
@@ -122,6 +69,7 @@ export async function stageDesktopApp({
                 mainProcessModulePath: true;
                 productName: true;
                 steam: true;
+                steamworks: true;
                 webDir: true;
             }
         >
@@ -190,6 +138,13 @@ export async function stageDesktopApp({
         outputFilePath: join(appDirPath, electronMainFileName),
         steamImagePaths,
         steamLogoPosition: config.steam?.logoPosition || undefined,
+        steamworks: config.steamworks
+            ? {
+                  appId: config.steamworks.appId,
+                  enableOverlay: !!config.steamworks.enableOverlay,
+                  libraryDirPath: stagedSteamworksDirName,
+              }
+            : undefined,
         webDirPath: stagedWebDirName,
         windowIconPath: linuxIconPath ? stagedWindowIconFileName : undefined,
     });

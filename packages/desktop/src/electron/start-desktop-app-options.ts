@@ -16,6 +16,16 @@ export type StartDesktopAppOptions = PartialWithUndefined<{
     /** Relative to the packaged app's resources directory. */
     steamImagePaths: Partial<Record<SteamImage, string>>;
     steamLogoPosition: SteamLogoPosition;
+    steamworks: {
+        /** The game's Steam app ID. */
+        appId: number;
+        enableOverlay: boolean;
+        /**
+         * Holds Valve's libraries, laid out like the SDK's own libraries directory. Absolute, or
+         * relative to the packaged app's resources directory.
+         */
+        libraryDirPath: string;
+    };
 }> & {
     /** Relative to the Electron app's own directory. */
     webDirPath: string;
