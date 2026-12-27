@@ -8,7 +8,7 @@ import {type RoomInput} from '../webrtc/webrtc-multiplayer-controller.js';
  * @category Error
  */
 export class RoomRejectionError extends Error {
-    public override readonly name = 'RoomRejectionError';
+    public override readonly name: string = 'RoomRejectionError';
     public readonly room: Readonly<Omit<RoomInput, 'roomPassword'>>;
 
     constructor(room: Readonly<SetOptionalAndNullable<RoomInput, 'roomPassword'>>) {

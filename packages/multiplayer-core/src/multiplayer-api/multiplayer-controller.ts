@@ -419,10 +419,10 @@ export class MultiplayerRoomController<
     /** Current room connection. */
     public currentConnection: MultiplayerRoomConnection<Message> | undefined;
     /**
-     * Rooms that have rejected the current player, so the player doesn't keep trying to connect to
-     * them.
+     * Rooms that have rejected the current player, with the password they were rejected with, so
+     * the player doesn't keep trying to connect to them. Another password can still be tried.
      */
-    protected rejectedRoomIds = new Set<RoomId>();
+    protected rejectedRoomPasswords = new Map<RoomId, string>();
     protected readonly destroyController = new AbortController();
     /**
      * The current multiplayer API client. This will be `undefined` before multiplayer starts or if
@@ -508,7 +508,7 @@ export class MultiplayerRoomController<
 
                 this.multiplayerApiClient = api;
             }
-            this.rejectedRoomIds.clear();
+            this.rejectedRoomPasswords.clear();
             this.multiplayerParams = params;
             this.startRoomInterval();
             this.updateConnectionState({
@@ -597,7 +597,7 @@ export class MultiplayerRoomController<
             );
         } else if (this.roomConnectionState === MultiplayerConnectionState.Connecting) {
             throw new Error('Room join already in progress.');
-        } else if (this.rejectedRoomIds.has(room.roomId)) {
+        } else if (this.rejectedRoomPasswords.get(room.roomId) === room.roomPassword) {
             throw new RoomRejectionError(room);
         }
 
@@ -642,7 +642,7 @@ export class MultiplayerRoomController<
                 await rejectOnAbort(transport.open(abortSignal), abortSignal);
             } catch (error) {
                 if (error instanceof RoomRejectionError) {
-                    this.rejectedRoomIds.add(room.roomId);
+                    this.rejectedRoomPasswords.set(room.roomId, room.roomPassword);
                     throw error;
                 }
                 const details =
