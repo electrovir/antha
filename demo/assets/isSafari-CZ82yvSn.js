@@ -1,1 +1,0 @@
-import{_ as e}from"./Geometry-yLGCxSsC.js";function t(){let{userAgent:t}=e.get().getNavigator();return/^((?!chrome|android).)*safari/i.test(t)}export{t};
